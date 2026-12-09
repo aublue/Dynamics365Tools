@@ -5,3 +5,15 @@ package-lock.json
 bin
 obj
 **/generated/**
+.claude
+.worktrees
+.agents
+agents.md
+ziele.md
+**/CLAUDE.md
+spikes
+**/packages.lock.json
+**/bin
+**/obj
+**/StrykerOutput
+**/TestResults

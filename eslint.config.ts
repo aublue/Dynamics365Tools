@@ -9,7 +9,26 @@ const powerAppsRules = Object.fromEntries(
 );
 
 export default defineConfig(
-  { ignores: ["**/node_modules/**", "**/coverage/**", "**/dist/**", "**/generated/**"] },
+  {
+    // Lint only intended globs; ignore everything else (local rule files, worktrees, spikes, generated output).
+    ignores: [
+      "**/*",
+      "!*.ts",
+      "!src/**",
+      "!templates/**",
+      "!tools/**",
+      "!scripts/**",
+      "!tests/**",
+      "**/node_modules/**",
+      "**/coverage/**",
+      "**/dist/**",
+      "**/generated/**",
+      "**/bin/**",
+      "**/obj/**",
+      "**/StrykerOutput/**",
+      "**/TestResults/**",
+    ],
+  },
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylisticTypeChecked,
