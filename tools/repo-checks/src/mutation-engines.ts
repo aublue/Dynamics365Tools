@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { gitRunner, listChangedFiles, type Env, type GitRunner } from "./changed-files.ts";
+import { runStrykerJs, type EngineOutcome } from "./stryker-js.ts";
+
+/** A mutation testing engine for one language. It receives all changed files and picks its own. */
+export interface MutationEngine {
+  readonly name: string;
+  readonly run: (root: string, changed: readonly string[]) => Promise<EngineOutcome>;
+}
+
+export const strykerJsEngine: MutationEngine = {
+  name: "StrykerJS",
+  run: (root, changed) => runStrykerJs(root, changed),
+};
+
+/** Registered engines, run in order. Register the .NET engine here. */
+export const mutationEngines: readonly MutationEngine[] = [strykerJsEngine];
+
+export interface MutateChangedOptions {
+  readonly engines?: readonly MutationEngine[];
+  readonly git?: GitRunner;
+  readonly env?: Env;
+  readonly write: (text: string) => void;
+}
+
+/** Runs all engines on the changed files. Returns the process exit code. */
+export async function runMutateChanged(
+  root: string,
+  options: MutateChangedOptions,
+): Promise<number> {
+  const engines = options.engines ?? mutationEngines;
+  const git = options.git ?? gitRunner(root);
+  const changed = await listChangedFiles(git, options.env ?? {});
+  if (changed.length === 0) {
+    options.write("mutate:changed: no changed files, nothing to mutate.");
+    return 0;
+  }
+  let exit = 0;
+  for (const engine of engines) {
+    const start = performance.now();
+    const outcome = await engine.run(root, changed);
+    const seconds = ((performance.now() - start) / 1000).toFixed(1);
+    options.write(
+      `${outcome.ok ? "OK" : "FAILED"} ${engine.name} (${seconds} s): ${outcome.message}`,
+    );
+    exit = outcome.ok ? exit : 1;
+  }
+  return exit;
+}

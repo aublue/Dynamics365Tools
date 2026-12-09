@@ -8,3 +8,5 @@ node_modules/
 # Node
 coverage/
 dist/
+reports/
+.stryker-tmp/

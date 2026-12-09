@@ -20,11 +20,13 @@
     "check:full": "node scripts/check.ts full",
     "gen": "node scripts/placeholder.ts gen",
     "gen:check": "node scripts/placeholder.ts gen:check",
-    "mutate:changed": "node scripts/placeholder.ts mutate:changed"
+    "mutate:changed": "node scripts/mutate-changed.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@microsoft/eslint-plugin-power-apps": "0.6.0",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
     "@types/node": "26.6.11",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.16.0",
