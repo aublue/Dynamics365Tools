@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net462;net11.0</TargetFrameworks>
+    <RootNamespace>D365Tools.Runtime.Errors</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="D365Tools.Runtime.Errors.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,13 @@
+<Project>
+
+  <!-- Cyclomatic complexity limit: CA1502 (threshold in CodeMetricsConfig.txt) is an error. -->
+  <ItemGroup>
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)CodeMetricsConfig.txt" Link="CodeMetricsConfig.txt" />
+  </ItemGroup>
+
+  <!-- Reference assemblies so .NET Framework targets build on Linux. -->
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>
