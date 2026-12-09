@@ -22,6 +22,7 @@
     "bin",
     "obj"
   ],
+  "concurrency": 4,
   "ignoreStatic": true,
   "coverageAnalysis": "perTest",
   "incremental": false,
