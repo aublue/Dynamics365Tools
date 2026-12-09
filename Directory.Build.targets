@@ -5,9 +5,20 @@
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)CodeMetricsConfig.txt" Link="CodeMetricsConfig.txt" />
   </ItemGroup>
 
-  <!-- Reference assemblies so .NET Framework targets build on Linux. -->
+  <!--
+    .NET Framework targets:
+    - Reference assemblies come from the SDK on Linux (added implicitly; do not reference the package here, NU1504).
+    - Shared polyfills (MIT) are compiled into every net4x assembly. They are internal, so there are no type conflicts.
+    - The ThrowIf* helpers behind CA1510-CA1513 do not exist there; use the Guard helper instead.
+    - BannedSymbols.txt keeps net4x code free of APIs that are missing or that bind to look-alikes.
+  -->
+  <PropertyGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
+    <NoWarn>$(NoWarn);CA1510;CA1511;CA1512;CA1513</NoWarn>
+  </PropertyGroup>
   <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
-    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" PrivateAssets="all" />
+    <Compile Include="$(MSBuildThisFileDirectory)src/runtime/dotnet/Shared/Polyfills/*.cs" Link="Polyfills/%(Filename)%(Extension)" />
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" Link="BannedSymbols.txt" />
   </ItemGroup>
 
 </Project>

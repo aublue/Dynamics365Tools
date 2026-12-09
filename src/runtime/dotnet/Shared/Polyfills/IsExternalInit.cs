@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-#if !NET5_0_OR_GREATER
+#if NETFRAMEWORK
 using System.ComponentModel;
 
 namespace System.Runtime.CompilerServices;

@@ -1,0 +1,18 @@
+# Banned APIs for .NET Framework (net4x) targets, enforced by Microsoft.CodeAnalysis.BannedApiAnalyzers (RS0030).
+# Entries use documentation comment IDs. Each message names the replacement.
+#
+# Language features cannot be banned by symbol and are covered by compiler errors on net462 instead:
+# default interface methods (CS8701), static abstract/virtual members (CS8919), covariant returns (CS8830),
+# Index/Range syntax (CS0518). Run the net462 build in CI.
+
+T:System.HashCode;Not available on .NET Framework. Combine hash codes manually (for example with prime multiplication) or use a value tuple.
+M:System.Linq.Enumerable.ToHashSet``1(System.Collections.Generic.IEnumerable{``0});Not available on .NET Framework. Use new HashSet<T>(source).
+M:System.String.Contains(System.Char);Not available on .NET Framework and silently binds to Enumerable.Contains<char>. Use IndexOf(char) >= 0.
+M:System.String.Contains(System.String,System.StringComparison);Not available on .NET Framework. Use IndexOf(value, comparison) >= 0.
+M:System.ArgumentNullException.ThrowIfNull(System.Object,System.String);Not available on .NET Framework. Use D365Tools.Runtime.Errors.Guard.NotNull.
+T:System.Index;Not available on .NET Framework. Use explicit integer indexes.
+T:System.Range;Not available on .NET Framework. Use Substring or explicit loops.
+T:System.Span`1;Needs System.Memory, which the plug-in sandbox cannot load. Use arrays.
+T:System.ReadOnlySpan`1;Needs System.Memory, which the plug-in sandbox cannot load. Use arrays.
+T:System.Runtime.CompilerServices.ModuleInitializerAttribute;Module initializers are not allowed in plug-ins. Initialize explicitly.
+T:System.Text.Json.JsonSerializer;System.Text.Json is not available in the plug-in sandbox. Use DataContractJsonSerializer or a plug-in package.
