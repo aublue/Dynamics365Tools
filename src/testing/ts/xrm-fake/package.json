@@ -1,0 +1,20 @@
+{
+  "name": "@d365tools/xrm-fake",
+  "version": "0.0.0",
+  "description": "In-memory fake of the model-driven apps client API (Xrm) for unit tests.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "peerDependencies": {
+    "@types/xrm": "9.0.97"
+  },
+  "devDependencies": {
+    "@types/xrm": "9.0.97"
+  }
+}
