@@ -113,7 +113,7 @@ Shared Dev environment                  Repository                         Targe
 (developer solutions)                   (single source of truth)
 
   build + deploy      ◄────────────  code components
-  export              ────────────►  unpacked solutions  ──► pull request
+  export              ────────────►  unpacked solutions  ──► feature branch
                                      merge into the
                                      main solution
                                             │
@@ -124,7 +124,7 @@ Shared Dev environment                  Repository                         Targe
 
 - **Developer solutions:** Every developer works in their own solution within a shared Dev environment. The pipeline merges them into the main solution.
 - **Build first, then export:** Before every export, all code components are built from the repository state and deployed to Dev.
-- **Parallel hotfixes:** `main` for ongoing development, `release/<major>.<minor>` for hotfixes. Every hotfix is automatically forward-ported to `main`.
+- **Parallel hotfixes:** `main` for ongoing development, `release/<major>.<minor>` for hotfixes. Every hotfix is merged back into `main`.
 - **Configuration data** in CMT format, versioned and sorted in the repository.
 - **Infrastructure as code** for Azure components (Functions, Service Bus, Key Vault, Application Insights, Storage).
 
@@ -173,7 +173,7 @@ container/     Development container
 
 ## Contributing
 
-- Changes only via pull request. `main` and `release/*` are protected.
+- Changes are made on feature branches and merged into `main` after review. No direct commits to `main` or `release/*`.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
 - Every source file carries an SPDX license header matching its folder.
 - Third-party code is not copied into the repository. New dependencies must pass the automated license check.
