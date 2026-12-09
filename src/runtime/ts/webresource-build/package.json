@@ -1,0 +1,26 @@
+{
+  "name": "@d365tools/webresource-build",
+  "version": "0.0.0",
+  "description": "webpack configuration for Dataverse form-script web resources: one self-contained file per form, deterministic output, size budget.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "terser-webpack-plugin": "5.6.1",
+    "ts-loader": "9.6.2",
+    "webpack": "5.113.0"
+  },
+  "peerDependencies": {
+    "typescript": "6.0.3"
+  },
+  "devDependencies": {
+    "@d365tools/xrm-fake": "*",
+    "@types/xrm": "9.0.97"
+  }
+}

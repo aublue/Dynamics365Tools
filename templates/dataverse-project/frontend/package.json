@@ -1,0 +1,28 @@
+{
+  "name": "@d365tools/template-frontend",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Form scripts of the project template, built into one web resource per form.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --coverage",
+    "build": "webpack --disable-interpret --config webpack.config.ts --mode production",
+    "build:dev": "webpack --disable-interpret --config webpack.config.ts --mode development"
+  },
+  "dependencies": {
+    "@d365tools/di": "*",
+    "@d365tools/errors": "*",
+    "@d365tools/form-runtime": "*",
+    "@d365tools/i18n": "*",
+    "@d365tools/logging": "*"
+  },
+  "devDependencies": {
+    "@d365tools/webresource-build": "*",
+    "@d365tools/xrm-fake": "*",
+    "@types/xrm": "9.0.97",
+    "webpack": "5.113.0",
+    "webpack-cli": "7.3.3"
+  }
+}

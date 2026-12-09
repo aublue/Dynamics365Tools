@@ -8,6 +8,7 @@ export default defineConfig({
       "src/runtime/ts/*/vitest.config.ts",
       "src/testing/ts/*/vitest.config.ts",
       "tools/*/vitest.config.ts",
+      "templates/dataverse-project/frontend/vitest.config.ts",
     ],
   },
 });

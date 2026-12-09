@@ -8,7 +8,8 @@
   "workspaces": [
     "src/runtime/ts/*",
     "src/testing/ts/*",
-    "tools/*"
+    "tools/*",
+    "templates/dataverse-project/frontend"
   ],
   "scripts": {
     "lint": "eslint .",
