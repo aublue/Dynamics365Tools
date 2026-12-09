@@ -2,6 +2,7 @@
 export * from "./cobertura.ts";
 export * from "./coverage-gate.ts";
 export * from "./runner.ts";
+export * from "./stryker-net.ts";
 export * from "./pipelines.ts";
 export * from "./cli.ts";
 export * from "./changed-files.ts";
