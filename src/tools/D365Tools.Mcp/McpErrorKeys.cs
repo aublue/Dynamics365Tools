@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+using D365Tools.Runtime.I18n;
+
+namespace D365Tools.Mcp;
+
+/// <summary>
+/// Error keys of the MCP server. The English texts live in <c>i18n/en.json</c>; a test keeps both in sync.
+/// </summary>
+public static class McpErrorKeys
+{
+    /// <summary>An unknown command-line option. Placeholder: <c>{option}</c>.</summary>
+    public static readonly TranslationKey SettingUnknown = new("mcp.settings.unknownOption");
+
+    /// <summary>An option needs a value. Placeholder: <c>{option}</c>.</summary>
+    public static readonly TranslationKey SettingValueMissing = new("mcp.settings.valueMissing");
+
+    /// <summary>An option has an invalid value. Placeholders: <c>{option}</c>, <c>{value}</c>.</summary>
+    public static readonly TranslationKey SettingInvalid = new("mcp.settings.invalidValue");
+
+    /// <summary>No connection profile was configured.</summary>
+    public static readonly TranslationKey ProfileMissing = new("mcp.settings.profileMissing");
+
+    /// <summary>The tool does not exist or is not enabled. Placeholder: <c>{tool}</c>.</summary>
+    public static readonly TranslationKey ToolUnknown = new("mcp.tool.unknown");
+
+    /// <summary>A required tool argument is missing. Placeholder: <c>{argument}</c>.</summary>
+    public static readonly TranslationKey ArgumentMissing = new("mcp.tool.argumentMissing");
+
+    /// <summary>A tool argument has the wrong type or value. Placeholder: <c>{argument}</c>.</summary>
+    public static readonly TranslationKey ArgumentInvalid = new("mcp.tool.argumentInvalid");
+
+    /// <summary>The table is blocked by the access policy. Placeholder: <c>{table}</c>.</summary>
+    public static readonly TranslationKey TableDenied = new("mcp.access.tableDenied");
+
+    /// <summary>The column is blocked by the access policy. Placeholders: <c>{table}</c>, <c>{column}</c>.</summary>
+    public static readonly TranslationKey ColumnDenied = new("mcp.access.columnDenied");
+
+    /// <summary>A query names no columns.</summary>
+    public static readonly TranslationKey ColumnsRequired = new("mcp.query.columnsRequired");
+
+    /// <summary>A FetchXML query asks for all columns.</summary>
+    public static readonly TranslationKey AllColumnsNotAllowed = new("mcp.query.allColumnsNotAllowed");
+
+    /// <summary>The FetchXML is not well-formed or has no single root entity.</summary>
+    public static readonly TranslationKey FetchXmlInvalid = new("mcp.query.fetchXmlInvalid");
+
+    /// <summary>Both or neither of <c>fetchXml</c> and <c>table</c> were given.</summary>
+    public static readonly TranslationKey QuerySourceAmbiguous = new("mcp.query.sourceAmbiguous");
+
+    /// <summary>A filter operator is unknown. Placeholder: <c>{operator}</c>.</summary>
+    public static readonly TranslationKey OperatorUnknown = new("mcp.query.operatorUnknown");
+
+    /// <summary>The paging cursor cannot be read.</summary>
+    public static readonly TranslationKey CursorInvalid = new("mcp.query.cursorInvalid");
+
+    /// <summary>Dataverse service protection limits were hit. Placeholder: <c>{seconds}</c>.</summary>
+    public static readonly TranslationKey Throttled = new("mcp.dataverse.throttled");
+
+    /// <summary>The record does not exist.</summary>
+    public static readonly TranslationKey RecordNotFound = new("mcp.dataverse.notFound");
+
+    /// <summary>The user lacks a privilege.</summary>
+    public static readonly TranslationKey AccessDenied = new("mcp.dataverse.accessDenied");
+
+    /// <summary>Dataverse rejected the request as invalid (unknown table, column or argument).</summary>
+    public static readonly TranslationKey InvalidRequest = new("mcp.dataverse.invalidRequest");
+
+    /// <summary>Any other Dataverse fault. Placeholder: <c>{code}</c> (hexadecimal fault code).</summary>
+    public static readonly TranslationKey DataverseFailed = new("mcp.dataverse.failed");
+
+    /// <summary>An unexpected error inside the server.</summary>
+    public static readonly TranslationKey Unexpected = new("mcp.server.unexpected");
+}

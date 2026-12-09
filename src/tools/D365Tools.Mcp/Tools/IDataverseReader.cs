@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Crm.Sdk.Messages;
+using Microsoft.PowerPlatform.Dataverse.Client;
+using Microsoft.Xrm.Sdk;
+using Microsoft.Xrm.Sdk.Query;
+
+namespace D365Tools.Mcp.Tools;
+
+/// <summary>The read operations tools may use; read tools never see write methods.</summary>
+internal interface IDataverseReader
+{
+    /// <summary>Gets the number of service calls (roundtrips) made so far.</summary>
+    int Roundtrips { get; }
+
+    /// <summary>Retrieves one record with the given columns.</summary>
+    Task<Entity> RetrieveAsync(string table, Guid id, ColumnSet columns, CancellationToken cancellationToken);
+
+    /// <summary>Runs a query.</summary>
+    Task<EntityCollection> RetrieveMultipleAsync(QueryBase query, CancellationToken cancellationToken);
+
+    /// <summary>Identifies the signed-in user.</summary>
+    Task<WhoAmIResponse> WhoAmIAsync(CancellationToken cancellationToken);
+}
+
+/// <summary>Counts roundtrips; one instance per tool call.</summary>
+internal sealed class OrganizationServiceReader : IDataverseReader
+{
+    private readonly IOrganizationServiceAsync2 _service;
+    private int _roundtrips;
+
+    public OrganizationServiceReader(IOrganizationServiceAsync2 service)
+    {
+        _service = service ?? throw new ArgumentNullException(nameof(service));
+    }
+
+    public int Roundtrips => _roundtrips;
+
+    public Task<Entity> RetrieveAsync(string table, Guid id, ColumnSet columns, CancellationToken cancellationToken)
+    {
+        Interlocked.Increment(ref _roundtrips);
+        return _service.RetrieveAsync(table, id, columns, cancellationToken);
+    }
+
+    public Task<EntityCollection> RetrieveMultipleAsync(QueryBase query, CancellationToken cancellationToken)
+    {
+        Interlocked.Increment(ref _roundtrips);
+        return _service.RetrieveMultipleAsync(query, cancellationToken);
+    }
+
+    public async Task<WhoAmIResponse> WhoAmIAsync(CancellationToken cancellationToken)
+    {
+        Interlocked.Increment(ref _roundtrips);
+        // The client may return the typed response or a plain one; the results carry the same values.
+        var response = await _service.ExecuteAsync(new WhoAmIRequest(), cancellationToken);
+        return new WhoAmIResponse { Results = response.Results };
+    }
+}

@@ -1,0 +1,40 @@
+{
+  "mcp": {
+    "access": {
+      "columnDenied": "The column {column} of table {table} is blocked by the server's access policy.",
+      "tableDenied": "The table {table} is blocked by the server's access policy."
+    },
+    "dataverse": {
+      "accessDenied": "The signed-in user lacks the privilege for this operation.",
+      "failed": "Dataverse rejected the request (fault code {code}).",
+      "invalidRequest": "Dataverse rejected the request as invalid; check table and column logical names.",
+      "notFound": "The record does not exist.",
+      "throttled": "Dataverse service protection limits were reached; retry after {seconds} seconds."
+    },
+    "host": {
+      "deviceCode": "To sign in to Dataverse, open {url} and enter the code {code}."
+    },
+    "query": {
+      "allColumnsNotAllowed": "Requesting all columns is not allowed; list the needed columns explicitly.",
+      "columnsRequired": "The query must name at least one column of the root table.",
+      "cursorInvalid": "The paging cursor is invalid; repeat the query without a cursor.",
+      "fetchXmlInvalid": "The FetchXML is invalid; it needs a fetch element with exactly one entity.",
+      "operatorUnknown": "The filter operator {operator} is unknown.",
+      "sourceAmbiguous": "Give either fetchXml or table, not both and not neither."
+    },
+    "server": {
+      "unexpected": "An unexpected error occurred in the MCP server."
+    },
+    "settings": {
+      "invalidValue": "The value {value} is not valid for {option}.",
+      "profileMissing": "No connection profile is configured; use --profile or DVT_MCP_PROFILE.",
+      "unknownOption": "The option {option} is unknown.",
+      "valueMissing": "The option {option} needs a value."
+    },
+    "tool": {
+      "argumentInvalid": "The argument {argument} has an invalid type or value.",
+      "argumentMissing": "The argument {argument} is required.",
+      "unknown": "The tool {tool} does not exist or is not enabled."
+    }
+  }
+}

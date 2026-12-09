@@ -1,0 +1,122 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Threading;
+using System.Threading.Tasks;
+using D365Tools.Connection.Dataverse;
+using D365Tools.Connection.Logging;
+using D365Tools.Mcp.Configuration;
+using D365Tools.Mcp.Errors;
+using D365Tools.Mcp.Formatting;
+using D365Tools.Mcp.Safeguards;
+using D365Tools.Mcp.Tools;
+using D365Tools.Runtime.Errors;
+using Microsoft.Extensions.Logging;
+using ModelContextProtocol.Protocol;
+
+namespace D365Tools.Mcp.Server;
+
+/// <summary>
+/// Lists the enabled tools and runs calls: each call gets its own roundtrip counter, every outcome is audited, and
+/// every failure becomes a tool error with an error key and an English message.
+/// </summary>
+internal sealed partial class ToolDispatcher
+{
+    private readonly IReadOnlyDictionary<string, IMcpTool> _tools;
+    private readonly DataverseConnection _connection;
+    private readonly McpSettings _settings;
+    private readonly IAuditSink _audit;
+    private readonly ILogger _logger;
+    private readonly TimeProvider _time;
+    private readonly RecordFormatter _formatter;
+
+    public ToolDispatcher(
+        IEnumerable<IMcpTool> tools,
+        DataverseConnection connection,
+        McpSettings settings,
+        IAuditSink audit,
+        ILogger logger,
+        TimeProvider time)
+    {
+        _connection = connection ?? throw new ArgumentNullException(nameof(connection));
+        _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+        _audit = audit ?? throw new ArgumentNullException(nameof(audit));
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _time = time ?? throw new ArgumentNullException(nameof(time));
+        _tools = ToolEnablement.Select(tools, settings, connection.Capabilities);
+        _formatter = new RecordFormatter(settings.Access);
+    }
+
+    /// <summary>Gets the names of the enabled tools.</summary>
+    public IEnumerable<string> ToolNames => _tools.Keys;
+
+    public ListToolsResult List() =>
+        new() { Tools = [.. _tools.Values.Select(tool => tool.Descriptor.Definition).OrderBy(tool => tool.Name, StringComparer.Ordinal)] };
+
+    public async ValueTask<CallToolResult> CallAsync(
+        string name,
+        IEnumerable<KeyValuePair<string, JsonElement>>? arguments,
+        CancellationToken cancellationToken)
+    {
+        var started = _time.GetTimestamp();
+        var reader = new OrganizationServiceReader(_connection.Service);
+        var context = new ToolContext(reader, _settings, _connection.ProfileName, _connection.Capabilities, _formatter);
+        try
+        {
+            var tool = _tools.GetValueOrDefault(name)
+                ?? throw new D365Exception(McpErrorKeys.ToolUnknown, new Runtime.I18n.TranslationArgument("tool", name));
+            var result = await tool.ExecuteAsync(new ToolArguments(arguments), context, cancellationToken);
+            Audit(name, "ok", null, result, reader, started);
+            return Success(result.Payload);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        {
+            var error = ErrorMapper.Map(exception);
+            LogToolFailed(_logger, name, error.ErrorCode, SecretRedactor.Describe(exception));
+            Audit(name, "error", error.ErrorCode, null, reader, started);
+            return Failure(error);
+        }
+    }
+
+    private void Audit(string tool, string outcome, string? error, ToolResult? result, OrganizationServiceReader reader, long started) =>
+        _audit.Write(new AuditEntry(
+            _time.GetUtcNow(),
+            tool,
+            _connection.ProfileName,
+            outcome,
+            error,
+            result?.Table,
+            result?.Rows,
+            result?.Truncated ?? false,
+            reader.Roundtrips,
+            (long)_time.GetElapsedTime(started).TotalMilliseconds));
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Tool {Tool} failed with {Error}: {Details}")]
+    private static partial void LogToolFailed(ILogger logger, string tool, string error, string details);
+
+    private static CallToolResult Success(JsonObject payload) =>
+        new() { Content = [new TextContentBlock { Text = McpJson.Text(payload) }] };
+
+    private static CallToolResult Failure(D365Error error)
+    {
+        var details = new JsonObject
+        {
+            ["code"] = error.ErrorCode,
+            ["message"] = EnglishMessages.Default.Format(error),
+        };
+        if (error.Key == McpErrorKeys.Throttled && error.Arguments.TryGetValue("seconds", out var seconds))
+        {
+            details["retryAfterSeconds"] = JsonValue.Create((int)seconds!);
+        }
+
+        return new CallToolResult
+        {
+            IsError = true,
+            Content = [new TextContentBlock { Text = McpJson.Text(new JsonObject { ["error"] = details }) }],
+        };
+    }
+}

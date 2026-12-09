@@ -1,0 +1,10 @@
+{
+  "name": "whoami",
+  "title": "Identify the signed-in Dataverse user",
+  "description": "Returns the ids of the signed-in user, its business unit and the organization, plus the connection profile, the environment type and whether the session may write.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  }
+}
