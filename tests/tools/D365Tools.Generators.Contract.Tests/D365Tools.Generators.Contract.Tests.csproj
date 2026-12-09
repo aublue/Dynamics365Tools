@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Contract tests for the generated C#: the expected output of the generator (golden files) and the sample code
+    that uses it are compiled for net462 (plug-ins) and net11.0. Tests run on net11.0 only; net462 is built, not
+    executed, because Linux has no .NET Framework runtime.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net11.0;net462</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>D365Tools.Generators.Contract.Tests</RootNamespace>
+    <RunSettingsFilePath>$(MSBuildProjectDirectory)/coverage.runsettings</RunSettingsFilePath>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net462'">
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="MSTest.TestFramework" />
+    <PackageReference Include="MSTest.TestAdapter" />
+    <PackageReference Include="coverlet.collector" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\runtime\dotnet\D365Tools.Runtime.I18n\D365Tools.Runtime.I18n.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\D365Tools.Generators.Tests\Expected\sample\generated\csharp\*.cs" Link="Generated\%(Filename)%(Extension)" />
+    <Compile Include="..\..\fixtures\generator\sample\src\*.cs" Link="Sample\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

@@ -99,6 +99,14 @@ exceptions:
     license: MIT
     justification: Declares only a license URL; the linked repository license is MIT. Build-time reference assemblies, never shipped.
   - ecosystem: nuget
+    package: System.Threading.Tasks.Extensions
+    license: MIT
+    justification: Declares only a license URL (dotnet/corefx LICENSE.TXT, MIT; the package ships that file). Pulled in by MSTest for the net462 build of a test project, never shipped.
+  - ecosystem: nuget
+    package: System.ValueTuple
+    license: MIT
+    justification: Declares only a license URL (dotnet/corefx LICENSE.TXT, MIT; the package ships that file). Pulled in by MSTest for the net462 build of a test project, never shipped.
+  - ecosystem: nuget
     package: dotnet-stryker
     license: Apache-2.0
     justification: Declares a license file instead of an expression; the file is the Apache License 2.0. Dev tool only.

@@ -1,0 +1,13 @@
+{
+  "Bad": { "segment": "Invalid first segment" },
+  "single": "Only one segment",
+  "app": { "app": "Repeated segment" },
+  "dup": { "text": "First" },
+  "dup.text": "Second",
+  "group": { "text": "A text", "text.child": "And a group" },
+  "greeting": { "hello": "Hello {name}, you have {count} tasks." },
+  "only": { "english": "Missing in German" },
+  "unused": { "text": "Nobody references this key" },
+  "public": { "api": { "text": "Public keys are exempt from the unused check" } },
+  "used": { "text": "Referenced from code" }
+}

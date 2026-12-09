@@ -1,0 +1,8 @@
+{
+  "i18n": {
+    "source": "i18n",
+    "languages": ["de", "en", "fr"],
+    "references": ["**/*.cs"],
+    "typescript": { "output": "generated" }
+  }
+}

@@ -12,11 +12,19 @@
     <Project Path="src/runtime/dotnet/D365Tools.Runtime.Errors/D365Tools.Runtime.Errors.csproj" />
     <Project Path="src/runtime/dotnet/D365Tools.Runtime.I18n/D365Tools.Runtime.I18n.csproj" />
   </Folder>
+  <Folder Name="/src/tools/">
+    <Project Path="src/tools/D365Tools.Generators.Cli/D365Tools.Generators.Cli.csproj" />
+    <Project Path="src/tools/D365Tools.Generators/D365Tools.Generators.csproj" />
+  </Folder>
   <Folder Name="/tests/architecture/">
     <Project Path="tests/architecture/D365Tools.Architecture.Tests/D365Tools.Architecture.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/runtime/">
     <Project Path="tests/runtime/D365Tools.Runtime.Errors.Tests/D365Tools.Runtime.Errors.Tests.csproj" />
     <Project Path="tests/runtime/D365Tools.Runtime.I18n.Tests/D365Tools.Runtime.I18n.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/tools/">
+    <Project Path="tests/tools/D365Tools.Generators.Contract.Tests/D365Tools.Generators.Contract.Tests.csproj" />
+    <Project Path="tests/tools/D365Tools.Generators.Tests/D365Tools.Generators.Tests.csproj" />
   </Folder>
 </Solution>

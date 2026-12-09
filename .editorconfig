@@ -45,6 +45,8 @@ dotnet_diagnostic.CA1502.severity = error
 # Tests use Method_Scenario style names.
 [tests/**.cs]
 dotnet_diagnostic.CA1707.severity = none
+# Expected values in tests are inline array literals; caching them in static fields (CA1861) only hurts readability.
+dotnet_diagnostic.CA1861.severity = none
 
 [*.cs]
 # Naming rules

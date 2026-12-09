@@ -1,0 +1,21 @@
+{
+  "account": {
+    "validation": {
+      "nameRequired": "Enter an account name.",
+      "creditLimit": "The credit limit of {name} must not exceed {limit}."
+    },
+    "notification": {
+      "saved": "Account \"{name}\" saved."
+    }
+  },
+  "form": {
+    "title": "Account <details> & more */"
+  },
+  "dialog.confirm": "Line one\nLine two with {{braces}} and a \\ backslash.",
+  "public": {
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    }
+  }
+}

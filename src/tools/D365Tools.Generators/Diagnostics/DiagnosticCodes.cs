@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+namespace D365Tools.Generators.Diagnostics;
+
+/// <summary>Stable keys of all generator diagnostics. They are part of the tool's output contract.</summary>
+public static class DiagnosticCodes
+{
+    /// <summary>The configuration file is not valid JSON or does not match the schema.</summary>
+    public const string ConfigInvalid = "generator.config.invalid";
+
+    /// <summary>A configuration file given on the command line does not exist.</summary>
+    public const string ConfigNotFound = "generator.config.notFound";
+
+    /// <summary>The resource file of a configured language does not exist.</summary>
+    public const string I18nFileMissing = "generator.i18n.fileMissing";
+
+    /// <summary>A resource file is not valid JSON or its root is not an object.</summary>
+    public const string I18nInvalidJson = "generator.i18n.invalidJson";
+
+    /// <summary>A value in a resource file is neither an object nor a string.</summary>
+    public const string I18nInvalidValue = "generator.i18n.invalidValue";
+
+    /// <summary>A key has too few segments or a segment that is not allowed.</summary>
+    public const string I18nInvalidKey = "generator.i18n.invalidKey";
+
+    /// <summary>A key occurs more than once in one language after flattening.</summary>
+    public const string I18nDuplicateKey = "generator.i18n.duplicateKey";
+
+    /// <summary>A key is a text and a group of keys at the same time.</summary>
+    public const string I18nKeyConflict = "generator.i18n.keyConflict";
+
+    /// <summary>A key exists in some languages but not in all.</summary>
+    public const string I18nMissingTranslation = "generator.i18n.missingTranslation";
+
+    /// <summary>The placeholders of a key differ between languages.</summary>
+    public const string I18nPlaceholderMismatch = "generator.i18n.placeholderMismatch";
+
+    /// <summary>A non-public key is not referenced by any configured reference file.</summary>
+    public const string I18nUnusedKey = "generator.i18n.unusedKey";
+}

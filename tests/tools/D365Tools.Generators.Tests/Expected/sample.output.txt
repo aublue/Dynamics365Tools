@@ -1,0 +1,4 @@
+d365tools.config.json: 3 file(s) changed, 3 generated file(s) in total.
+  create generated/csharp/TextCatalog.g.cs
+  create generated/csharp/TextKeys.g.cs
+  create generated/ts/texts.ts

@@ -1,0 +1,9 @@
+{
+  "app": {
+    "count": 3,
+    "flags": [true],
+    "missing": null,
+    "enabled": false,
+    "title": "Title"
+  }
+}

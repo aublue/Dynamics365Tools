@@ -188,7 +188,7 @@ container/     Development container
 - `npm run check:full`: everything in `check:fast` plus the 90 % coverage gates (Vitest and .NET) and `mutate:changed`. Must be green before a change is done.
 - `npm test`: TypeScript tests with coverage thresholds.
 - `npm run lint` / `npm run format`: run ESLint / apply Prettier.
-- `npm run gen` / `npm run gen:check`: code generation and its up-to-date check (no generators configured yet).
+- `npm run gen` / `npm run gen:check`: run the generators for `d365tools.config.json` in the repository root, or check that the generated files are up to date (exit code 1 and a list of differing files). Without a configuration file both report "nothing configured". Pass options after `--`, for example `npm run gen -- --root <dir>`; `npm run gen -- --help` lists them. A sample configuration lives in `tests/fixtures/generator/sample/`.
 - `npm run mutate:changed`: mutation testing on changed files (placeholder until the Stryker setup lands).
 
 The check commands print one summary line on success and only the failing step's output on failure. Add `--json` (`node scripts/check.ts fast --json`) for machine-readable results.

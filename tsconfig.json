@@ -1,5 +1,10 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "types": ["node"] },
-  "include": ["*.ts", "scripts/*.ts"]
+  "include": [
+    "*.ts",
+    "scripts/*.ts",
+    "tests/fixtures/generator/**/*.ts",
+    "tests/tools/*/Expected/**/*.ts"
+  ]
 }

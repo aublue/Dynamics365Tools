@@ -19,8 +19,8 @@
     "check:fast": "node scripts/check.ts fast",
     "check:full": "node scripts/check.ts full",
     "sbom": "node scripts/sbom.ts",
-    "gen": "node scripts/placeholder.ts gen",
-    "gen:check": "node scripts/placeholder.ts gen:check",
+    "gen": "dotnet run --project src/tools/D365Tools.Generators.Cli -v q --",
+    "gen:check": "dotnet run --project src/tools/D365Tools.Generators.Cli -v q -- --check",
     "mutate:changed": "node scripts/mutate-changed.ts"
   },
   "devDependencies": {

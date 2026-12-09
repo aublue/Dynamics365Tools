@@ -1,0 +1,19 @@
+d365tools.config.json: 18 error(s)
+  i18n/en.json: error generator.i18n.invalidKey: Key "Bad.segment" has the invalid segment "Bad"; segments start with a lower-case letter and contain only letters and digits.
+  i18n/en.json: error generator.i18n.invalidKey: Key "app.app" repeats the segment "app" directly below itself, which generated C# cannot express.
+  i18n/en.json: error generator.i18n.invalidKey: Key "single" needs at least two segments, for example "app.single".
+  i18n/en.json: error generator.i18n.duplicateKey: Key "dup.text" is defined more than once in language "en".
+  i18n/en.json: error generator.i18n.keyConflict: Key "group.text" is a text and a group of other keys in language "en".
+  i18n/de.json: error generator.i18n.keyConflict: Key "group.text" is a text and a group of other keys in language "de".
+  i18n/en.json: error generator.i18n.missingTranslation: Key "only.german" is missing in language "en".
+  i18n/de.json: error generator.i18n.missingTranslation: Key "only.english" is missing in language "de".
+  i18n/de.json: error generator.i18n.placeholderMismatch: Key "greeting.hello" uses the placeholders {user} in language "de" but {count}, {name} in the default language "en".
+  i18n/en.json: error generator.i18n.unusedKey: Key "Bad.segment" is not used by any reference file; use its generated constant, remove it, or move it below "public" if only the Translate API uses it.
+  i18n/en.json: error generator.i18n.unusedKey: Key "app.app" is not used by any reference file; use its generated constant, remove it, or move it below "public" if only the Translate API uses it.
+  i18n/en.json: error generator.i18n.unusedKey: Key "dup.text" is not used by any reference file; use its generated constant, remove it, or move it below "public" if only the Translate API uses it.
+  i18n/en.json: error generator.i18n.unusedKey: Key "greeting.hello" is not used by any reference file; use its generated constant, remove it, or move it below "public" if only the Translate API uses it.
+  i18n/en.json: error generator.i18n.unusedKey: Key "group.text" is not used by any reference file; use its generated constant, remove it, or move it below "public" if only the Translate API uses it.
+  i18n/en.json: error generator.i18n.unusedKey: Key "group.text.child" is not used by any reference file; use its generated constant, remove it, or move it below "public" if only the Translate API uses it.
+  i18n/en.json: error generator.i18n.unusedKey: Key "only.english" is not used by any reference file; use its generated constant, remove it, or move it below "public" if only the Translate API uses it.
+  i18n/en.json: error generator.i18n.unusedKey: Key "single" is not used by any reference file; use its generated constant, remove it, or move it below "public" if only the Translate API uses it.
+  i18n/en.json: error generator.i18n.unusedKey: Key "unused.text" is not used by any reference file; use its generated constant, remove it, or move it below "public" if only the Translate API uses it.

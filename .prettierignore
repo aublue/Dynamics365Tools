@@ -18,3 +18,5 @@ spikes
 **/StrykerOutput
 **/TestResults
 .config/dotnet-tools.json
+# Deliberately invalid JSON (generator diagnostics fixture)
+tests/fixtures/generator/invalid-files

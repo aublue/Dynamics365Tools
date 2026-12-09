@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>D365Tools.Generators.Tests</RootNamespace>
+    <RunSettingsFilePath>$(MSBuildProjectDirectory)/coverage.runsettings</RunSettingsFilePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="MSTest.TestFramework" />
+    <PackageReference Include="MSTest.TestAdapter" />
+    <PackageReference Include="coverlet.collector" PrivateAssets="all" />
+    <PackageReference Include="NSubstitute" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\tools\D365Tools.Generators\D365Tools.Generators.csproj" />
+    <ProjectReference Include="..\..\..\src\tools\D365Tools.Generators.Cli\D365Tools.Generators.Cli.csproj" />
+  </ItemGroup>
+
+  <!-- Expected output (golden files) is compared as text, never compiled here. Update with D365TOOLS_UPDATE_EXPECTED=1. -->
+  <ItemGroup>
+    <Compile Remove="Expected\**" />
+    <None Remove="Expected\**" />
+  </ItemGroup>
+
+</Project>

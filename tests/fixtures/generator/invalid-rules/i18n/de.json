@@ -1,0 +1,12 @@
+{
+  "Bad": { "segment": "Ungültiges erstes Segment" },
+  "single": "Nur ein Segment",
+  "app": { "app": "Wiederholtes Segment" },
+  "dup": { "text": "Erster" },
+  "group": { "text": "Ein Text", "text.child": "Und eine Gruppe" },
+  "greeting": { "hello": "Hallo {user}." },
+  "only": { "german": "Fehlt im Englischen" },
+  "unused": { "text": "Niemand verwendet diesen Schlüssel" },
+  "public": { "api": { "text": "Öffentliche Schlüssel sind ausgenommen" } },
+  "used": { "text": "Wird im Code verwendet" }
+}

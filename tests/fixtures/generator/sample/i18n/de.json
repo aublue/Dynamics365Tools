@@ -1,0 +1,23 @@
+{
+  "account": {
+    "validation": {
+      "nameRequired": "Geben Sie einen Firmennamen ein.",
+      "creditLimit": "Das Kreditlimit von {name} darf {limit} nicht überschreiten."
+    },
+    "notification": {
+      "saved": "Firma „{name}“ gespeichert."
+    }
+  },
+  "form": {
+    "title": "Firma <Details> & mehr */"
+  },
+  "dialog": {
+    "confirm": "Zeile eins\nZeile zwei mit {{Klammern}} und einem \\ Backslash."
+  },
+  "public": {
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv"
+    }
+  }
+}

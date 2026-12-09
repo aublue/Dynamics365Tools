@@ -1,0 +1,7 @@
+d365tools.config.json: 6 error(s)
+  i18n/en.json: error generator.i18n.invalidValue: Key "app.count" has a value of type number; only texts (strings) and nested objects are allowed.
+  i18n/en.json: error generator.i18n.invalidValue: Key "app.flags" has a value of type array; only texts (strings) and nested objects are allowed.
+  i18n/en.json: error generator.i18n.invalidValue: Key "app.missing" has a value of type null; only texts (strings) and nested objects are allowed.
+  i18n/en.json: error generator.i18n.invalidValue: Key "app.enabled" has a value of type boolean; only texts (strings) and nested objects are allowed.
+  i18n/de.json: error generator.i18n.invalidJson: The JSON object contains a trailing comma at the end which is not supported in this mode. Change the reader options. LineNumber: 1 | BytePositionInLine: 29.
+  i18n/fr.json: error generator.i18n.fileMissing: The resource file for language "fr" does not exist.

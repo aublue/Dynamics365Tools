@@ -1,0 +1,8 @@
+{
+  "i18n": {
+    "source": "i18n",
+    "references": ["src/**/*.cs"],
+    "csharp": { "output": "generated/csharp", "namespace": "Acme.Texts" },
+    "typescript": { "output": "generated/ts" }
+  }
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This project checks that generated C# compiles and works with the translation runtime. Generated code is
+     exempt from coverage and the runtime is gated by its own tests, so the filter selects no assembly.
+     The collector stays off unless a run asks for it with collect "XPlat Code Coverage". -->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage" enabled="false">
+        <Configuration>
+          <Include>[D365Tools.Generators.Contract.Tests]*</Include>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>
