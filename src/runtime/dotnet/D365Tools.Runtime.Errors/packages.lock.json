@@ -21,8 +21,15 @@
         "type": "Transitive",
         "resolved": "1.0.3",
         "contentHash": "IzAV30z22ESCeQfxP29oVf4qEo8fBGXLXSU6oacv/9Iqe6PzgHDKCaWfwMBak7bSJQM0F5boXWoZS+kChztRIQ=="
+      },
+      "d365tools.runtime.i18n": {
+        "type": "Project"
       }
     },
-    "net11.0": {}
+    "net11.0": {
+      "d365tools.runtime.i18n": {
+        "type": "Project"
+      }
+    }
   }
 }

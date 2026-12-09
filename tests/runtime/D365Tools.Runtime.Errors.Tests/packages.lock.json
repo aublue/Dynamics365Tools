@@ -121,6 +121,12 @@
         "contentHash": "lcyUiXTsETK2ALsZrX+nWuHSIQeazhqPphLfaRxzdGaG93+0kELqpgEHtwWOlQe7+jSFnKwaCAgL4kjeZCQJnw=="
       },
       "d365tools.runtime.errors": {
+        "type": "Project",
+        "dependencies": {
+          "D365Tools.Runtime.I18n": "[1.0.0, )"
+        }
+      },
+      "d365tools.runtime.i18n": {
         "type": "Project"
       }
     }

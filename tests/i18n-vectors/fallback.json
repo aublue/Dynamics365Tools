@@ -1,0 +1,108 @@
+{
+  "description": "Language fallback chain: requested language, its base languages, en, then the key itself.",
+  "catalog": {
+    "en": {
+      "validation": {
+        "required": "{field} is required.",
+        "too_long": "{field} is too long."
+      },
+      "only": { "english": "English only" },
+      "regional": "English"
+    },
+    "de": {
+      "validation": {
+        "required": "{field} ist ein Pflichtfeld."
+      },
+      "regional": "Deutsch"
+    },
+    "de-at": {
+      "regional": "Österreichisch"
+    }
+  },
+  "cases": [
+    {
+      "description": "uses the requested language",
+      "language": "de",
+      "key": "validation.required",
+      "params": { "field": "Name" },
+      "expected": "Name ist ein Pflichtfeld."
+    },
+    {
+      "description": "language tags are case-insensitive",
+      "language": "DE",
+      "key": "validation.required",
+      "params": { "field": "Name" },
+      "expected": "Name ist ein Pflichtfeld."
+    },
+    {
+      "description": "regional language falls back to its base language",
+      "language": "de-CH",
+      "key": "validation.required",
+      "params": { "field": "Name" },
+      "expected": "Name ist ein Pflichtfeld."
+    },
+    {
+      "description": "underscore separators are accepted",
+      "language": "de_CH",
+      "key": "validation.required",
+      "params": { "field": "Name" },
+      "expected": "Name ist ein Pflichtfeld."
+    },
+    {
+      "description": "most specific language wins",
+      "language": "de-AT",
+      "key": "regional",
+      "params": {},
+      "expected": "Österreichisch"
+    },
+    {
+      "description": "missing key in the base language falls back to en",
+      "language": "de-AT",
+      "key": "validation.too_long",
+      "params": { "field": "Name" },
+      "expected": "Name is too long."
+    },
+    {
+      "description": "unsupported language falls back to en",
+      "language": "fr",
+      "key": "validation.required",
+      "params": { "field": "Nom" },
+      "expected": "Nom is required."
+    },
+    {
+      "description": "no language means en",
+      "language": null,
+      "key": "regional",
+      "params": {},
+      "expected": "English"
+    },
+    {
+      "description": "blank language means en",
+      "language": "  ",
+      "key": "regional",
+      "params": {},
+      "expected": "English"
+    },
+    {
+      "description": "unknown key returns the key itself",
+      "language": "de",
+      "key": "does.not.exist",
+      "params": { "field": "Name" },
+      "expected": "does.not.exist"
+    },
+    {
+      "description": "intermediate key nodes are not texts",
+      "language": "en",
+      "key": "validation",
+      "params": {},
+      "expected": "validation"
+    },
+    {
+      "description": "en-only key is used for de",
+      "language": "de",
+      "key": "only.english",
+      "params": {},
+      "expected": "English only"
+    }
+  ]
+}

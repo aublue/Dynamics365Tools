@@ -1,0 +1,176 @@
+{
+  "description": "Placeholder substitution, escaping and value formatting.",
+  "catalog": {
+    "en": {
+      "greeting": { "hello": "Hello {name}!" },
+      "order": {
+        "summary": "{count} items for {customer}",
+        "total": "Total: {amount}",
+        "flag": "Active: {active}",
+        "repeat": "{name} and {name}"
+      },
+      "escape": {
+        "braces": "Use {{name}} for {name}",
+        "closing": "a }} b",
+        "lone": "a } b { c",
+        "unclosed": "Hello {name",
+        "empty": "Empty {} here",
+        "invalid": "{first name} and {na-me}",
+        "unknown": "Hi {missing}, {name}",
+        "triple": "{{{name}}}",
+        "edge": "}{name}{"
+      },
+      "case": { "sensitive": "{Name}/{name}" },
+      "plain": "No placeholders"
+    }
+  },
+  "cases": [
+    {
+      "description": "replaces a placeholder",
+      "language": "en",
+      "key": "greeting.hello",
+      "params": { "name": "Ada" },
+      "expected": "Hello Ada!"
+    },
+    {
+      "description": "replaces several placeholders and formats integers",
+      "language": "en",
+      "key": "order.summary",
+      "params": { "count": 3, "customer": "Contoso" },
+      "expected": "3 items for Contoso"
+    },
+    {
+      "description": "formats negative integers",
+      "language": "en",
+      "key": "order.summary",
+      "params": { "count": -42, "customer": "Fabrikam" },
+      "expected": "-42 items for Fabrikam"
+    },
+    {
+      "description": "formats decimals culture-invariant",
+      "language": "en",
+      "key": "order.total",
+      "params": { "amount": 1234.5 },
+      "expected": "Total: 1234.5"
+    },
+    {
+      "description": "formats small decimals without exponent",
+      "language": "en",
+      "key": "order.total",
+      "params": { "amount": 0.25 },
+      "expected": "Total: 0.25"
+    },
+    {
+      "description": "formats booleans in lower case",
+      "language": "en",
+      "key": "order.flag",
+      "params": { "active": true },
+      "expected": "Active: true"
+    },
+    {
+      "description": "formats false in lower case",
+      "language": "en",
+      "key": "order.flag",
+      "params": { "active": false },
+      "expected": "Active: false"
+    },
+    {
+      "description": "null becomes empty text",
+      "language": "en",
+      "key": "greeting.hello",
+      "params": { "name": null },
+      "expected": "Hello !"
+    },
+    {
+      "description": "replaces every occurrence",
+      "language": "en",
+      "key": "order.repeat",
+      "params": { "name": "X" },
+      "expected": "X and X"
+    },
+    {
+      "description": "doubled braces are literal braces",
+      "language": "en",
+      "key": "escape.braces",
+      "params": { "name": "Ada" },
+      "expected": "Use {name} for Ada"
+    },
+    {
+      "description": "doubled closing braces collapse",
+      "language": "en",
+      "key": "escape.closing",
+      "params": {},
+      "expected": "a } b"
+    },
+    {
+      "description": "single braces without placeholder stay",
+      "language": "en",
+      "key": "escape.lone",
+      "params": {},
+      "expected": "a } b { c"
+    },
+    {
+      "description": "unclosed placeholder stays",
+      "language": "en",
+      "key": "escape.unclosed",
+      "params": { "name": "Ada" },
+      "expected": "Hello {name"
+    },
+    {
+      "description": "empty placeholder stays",
+      "language": "en",
+      "key": "escape.empty",
+      "params": {},
+      "expected": "Empty {} here"
+    },
+    {
+      "description": "names with spaces or hyphens are not placeholders",
+      "language": "en",
+      "key": "escape.invalid",
+      "params": { "first": "A", "na": "B" },
+      "expected": "{first name} and {na-me}"
+    },
+    {
+      "description": "placeholders without a value stay as written",
+      "language": "en",
+      "key": "escape.unknown",
+      "params": { "name": "Ada" },
+      "expected": "Hi {missing}, Ada"
+    },
+    {
+      "description": "escaped braces around a placeholder",
+      "language": "en",
+      "key": "escape.triple",
+      "params": { "name": "Ada" },
+      "expected": "{Ada}"
+    },
+    {
+      "description": "stray braces next to a placeholder",
+      "language": "en",
+      "key": "escape.edge",
+      "params": { "name": "Ada" },
+      "expected": "}Ada{"
+    },
+    {
+      "description": "placeholder names are case-sensitive",
+      "language": "en",
+      "key": "case.sensitive",
+      "params": { "name": "lower" },
+      "expected": "{Name}/lower"
+    },
+    {
+      "description": "values are not formatted again",
+      "language": "en",
+      "key": "greeting.hello",
+      "params": { "name": "{name} {{x}}" },
+      "expected": "Hello {name} {{x}}!"
+    },
+    {
+      "description": "text without placeholders is unchanged",
+      "language": "en",
+      "key": "plain",
+      "params": {},
+      "expected": "No placeholders"
+    }
+  ]
+}

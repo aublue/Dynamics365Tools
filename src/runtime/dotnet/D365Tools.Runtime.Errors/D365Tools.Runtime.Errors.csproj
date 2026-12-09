@@ -9,4 +9,8 @@
     <InternalsVisibleTo Include="D365Tools.Runtime.Errors.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\D365Tools.Runtime.I18n\D365Tools.Runtime.I18n.csproj" />
+  </ItemGroup>
+
 </Project>
