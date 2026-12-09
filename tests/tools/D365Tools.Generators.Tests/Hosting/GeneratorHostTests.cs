@@ -88,6 +88,36 @@ public sealed class GeneratorHostTests
     }
 
     [TestMethod]
+    public void Run_TwoModulesWritingTheSameFile_ReportsPathConflict()
+    {
+        var fileSystem = Project("a").With(
+            "a/d365tools.config.json",
+            "{ \"i18n\": { \"source\": \"i18n\", \"references\": [\"src/**\"], \"csharp\": { \"output\": \"cs\", \"namespace\": \"N\", \"keysClass\": \"Same\", \"catalogClass\": \"Same\" } } }")
+            .With("a/src/form.cs", "App.Title");
+
+        var (exitCode, output) = Run(fileSystem, "--config", "a/d365tools.config.json");
+
+        Assert.AreEqual(GeneratorHost.Failure, exitCode);
+        StringAssert.Contains(output, "cs/Same.g.cs: error generator.output.pathConflict: More than one generator module writes \"cs/Same.g.cs\".", StringComparison.Ordinal);
+        Assert.IsEmpty(fileSystem.Written);
+    }
+
+    [TestMethod]
+    public void Run_GeneratedFileInOutputRoot_DoesNotCountAsReference()
+    {
+        var fileSystem = new InMemoryFileSystem()
+            .With("d365tools.config.json", "{ \"i18n\": { \"source\": \"i18n\", \"references\": [\"*.ts\"], \"typescript\": { \"output\": \".\" } } }")
+            .With("i18n/en.json", "{ \"app\": { \"title\": \"Title\" } }")
+            .With("i18n/de.json", "{ \"app\": { \"title\": \"Titel\" } }")
+            .With("texts.ts", D365Tools.Generators.Output.GeneratedHeader.Text + "export const app_title = 1;");
+
+        var (exitCode, output) = Run(fileSystem);
+
+        Assert.AreEqual(GeneratorHost.Failure, exitCode);
+        StringAssert.Contains(output, "error generator.i18n.unusedKey", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
     public void Run_AllConfigsSucceed_ReturnsSuccess()
     {
         var (exitCode, _) = Run(Project("a").With("b/d365tools.config.json", "{}"), "--config", "a/d365tools.config.json", "--config", "b/d365tools.config.json");

@@ -11,6 +11,9 @@ public static class DiagnosticCodes
     /// <summary>A configuration file given on the command line does not exist.</summary>
     public const string ConfigNotFound = "generator.config.notFound";
 
+    /// <summary>Two output modules would write the same file.</summary>
+    public const string OutputPathConflict = "generator.output.pathConflict";
+
     /// <summary>The resource file of a configured language does not exist.</summary>
     public const string I18nFileMissing = "generator.i18n.fileMissing";
 

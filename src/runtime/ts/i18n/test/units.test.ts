@@ -12,6 +12,8 @@ import {
   StaticLanguageProvider,
   translationKey,
   Translator,
+  translate,
+  translateIn,
   XrmLanguageProvider,
   type ITranslationDiagnostics,
 } from "../src/index.ts";
@@ -270,5 +272,33 @@ describe("language providers", () => {
   it("returns the static language", () => {
     expect(new StaticLanguageProvider("fr").getLanguage()).toBe("fr");
     expect(new StaticLanguageProvider().getLanguage()).toBeUndefined();
+  });
+});
+
+describe("typed translate", () => {
+  const entry = defineEntry<{ readonly n: number }>(key, { en: "E {n}", de: "D {n}" });
+  const plain = defineEntry(translationKey("a.c"), { en: "Plain", de: "Schlicht" });
+  const translator = new Translator(
+    createCatalog([entry, plain]),
+    new StaticLanguageProvider("de"),
+  );
+
+  it("translates with checked parameters", () => {
+    expect(translate(translator, entry, { n: 2 })).toBe("D 2");
+    expect(translateIn(translator, "en", entry, { n: 3 })).toBe("E 3");
+  });
+
+  it("needs no parameters for a plain entry", () => {
+    expect(translate(translator, plain)).toBe("Schlicht");
+    expect(translateIn(translator, null, plain)).toBe("Plain");
+  });
+
+  it("rejects wrong parameters at compile time", () => {
+    // @ts-expect-error -- "m" is not a placeholder of the entry.
+    translate(translator, entry, { m: 1 });
+    // @ts-expect-error -- the entry needs its parameters.
+    translate(translator, entry);
+    // @ts-expect-error -- a plain entry takes no parameters.
+    translate(translator, plain, { n: 1 });
   });
 });

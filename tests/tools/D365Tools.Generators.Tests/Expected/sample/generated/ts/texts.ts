@@ -5,10 +5,19 @@
 // </auto-generated>
 
 // Shape: every key is one exported constant named after the key with "." replaced by "_"
-// (greeting.hello -> greeting_hello), so tree shaking drops unused texts. Each constant is a
-// GeneratedText: { key, texts: { <language>: template } }. Its TParams type parameter lists the
-// {name} placeholders; it exists at compile time only. Use TextParams<typeof greeting_hello> for the
-// values a text needs. The first entry of `languages` is the default and fallback language.
+// (greeting.hello -> greeting_hello), created with defineEntry from @d365tools/i18n, so tree shaking
+// drops unused texts. The type argument of defineEntry lists the {name} placeholders at compile time;
+// pass an entry to translate() from the same package to have them checked. allEntries lists every entry
+// for building a full catalog with createCatalog; a bundle that does not use it does not contain it.
+// The first entry of `languages` is the default and fallback language.
+
+import {
+  defineEntry,
+  translationKey,
+  type NoParams,
+  type TranslationEntry,
+  type TranslationValue,
+} from "@d365tools/i18n";
 
 /** Languages of the texts; the first one is the default and fallback language. */
 export const languages = ["en", "de"] as const;
@@ -19,82 +28,76 @@ export type Language = (typeof languages)[number];
 /** The default and fallback language. */
 export const defaultLanguage: Language = "en";
 
-/** A value for a placeholder. */
-export type TextParamValue = string | number | boolean | null;
-
-/** The parameters of a text without placeholders. */
-export type NoParams = Readonly<Record<never, never>>;
-
-/** A translatable text: its key and its template in every language. */
-export interface GeneratedText<TKey extends string, TParams extends object> {
-  readonly key: TKey;
-  readonly texts: Readonly<Record<Language, string>>;
-  /** Never set at run time; carries the placeholder types. */
-  readonly params?: TParams;
-}
-
-/** The placeholder values that a text needs. */
-export type TextParams<TText> = TText extends GeneratedText<string, infer TParams> ? TParams : never;
-
 /** Account "{name}" saved. */
-export const account_notification_saved: GeneratedText<"account.notification.saved", { readonly name: TextParamValue }> = {
-  key: "account.notification.saved",
-  texts: {
+export const account_notification_saved = /* @__PURE__ */ defineEntry<{ readonly name: TranslationValue }>(
+  /* @__PURE__ */ translationKey("account.notification.saved"),
+  {
     "en": "Account \"{name}\" saved.",
     "de": "Firma „{name}“ gespeichert.",
   },
-};
+);
 
 /** The credit limit of {name} must not exceed {limit}. */
-export const account_validation_creditLimit: GeneratedText<"account.validation.creditLimit", { readonly limit: TextParamValue; readonly name: TextParamValue }> = {
-  key: "account.validation.creditLimit",
-  texts: {
+export const account_validation_creditLimit = /* @__PURE__ */ defineEntry<{ readonly limit: TranslationValue; readonly name: TranslationValue }>(
+  /* @__PURE__ */ translationKey("account.validation.creditLimit"),
+  {
     "en": "The credit limit of {name} must not exceed {limit}.",
     "de": "Das Kreditlimit von {name} darf {limit} nicht überschreiten.",
   },
-};
+);
 
 /** Enter an account name. */
-export const account_validation_nameRequired: GeneratedText<"account.validation.nameRequired", NoParams> = {
-  key: "account.validation.nameRequired",
-  texts: {
+export const account_validation_nameRequired = /* @__PURE__ */ defineEntry<NoParams>(
+  /* @__PURE__ */ translationKey("account.validation.nameRequired"),
+  {
     "en": "Enter an account name.",
     "de": "Geben Sie einen Firmennamen ein.",
   },
-};
+);
 
 /** Line one Line two with {{braces}} and a \ backslash. */
-export const dialog_confirm: GeneratedText<"dialog.confirm", NoParams> = {
-  key: "dialog.confirm",
-  texts: {
+export const dialog_confirm = /* @__PURE__ */ defineEntry<NoParams>(
+  /* @__PURE__ */ translationKey("dialog.confirm"),
+  {
     "en": "Line one\nLine two with {{braces}} and a \\ backslash.",
     "de": "Zeile eins\nZeile zwei mit {{Klammern}} und einem \\ Backslash.",
   },
-};
+);
 
 /** Account <details> & more *\/ */
-export const form_title: GeneratedText<"form.title", NoParams> = {
-  key: "form.title",
-  texts: {
+export const form_title = /* @__PURE__ */ defineEntry<NoParams>(
+  /* @__PURE__ */ translationKey("form.title"),
+  {
     "en": "Account <details> & more */",
     "de": "Firma <Details> & mehr */",
   },
-};
+);
 
 /** Active */
-export const public_status_active: GeneratedText<"public.status.active", NoParams> = {
-  key: "public.status.active",
-  texts: {
+export const public_status_active = /* @__PURE__ */ defineEntry<NoParams>(
+  /* @__PURE__ */ translationKey("public.status.active"),
+  {
     "en": "Active",
     "de": "Aktiv",
   },
-};
+);
 
 /** Inactive */
-export const public_status_inactive: GeneratedText<"public.status.inactive", NoParams> = {
-  key: "public.status.inactive",
-  texts: {
+export const public_status_inactive = /* @__PURE__ */ defineEntry<NoParams>(
+  /* @__PURE__ */ translationKey("public.status.inactive"),
+  {
     "en": "Inactive",
     "de": "Inaktiv",
   },
-};
+);
+
+/** Every entry, for building a complete catalog with createCatalog. */
+export const allEntries: readonly TranslationEntry[] = [
+  account_notification_saved,
+  account_validation_creditLimit,
+  account_validation_nameRequired,
+  dialog_confirm,
+  form_title,
+  public_status_active,
+  public_status_inactive,
+];

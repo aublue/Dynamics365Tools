@@ -42,7 +42,7 @@ public sealed class ResourceFileReader
         var texts = new List<ResourceText>();
         try
         {
-            using var document = JsonDocument.Parse(_fileSystem.ReadAllText(path));
+            using var document = JsonDocument.Parse(_fileSystem.ReadAllText(path).TrimStart('\uFEFF'));
             if (document.RootElement.ValueKind != JsonValueKind.Object)
             {
                 throw new JsonException("The root of a resource file must be an object.");

@@ -34,6 +34,15 @@ public sealed class ResourceFileReaderTests
     }
 
     [TestMethod]
+    public void Read_Utf8ByteOrderMark_IsAccepted()
+    {
+        var (resource, diagnostics) = Read("\uFEFF{ \"a\": { \"b\": \"1\" } }");
+
+        Assert.IsEmpty(diagnostics);
+        Assert.AreEqual("a.b", resource?.Texts[0].Key);
+    }
+
+    [TestMethod]
     public void Read_MissingFile_ReportsFileMissing()
     {
         var diagnostics = new List<Diagnostic>();

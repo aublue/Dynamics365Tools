@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -55,10 +56,21 @@ public sealed class GeneratorPipeline
         }
 
         var model = new GenerationModel(i18n);
-        return new GenerationOutput(
-            root,
-            modules.SelectMany(module => module.Generate(model)).ToArray(),
-            modules.Select(module => module.OutputDirectory).ToArray());
+        var files = modules.SelectMany(module => module.Generate(model)).ToArray();
+        var conflicts = files
+            .GroupBy(file => file.Path, StringComparer.OrdinalIgnoreCase)
+            .Where(group => group.Count() > 1)
+            .Select(group => new Diagnostic(
+                DiagnosticCodes.OutputPathConflict, $"More than one generator module writes \"{group.Key}\".", group.Key))
+            .ToArray();
+        foreach (var conflict in conflicts)
+        {
+            diagnostics.Add(conflict);
+        }
+
+        return conflicts.Length > 0
+            ? null
+            : new GenerationOutput(root, files, modules.Select(module => module.OutputDirectory).ToArray());
     }
 
     private I18nModel? BuildI18n(string root, I18nConfig config, IReadOnlyList<IGeneratorModule> modules, List<Diagnostic> found)
@@ -82,11 +94,11 @@ public sealed class GeneratorPipeline
         var referenceFiles = new FileSelector(_fileSystem)
             .Select(root, config.References, modules.Select(module => module.OutputDirectory));
         var usage = new ReferenceIndex(
-            referenceFiles.Select(_fileSystem.ReadAllText),
+            referenceFiles.Select(_fileSystem.ReadAllText).Where(content => !GeneratedHeader.IsGenerated(content)),
             modules.OfType<IKeyReferenceNaming>().ToArray());
         return
         [
-            new KeyFormatRule(),
+            new KeyFormatRule(config.CSharp?.KeysClass),
             new DuplicateKeyRule(),
             new KeyConflictRule(),
             new MissingTranslationRule(),

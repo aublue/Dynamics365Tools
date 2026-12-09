@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { normalizeLanguage } from "./language-chain.ts";
 import type { TranslationKey } from "./translation-key.ts";
+import type { TranslationParams } from "./value-formatter.ts";
 
 /**
  * One translatable text with all its language variants. This is the shape the generator emits, one
@@ -22,7 +23,22 @@ export interface TranslationEntry {
   readonly texts: Readonly<Record<string, string>>;
 }
 
+/** The parameters of a text without placeholders. */
+export type NoParams = Readonly<Record<string, never>>;
+
+/**
+ * An entry that knows the names of its placeholders at compile time. `params` never exists at run time;
+ * it only carries the type. Pass the entry to `translate` to have the parameter names checked.
+ */
+export interface TypedEntry<P extends TranslationParams = NoParams> extends TranslationEntry {
+  readonly params?: P;
+}
+
 /** Declares an entry. Pure, so bundlers can drop unused declarations. */
+export function defineEntry<P extends TranslationParams = NoParams>(
+  key: TranslationKey,
+  texts: Readonly<Record<string, string>>,
+): TypedEntry<P>;
 export function defineEntry(
   key: TranslationKey,
   texts: Readonly<Record<string, string>>,

@@ -41,6 +41,23 @@ public sealed class RuleTests
     }
 
     [TestMethod]
+    public void KeyFormat_FirstSegmentNamedLikeKeysClass_IsReported()
+    {
+        var diagnostics = new KeyFormatRule("TextKeys").Check(Of(Resource("en", "textKeys.a=x", "app.textKeys=x", "textKeysX.a=x"))).ToArray();
+
+        Assert.HasCount(1, diagnostics);
+        Assert.AreEqual(
+            "i18n/en.json: error generator.i18n.invalidKey: Key \"textKeys.a\" starts with the segment \"textKeys\", which generated C# would name like its keys class \"TextKeys\" (CS0542); rename the segment or the class.",
+            diagnostics[0].ToString());
+    }
+
+    [TestMethod]
+    public void KeyFormat_WithoutKeysClass_AcceptsAnyFirstSegment()
+    {
+        Assert.IsEmpty(Check(new KeyFormatRule(), Of(Resource("en", "textKeys.a=x"))));
+    }
+
+    [TestMethod]
     public void KeyFormat_KeyInSeveralLanguages_IsReportedOnceAtFirstFile()
     {
         var sources = Of(Resource("en", "Bad.key=x", "ok.key=x"), Resource("de", "Bad.key=x", "Other.key=x"));

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import type { ITranslationCatalog } from "./catalog.ts";
+import type { ITranslationCatalog, NoParams, TypedEntry } from "./catalog.ts";
 import type { ILanguageProvider } from "./language-provider.ts";
 import { buildLanguageChain, normalizeLanguage } from "./language-chain.ts";
 import { formatTemplate } from "./template-formatter.ts";
@@ -74,4 +74,26 @@ export class Translator implements ITranslator {
     this.diagnostics?.translationMissing(key, requested, null);
     return key;
   }
+}
+
+/** The trailing arguments of `translate`: required when the entry has placeholders. */
+export type ParamsArgument<P> = string extends keyof P ? [params?: P] : [params: P];
+
+/** Translates an entry into the current user's language; the placeholder names are checked at compile time. */
+export function translate<P extends TranslationParams = NoParams>(
+  translator: ITranslator,
+  entry: TypedEntry<P>,
+  ...args: ParamsArgument<P>
+): string {
+  return translator.translate(entry.key, args[0]);
+}
+
+/** Translates an entry into `language`; the placeholder names are checked at compile time. */
+export function translateIn<P extends TranslationParams = NoParams>(
+  translator: ITranslator,
+  language: string | null,
+  entry: TypedEntry<P>,
+  ...args: ParamsArgument<P>
+): string {
+  return translator.translateIn(language, entry.key, args[0]);
 }
