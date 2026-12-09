@@ -182,6 +182,17 @@ container/     Development container
 - Third-party code is not copied into the repository. New dependencies must pass the automated license check.
 - Significant decisions are recorded as ADRs in `docs/adr/`.
 
+### Common commands
+
+- `npm run check:fast`: format check, lint, typecheck, TypeScript tests, .NET build and tests. Use while working.
+- `npm run check:full`: everything in `check:fast` plus the 90 % coverage gates (Vitest and .NET) and `mutate:changed`. Must be green before a change is done.
+- `npm test`: TypeScript tests with coverage thresholds.
+- `npm run lint` / `npm run format`: run ESLint / apply Prettier.
+- `npm run gen` / `npm run gen:check`: code generation and its up-to-date check (no generators configured yet).
+- `npm run mutate:changed`: mutation testing on changed files (placeholder until the Stryker setup lands).
+
+The check commands print one summary line on success and only the failing step's output on failure. Add `--json` (`node scripts/check.ts fast --json`) for machine-readable results.
+
 ## License
 
 This repository uses a split license:

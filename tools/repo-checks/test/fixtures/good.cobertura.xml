@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<coverage line-rate="0.95" branch-rate="0.9" lines-covered="95" lines-valid="100" branches-covered="9" branches-valid="10" version="1.9">
+  <packages />
+</coverage>

@@ -15,7 +15,12 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc -p tsconfig.json && npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present"
+    "test": "npm run test --workspaces --if-present",
+    "check:fast": "node scripts/check.ts fast",
+    "check:full": "node scripts/check.ts full",
+    "gen": "node scripts/placeholder.ts gen",
+    "gen:check": "node scripts/placeholder.ts gen:check",
+    "mutate:changed": "node scripts/placeholder.ts mutate:changed"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
