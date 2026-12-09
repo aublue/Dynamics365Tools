@@ -9,10 +9,9 @@ export type RunsAfter = (cls: AnyClass) => readonly AnyClass[] | undefined;
 const staticRunsAfter: RunsAfter = (cls) => (cls as { runsAfter?: readonly AnyClass[] }).runsAfter;
 
 function predecessors(cls: AnyClass, set: ReadonlySet<AnyClass>, runsAfter: RunsAfter): AnyClass[] {
-  const injected = ((cls as { inject?: readonly Dep[] }).inject ?? []).filter(
-    (d): d is AnyClass => typeof d === "function",
-  );
-  return [...injected, ...(runsAfter(cls) ?? [])].filter((c) => set.has(c));
+  const injected = (cls as { inject?: readonly Dep[] }).inject;
+  // Missing lists and tokens are never members of the set, so only classes survive the filter.
+  return [injected, runsAfter(cls)].flat().filter((c): c is AnyClass => set.has(c as AnyClass));
 }
 
 /**
@@ -27,16 +26,17 @@ export function topologicalOrder(
 ): AnyClass[] {
   const set = new Set(classes);
   const done = new Set<AnyClass>();
-  const stack: AnyClass[] = [];
+  const stack = new Set<AnyClass>();
   const out: AnyClass[] = [];
   const visit = (cls: AnyClass): void => {
     if (done.has(cls)) return;
-    if (stack.includes(cls)) {
-      throw cycleError([...stack.slice(stack.indexOf(cls)), cls].map(keyName));
+    if (stack.has(cls)) {
+      const path = [...stack];
+      throw cycleError([...path.slice(path.indexOf(cls)), cls].map(keyName));
     }
-    stack.push(cls);
+    stack.add(cls);
     predecessors(cls, set, runsAfter).forEach(visit);
-    stack.pop();
+    stack.delete(cls);
     done.add(cls);
     out.push(cls);
   };

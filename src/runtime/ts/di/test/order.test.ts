@@ -55,6 +55,38 @@ describe("topologicalOrder", () => {
   });
 });
 
+describe("topologicalOrder paths", () => {
+  class P {}
+  class Q {}
+  class R {}
+
+  it("reports only the cycle itself, not siblings visited before it", () => {
+    const after = (c: unknown): readonly (typeof P)[] | undefined =>
+      c === P ? [Q] : c === Q ? [R] : c === R ? [Q] : undefined;
+    try {
+      topologicalOrder([P, Q, R], after);
+      expect.unreachable();
+    } catch (e) {
+      expect((e as DiError).params).toEqual({ path: ["Q", "R", "Q"] });
+    }
+  });
+
+  it("does not keep finished classes on the cycle path", () => {
+    const after = (c: unknown): readonly (typeof P)[] | undefined =>
+      c === P ? [Q, R] : c === R ? [P] : undefined;
+    try {
+      topologicalOrder([P, Q, R], after);
+      expect.unreachable();
+    } catch (e) {
+      expect((e as DiError).params).toEqual({ path: ["P", "R", "P"] });
+    }
+  });
+
+  it("ignores injected tokens", () => {
+    expect(topologicalOrder([D])).toEqual([D]);
+  });
+});
+
 describe("resolveAll", () => {
   it("resolves in dependency order and registers unknown classes", () => {
     const c = createContainer().useValue(Log, "l");

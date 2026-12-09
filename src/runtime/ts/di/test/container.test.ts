@@ -83,11 +83,23 @@ describe("container", () => {
     } catch (e) {
       expect(e).toBeInstanceOf(DiError);
       const err = e as DiError;
+      expect(err.name).toBe("DiError");
       expect(err.key).toBe("di.missingRegistration");
       expect(err.params).toEqual({ token: "Log", path: ["Greeter"] });
-      expect(err.message).toContain("Log");
+      expect(err.message).toBe("No registration for Log (required by: Greeter)");
     }
-    expect(() => createContainer().resolve(Log)).toThrow(/required by: root/);
+    expect(() => createContainer().resolve(Log)).toThrow(
+      "No registration for Log (required by: root)",
+    );
+  });
+
+  it("lists the whole resolution path of a missing registration", () => {
+    const A = createToken<number>("A");
+    const B = createToken<number>("B");
+    const c = createContainer()
+      .useFactory(A, (r) => r.resolve(B))
+      .useFactory(B, (r) => r.resolve(Log));
+    expect(() => c.resolve(A)).toThrow("No registration for Log (required by: A -> B)");
   });
 
   it("detects cycles and reports the full path", () => {
