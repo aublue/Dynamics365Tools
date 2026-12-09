@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WebResource>
+  <WebResourceId>{2f6d3e0a-5c1b-4d7e-9a11-0b5f3c7d8e21}</WebResourceId>
+  <Name>spk_hello.js</Name>
+  <DisplayName>spk_hello.js</DisplayName>
+  <WebResourceType>3</WebResourceType>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <DependencyXml />
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <FileName>/WebResources/spk_hello.js</FileName>
+</WebResource>
