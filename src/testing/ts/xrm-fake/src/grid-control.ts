@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { FakeItemCollection } from "./collection.ts";
+import { FakeItemCollection, byRowId } from "./collection.ts";
 import { GRID_CONTEXT_FORM_RELATED } from "./enums.ts";
 import { unsupported } from "./errors.ts";
 import { FakeControlBase } from "./control.ts";
@@ -72,7 +72,7 @@ export class FakeGridControl extends FakeControlBase implements Xrm.Controls.Gri
 
   public getGrid(): Xrm.Controls.Grid {
     const empty = (): FakeItemCollection<Xrm.Controls.Grid.GridRow> =>
-      new FakeItemCollection((row) => row.data.entity.getId());
+      new FakeItemCollection(byRowId);
     return { getRows: empty, getSelectedRows: empty, getTotalRecordCount: () => 0 };
   }
 

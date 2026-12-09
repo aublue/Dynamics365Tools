@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 import { describe, expect, it, vi } from "vitest";
 import { FakeItemCollection, XrmFakePromise } from "../src/index.ts";
+import { byRowId } from "../src/collection.ts";
+import { HandlerList } from "../src/events.ts";
 
 describe("XrmFakePromise", () => {
   it("is awaitable and chains with then", async () => {
@@ -63,5 +65,41 @@ describe("FakeItemCollection", () => {
 
     expect(seen).toEqual(["a0", "b1"]);
     expect(items.getLength()).toBe(3);
+  });
+});
+
+describe("HandlerList", () => {
+  it("keeps a single entry per handler and preserves order", () => {
+    const list = new HandlerList<() => void>();
+    const a = (): void => undefined;
+    const b = (): void => undefined;
+    list.add(a);
+    list.add(b);
+    list.add(a);
+
+    expect(list.snapshot()).toEqual([a, b]);
+  });
+
+  it("ignores removal of handlers that were never added", () => {
+    const list = new HandlerList<() => void>();
+    const a = (): void => undefined;
+    const b = (): void => undefined;
+    list.add(a);
+    list.add(b);
+    list.remove(() => undefined);
+    list.remove(a);
+
+    expect(list.snapshot()).toEqual([b]);
+  });
+});
+
+describe("byRowId", () => {
+  it("addresses grid rows by the id of their record", () => {
+    const row = {
+      data: { entity: { getId: () => "{ID}" } },
+    } as unknown as Xrm.Controls.Grid.GridRow;
+
+    expect(byRowId(row)).toBe("{ID}");
+    expect(new FakeItemCollection(byRowId, [row]).get("{ID}")).toBe(row);
   });
 });

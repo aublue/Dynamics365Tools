@@ -70,8 +70,8 @@ export class FakeWebApi implements Xrm.WebApi, Xrm.WebApiOnline {
 
   /** A copy of a stored record, or undefined. */
   public getRecord(entityName: string, id: string): StoredRecord | undefined {
-    const record = this.table(entityName).get(normalizeId(id));
-    return record === undefined ? undefined : structuredClone(record);
+    // structuredClone(undefined) is undefined, which is the result for a missing record.
+    return structuredClone(this.table(entityName).get(normalizeId(id)));
   }
 
   /** Copies of all stored records of a table. */
@@ -146,9 +146,9 @@ export class FakeWebApi implements Xrm.WebApi, Xrm.WebApiOnline {
       () => {
         const query = parseQuery(options);
         const matching = [...this.table(entityName).values()]
-          .filter((record) => matchesFilter(record, query.filter ?? []))
+          .filter((record) => matchesFilter(record, query.filter))
           .slice(0, query.top);
-        if (maxPageSize !== undefined && matching.length > maxPageSize) {
+        if (matching.length > (maxPageSize ?? Infinity)) {
           unsupported(
             `Paging (${String(matching.length)} results, page size ${String(maxPageSize)}) in retrieveMultipleRecords`,
           );

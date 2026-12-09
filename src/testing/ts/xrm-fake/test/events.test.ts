@@ -138,26 +138,60 @@ describe("triggerLoad", () => {
 
   it("ignores late rejections of timed-out handlers", async () => {
     const form = accountForm({ asyncTimeoutMs: 1 });
+    const unhandled: unknown[] = [];
+    const listener = (reason: unknown): void => {
+      unhandled.push(reason);
+    };
+    process.on("unhandledRejection", listener);
     const late = async (): Promise<void> => {
       await delay(10);
       throw new Error("late");
     };
 
-    expect((await form.triggerLoad({ handlers: [late] })).timedOutHandlers).toEqual(["late"]);
-    await delay(20);
+    try {
+      expect((await form.triggerLoad({ handlers: [late] })).timedOutHandlers).toEqual(["late"]);
+      await delay(30);
+    } finally {
+      process.off("unhandledRejection", listener);
+    }
+    expect(unhandled).toEqual([]);
+  });
+
+  it("leaves no timer behind once the handlers settled", async () => {
+    vi.useFakeTimers();
+    const form = accountForm();
+
+    await form.triggerLoad({ handlers: [() => undefined, () => Promise.resolve()] });
+
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("waits without limit after disableAsyncTimeout()", async () => {
     const form = accountForm({ asyncTimeoutMs: 1 });
+    const order: string[] = [];
     const patient = async (context: Xrm.Events.LoadEventContextAsync): Promise<void> => {
       context.getEventArgs().disableAsyncTimeout();
       await delay(20);
+      order.push("patient");
     };
     const limited = (): Promise<void> => delay(20);
+    const last = (): void => {
+      order.push("last");
+    };
 
-    expect((await form.triggerLoad({ handlers: [patient, limited] })).timedOutHandlers).toEqual([
-      "limited",
-    ]);
+    const result = await form.triggerLoad({ handlers: [patient, limited, last] });
+
+    expect(result.timedOutHandlers).toEqual(["limited"]);
+    expect(order).toEqual(["patient", "last"]);
+  });
+
+  it("does not time out handlers with plain return values", async () => {
+    const form = accountForm({ asyncTimeoutMs: 1 });
+    const results = [null, undefined, {}, { then: 5 }, "text", 0];
+
+    const result = await form.triggerLoad({ handlers: results.map((value) => () => value) });
+
+    expect(result.timedOutHandlers).toEqual([]);
   });
 
   it("propagates handler errors and rejections", async () => {
@@ -210,7 +244,7 @@ describe("triggerSave", () => {
     expect(result.defaultPrevented).toBe(true);
     expect(result.saved).toBe(false);
     expect(seen).toEqual([false, true]);
-    expect(form.data.entity.getIsDirty()).toBe(true);
+    expect(form.attribute("name").getIsDirty()).toBe(true);
   });
 
   it("defaults the save mode to Save", async () => {
@@ -334,6 +368,25 @@ describe("triggerSave", () => {
 
     expect([failed.saved, retried.saved]).toEqual([false, true]);
     expect(outcomes).toEqual([false, { errorCode: 1, message: "Duplicate" }, true, null]);
+  });
+
+  it("changes nothing and loads no data after an injected failure", async () => {
+    const form = createFormContext({
+      entityName: "account",
+      primaryAttribute: "name",
+      attributes: { name: { type: "string", value: "New" } },
+    });
+    const dataLoad = vi.fn();
+    form.data.addOnLoad(dataLoad);
+    form.attribute("name").setValue("Changed");
+    form.failNextSave();
+
+    await expect(form.data.save()).rejects.toThrow("The save was canceled or failed.");
+
+    expect(dataLoad).not.toHaveBeenCalled();
+    expect(form.data.entity.getId()).toBe("");
+    expect(form.ui.getFormType()).toBe(FormType.Create);
+    expect(form.attribute("name").getIsDirty()).toBe(true);
   });
 
   it("uses a default error for injected failures", async () => {

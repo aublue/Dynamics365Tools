@@ -8,6 +8,9 @@ export const byName = (item: { getName(): string }): string => item.getName();
 /** Key selector for items addressed by `getId()`. */
 export const byId = (item: { getId(): string }): string => item.getId();
 
+/** Key selector for grid rows, addressed by the id of the row's record. */
+export const byRowId = (row: Xrm.Controls.Grid.GridRow): string => row.data.entity.getId();
+
 /** Ordered, name-addressable collection with the semantics of the client API's item collections. */
 export class FakeItemCollection<T> implements Xrm.Collection.ItemCollection<T> {
   private readonly items: T[] = [];

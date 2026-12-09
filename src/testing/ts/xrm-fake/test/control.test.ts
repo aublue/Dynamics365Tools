@@ -86,7 +86,7 @@ describe("field controls", () => {
     });
     control.addNotification({ uniqueId: "plain", messages: ["Plain"] });
 
-    expect(control.getNotifications()).toEqual([
+    expect(control.getNotifications()).toStrictEqual([
       { uniqueId: "req", messages: ["Required"], level: "ERROR" },
       {
         uniqueId: "hint",
@@ -147,7 +147,7 @@ describe("lookup controls", () => {
       control.addCustomFilter("<filter/>", "contact");
     });
 
-    expect(lookup.triggerPreSearch()).toEqual([
+    expect(lookup.triggerPreSearch()).toStrictEqual([
       { filter: '<filter><condition attribute="statecode" operator="eq" value="0"/></filter>' },
       { filter: "<filter/>", entityLogicalName: "contact" },
     ]);
@@ -184,6 +184,20 @@ describe("lookup controls", () => {
     ]);
     expect(lookup.getDefaultView()).toBe("{default}");
     expect(lookup.getEntityTypes()).toEqual(["contact", "account"]);
+  });
+
+  it("starts without filters and with an empty default view", () => {
+    const lookup = accountForm().control("primarycontactid");
+
+    expect(lookup.getCustomFilters()).toEqual([]);
+    expect(lookup.getCustomViews()).toEqual([]);
+    expect(lookup.getDefaultView()).toBe("");
+  });
+
+  it("reports the exact error for time members on other controls", () => {
+    expect(() => accountForm().control("name").getShowTime()).toThrow(
+      "getShowTime is only available on datetime controls; 'name' is bound to a string column.",
+    );
   });
 
   it("starts with the column targets as entity types", () => {

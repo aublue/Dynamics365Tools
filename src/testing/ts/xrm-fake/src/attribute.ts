@@ -210,9 +210,10 @@ export class FakeAttribute implements Xrm.Attributes.Attribute {
     const pick = (value: number): Xrm.OptionSetValue | undefined =>
       options.find((option) => option.value === value);
     if (Array.isArray(this.value)) {
-      return (this.value as number[]).map(pick).filter((option) => option !== undefined);
+      // Values are validated against the options, so every pick succeeds.
+      return (this.value as number[]).map(pick) as Xrm.OptionSetValue[];
     }
-    return this.value === null ? null : (pick(this.value as number) ?? null);
+    return pick(this.value as number) ?? null;
   }
 
   private assertAccepts(value: unknown): void {

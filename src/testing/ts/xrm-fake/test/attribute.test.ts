@@ -269,7 +269,7 @@ describe("attribute metadata", () => {
     expect(form.data.isValid()).toBe(false);
 
     name.setIsValid(true);
-    expect(name.getValidity()).toEqual({ isValid: true });
+    expect(name.getValidity()).toStrictEqual({ isValid: true });
     expect(form.data.isValid()).toBe(true);
   });
 

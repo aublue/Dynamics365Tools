@@ -95,9 +95,9 @@ describe("container", () => {
 
   it("lists the whole resolution path of a missing registration", () => {
     const A = createToken<number>("A");
-    const B = createToken<number>("B");
+    const B = createToken<unknown>("B");
     const c = createContainer()
-      .useFactory(A, (r) => r.resolve(B))
+      .useFactory(A, (r) => r.resolve(B) as number)
       .useFactory(B, (r) => r.resolve(Log));
     expect(() => c.resolve(A)).toThrow("No registration for Log (required by: A -> B)");
   });

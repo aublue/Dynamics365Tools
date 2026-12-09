@@ -31,6 +31,7 @@ function unsupportedQuery(detail: string): XrmFakeError {
 }
 
 function parseLiteral(token: string): Pick<Condition, "value" | "isGuid"> {
+  // Stryker disable next-line MethodExpression: CONDITION only yields tokens that both start and end with a quote or contain none, so startsWith and endsWith are interchangeable.
   if (token.startsWith("'")) {
     return { value: token.slice(1, -1).replaceAll("''", "'"), isGuid: false };
   }
@@ -48,13 +49,14 @@ function parseLiteral(token: string): Pick<Condition, "value" | "isGuid"> {
 
 function parseFilter(text: string): Condition[] {
   const conditions: Condition[] = [];
-  let rest = text.trim();
+  let rest = text;
   for (;;) {
     const match = CONDITION.exec(rest);
     if (match === null) {
       throw unsupportedQuery(`the filter '${text}'`);
     }
-    conditions.push({ field: match[1] ?? "", ...parseLiteral(match[2] ?? "") });
+    const [, field, literal] = match as unknown as [string, string, string];
+    conditions.push({ field, ...parseLiteral(literal) });
     rest = rest.slice(match[0].length);
     if (rest === "") {
       return conditions;
@@ -114,9 +116,11 @@ function matches(condition: Condition, actual: unknown): boolean {
 /** True when the record satisfies every condition. */
 export function matchesFilter(
   record: Readonly<Record<string, unknown>>,
-  filter: readonly Condition[],
+  filter: readonly Condition[] | undefined,
 ): boolean {
-  return filter.every((condition) => matches(condition, record[condition.field]));
+  return (
+    filter === undefined || filter.every((condition) => matches(condition, record[condition.field]))
+  );
 }
 
 /** Copies the selected columns plus the primary key; all columns when nothing is selected. */

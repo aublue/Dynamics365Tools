@@ -94,7 +94,7 @@ export class FakeControl extends FakeControlBase implements Xrm.Controls.Standar
   private customFilters: LookupFilter[] = [];
   private readonly customViews: LookupView[] = [];
   private defaultView = "";
-  private entityTypes: string[];
+  private entityTypes: string[] | undefined;
   private options: Xrm.OptionSetValue[] | undefined;
 
   public constructor(
@@ -105,9 +105,8 @@ export class FakeControl extends FakeControlBase implements Xrm.Controls.Standar
   ) {
     super(name, host, options);
     this.disabled = options.disabled ?? false;
-    this.showTime =
-      attribute.getAttributeType() === "datetime" && attribute.getFormat() === "datetime";
-    this.entityTypes = attribute.getAttributeType() === "lookup" ? [...attribute.getTargets()] : [];
+    // Only date-time controls expose the flag, and only date-time columns can have this format.
+    this.showTime = attribute.getFormat() === "datetime";
   }
 
   public getControlType(): Xrm.Controls.ControlType {
@@ -254,7 +253,7 @@ export class FakeControl extends FakeControlBase implements Xrm.Controls.Standar
 
   public getEntityTypes(): string[] {
     this.requireType("getEntityTypes", "lookup");
-    return [...this.entityTypes];
+    return [...(this.entityTypes ?? this.attribute.getTargets())];
   }
 
   public setEntityTypes(entityLogicalNames: string[]): void {
@@ -302,7 +301,6 @@ export class FakeControl extends FakeControlBase implements Xrm.Controls.Standar
   }
 
   public clearOptions(): void {
-    this.optionState();
     this.options = [];
   }
 

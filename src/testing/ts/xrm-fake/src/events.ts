@@ -95,19 +95,11 @@ export class AsyncTimeoutSwitch {
   }
 }
 
-function isThenable(value: unknown): value is PromiseLike<unknown> {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    typeof (value as { then?: unknown }).then === "function"
-  );
-}
-
 function handlerName(handler: { name: string }): string {
   return handler.name === "" ? "<anonymous>" : handler.name;
 }
 
-async function settlesInTime(value: PromiseLike<unknown>, timeoutMs: number): Promise<boolean> {
+async function settlesInTime(value: unknown, timeoutMs: number): Promise<boolean> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const settled = Promise.resolve(value).then(() => true);
   const timeout = new Promise<false>((resolve) => {
@@ -116,12 +108,7 @@ async function settlesInTime(value: PromiseLike<unknown>, timeoutMs: number): Pr
     }, timeoutMs);
   });
   try {
-    const inTime = await Promise.race([settled, timeout]);
-    if (!inTime) {
-      // A late rejection must not surface as an unhandled rejection; the timeout is already reported.
-      settled.catch(() => undefined);
-    }
-    return inTime;
+    return await Promise.race([settled, timeout]);
   } finally {
     clearTimeout(timer);
   }
@@ -142,9 +129,6 @@ export async function runAsync<TContext>(
   for (const handler of handlers) {
     const result = handler(context);
     const unlimited = timeoutSwitch.consume();
-    if (!isThenable(result)) {
-      continue;
-    }
     if (unlimited) {
       await result;
     } else if (!(await settlesInTime(result, timeoutMs))) {

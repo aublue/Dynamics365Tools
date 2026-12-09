@@ -2,16 +2,12 @@
 
 export type AttributeValue = Xrm.Attributes.AttributeValues;
 
-function isLookupValue(value: unknown): boolean {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-  const candidate = value as Partial<Xrm.LookupValue>;
-  return typeof candidate.id === "string" && typeof candidate.entityType === "string";
+function isLookupValue(value: unknown): value is Xrm.LookupValue {
+  const candidate = value as Partial<Xrm.LookupValue> | null | undefined;
+  return typeof candidate?.id === "string" && typeof candidate.entityType === "string";
 }
 
-const isFiniteNumber = (value: unknown): boolean =>
-  typeof value === "number" && Number.isFinite(value);
+const isFiniteNumber = (value: unknown): boolean => Number.isFinite(value);
 
 /** Checks the JavaScript shape of a value for a column type, ignoring option set membership. */
 const shapeChecks: Record<Xrm.Attributes.AttributeType, (value: unknown) => boolean> = {
@@ -42,22 +38,15 @@ export function formatFormId(id: string): string {
   return `{${normalizeId(id).toUpperCase()}}`;
 }
 
-function lookupsEqual(a: readonly Xrm.LookupValue[], b: readonly Xrm.LookupValue[]): boolean {
-  return (
-    a.length === b.length &&
-    a.every(
-      (item, index) =>
-        normalizeId(item.id) === normalizeId(b[index]?.id ?? "") &&
-        item.entityType === b[index]?.entityType,
-    )
-  );
+function itemsEqual(a: unknown, b: unknown): boolean {
+  if (isLookupValue(a) && isLookupValue(b)) {
+    return normalizeId(a.id) === normalizeId(b.id) && a.entityType === b.entityType;
+  }
+  return a === b;
 }
 
 function arraysEqual(a: readonly unknown[], b: readonly unknown[]): boolean {
-  if (a.every(isLookupValue) && b.every(isLookupValue)) {
-    return lookupsEqual(a as Xrm.LookupValue[], b as Xrm.LookupValue[]);
-  }
-  return a.length === b.length && a.every((item, index) => item === b[index]);
+  return a.length === b.length && a.every((item, index) => itemsEqual(item, b[index]));
 }
 
 /** Value equality as used for dirty tracking. */

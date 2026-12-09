@@ -10,10 +10,12 @@ import { formatFormId } from "./values.ts";
 /** OnSave handler; accepts both the synchronous and the async client API handler types. */
 export type SaveHandler = (context: Xrm.Events.SaveEventContextAsync) => unknown;
 
-const ENTITY_SAVE_MODES: Readonly<Record<Xrm.EntitySaveMode, XrmEnum.SaveMode>> = {
-  saveandclose: SaveMode.SaveAndClose,
-  saveandnew: SaveMode.SaveAndNew,
-};
+function toSaveMode(entitySaveMode: Xrm.EntitySaveMode | undefined): XrmEnum.SaveMode {
+  if (entitySaveMode === "saveandclose") {
+    return SaveMode.SaveAndClose;
+  }
+  return entitySaveMode === "saveandnew" ? SaveMode.SaveAndNew : SaveMode.Save;
+}
 
 /** Fake `formContext.data.entity`. The record id changes when a create form is saved. */
 export class FakeEntity implements Xrm.Entity {
@@ -90,6 +92,6 @@ export class FakeEntity implements Xrm.Entity {
    */
   // eslint-disable-next-line @typescript-eslint/no-misused-promises -- returns the save promise so tests can await the save; code typed against the client API sees void
   public save(saveMode?: Xrm.EntitySaveMode): XrmFakePromise<undefined> {
-    return this.saveForm(saveMode === undefined ? SaveMode.Save : ENTITY_SAVE_MODES[saveMode]);
+    return this.saveForm(toSaveMode(saveMode));
   }
 }

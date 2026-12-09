@@ -101,10 +101,8 @@ export class FakeNavigation implements Xrm.Navigation {
 
   private record(method: NavigationMethod, ...args: unknown[]): void {
     // Trailing optional arguments that were not passed are dropped to keep assertions short.
-    while (args.length > 0 && args[args.length - 1] === undefined) {
-      args.pop();
-    }
-    this.log.push({ method, args });
+    const passed = args.map((arg) => arg !== undefined).lastIndexOf(true) + 1;
+    this.log.push({ method, args: args.slice(0, passed) });
   }
 }
 

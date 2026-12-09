@@ -235,6 +235,69 @@ describe("call tracking and failure injection", () => {
   });
 });
 
+describe("exact call log", () => {
+  it("records every operation with exactly its arguments", async () => {
+    await api.createRecord("contact", { fullname: "A", contactid: PARENT });
+    await api.updateRecord("account", CONTOSO, { name: "New" });
+    await api.deleteRecord("account", FABRIKAM);
+    await api.retrieveRecord("account", CONTOSO);
+    await api.retrieveMultipleRecords("account", "?$top=1");
+    await api.execute().catch(() => undefined);
+    await api.executeMultiple().catch(() => undefined);
+
+    expect(api.calls).toStrictEqual([
+      {
+        operation: "createRecord",
+        entityName: "contact",
+        data: { fullname: "A", contactid: PARENT },
+      },
+      { operation: "updateRecord", entityName: "account", id: CONTOSO, data: { name: "New" } },
+      { operation: "deleteRecord", entityName: "account", id: FABRIKAM },
+      { operation: "retrieveRecord", entityName: "account", id: CONTOSO },
+      { operation: "retrieveMultipleRecords", entityName: "account", options: "?$top=1" },
+      { operation: "execute" },
+      { operation: "executeMultiple" },
+    ]);
+  });
+
+  it("omits options that were not passed", async () => {
+    await api.retrieveMultipleRecords("account");
+    await api.retrieveRecord("account", CONTOSO);
+
+    expect(api.calls).toStrictEqual([
+      { operation: "retrieveMultipleRecords", entityName: "account" },
+      { operation: "retrieveRecord", entityName: "account", id: CONTOSO },
+    ]);
+  });
+
+  it("reports duplicates with the entity and id", async () => {
+    await expect(api.createRecord("account", { accountid: CONTOSO })).rejects.toThrow(
+      `A account record with id ${CONTOSO} already exists.`,
+    );
+  });
+});
+
+describe("paging limit and copies", () => {
+  it("allows result sets up to the page size", async () => {
+    await expect(api.retrieveMultipleRecords("account", undefined, 2)).resolves.toBeDefined();
+    await expect(api.retrieveMultipleRecords("account", undefined, 3)).resolves.toBeDefined();
+    await expect(api.retrieveMultipleRecords("account", undefined, 1)).rejects.toThrow(
+      "Paging (2 results, page size 1) in retrieveMultipleRecords is not supported",
+    );
+  });
+
+  it("hands out copies of stored records", () => {
+    for (const record of api.getRecords("account")) {
+      record["name"] = "changed";
+    }
+    const single = api.getRecord("account", CONTOSO) ?? {};
+    single["name"] = "changed";
+
+    expect(api.getRecord("account", CONTOSO)?.["name"]).toBe("Contoso");
+    expect(api.getRecords("account").map((r) => r["name"])).toEqual(["Contoso", "Fabrikam's"]);
+  });
+});
+
 describe("other members", () => {
   it("exposes itself as online and offline API", () => {
     expect(api.online).toBe(api);

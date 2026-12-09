@@ -41,6 +41,24 @@ describe("Xrm.Navigation", () => {
     expect(navigation.callsOf("openWebResource")).toEqual([["new_page.html", undefined, "data"]]);
   });
 
+  it("drops only trailing arguments that were not passed", () => {
+    const navigation = new FakeNavigation();
+
+    navigation.openUrl("https://example.com");
+    navigation.openWebResource("page.html");
+    navigation.openWebResource("page.html", undefined, "data");
+    navigation.openWebResource("page.html", { openInNewWindow: true, height: 1, width: 2 });
+    (navigation.openUrl as (url?: string) => void)();
+
+    expect(navigation.calls.map((call) => call.args)).toStrictEqual([
+      ["https://example.com"],
+      ["page.html"],
+      ["page.html", undefined, "data"],
+      ["page.html", { openInNewWindow: true, height: 1, width: 2 }],
+      [],
+    ]);
+  });
+
   it("answers confirm dialogs with scripted answers", async () => {
     const navigation = new FakeNavigation();
     navigation.answerConfirmDialogs(true, false);
