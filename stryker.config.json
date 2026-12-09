@@ -10,6 +10,7 @@
     "!**/test/**",
     "!**/*.test.ts",
     "!**/*.d.ts",
+    "!**/vitest.config.ts",
     "!**/generated/**"
   ],
   "ignorePatterns": [
