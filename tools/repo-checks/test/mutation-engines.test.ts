@@ -46,6 +46,24 @@ describe("runMutateChanged", () => {
     expect(seen).toEqual([]);
   });
 
+  it("hands engines a normalized repository root without trailing slash", async () => {
+    const roots: string[] = [];
+    await runMutateChanged("/some/repo/", {
+      engines: [
+        {
+          name: "A",
+          run: (root) => {
+            roots.push(root);
+            return Promise.resolve({ ok: true, message: "" });
+          },
+        },
+      ],
+      git: gitWith("src/a.ts\n"),
+      write: () => undefined,
+    });
+    expect(roots).toEqual(["/some/repo"]);
+  });
+
   it("mutates all files when MUTATE_BASE is set but empty", async () => {
     const seen: string[][] = [];
     const git: GitRunner = (args) => Promise.resolve(args[0] === "ls-files" ? "src/a.ts\n" : "");

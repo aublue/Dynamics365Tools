@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { resolve } from "node:path";
 import { gitRunner, listChangedFiles, type Env, type GitRunner } from "./changed-files.ts";
 import { runStrykerNet } from "./stryker-net.ts";
 import { runStrykerJs, type EngineOutcome } from "./stryker-js.ts";
@@ -46,9 +47,10 @@ async function runEngine(
 
 /** Runs all engines on the changed files. Returns the process exit code. */
 export async function runMutateChanged(
-  root: string,
+  rootPath: string,
   options: MutateChangedOptions,
 ): Promise<number> {
+  const root = resolve(rootPath);
   const engines = options.engines ?? mutationEngines;
   const now = options.now ?? (() => performance.now());
   const git = options.git ?? gitRunner(root);
