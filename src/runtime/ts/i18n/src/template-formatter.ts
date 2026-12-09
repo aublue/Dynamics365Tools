@@ -10,6 +10,7 @@ const NAME_CHARACTER = /^[A-Za-z0-9_]$/;
 export function formatTemplate(template: string, params: TranslationParams): string {
   let output = "";
   let index = 0;
+  // Stryker disable next-line EqualityOperator: equivalent, charAt past the end yields "" and appends nothing.
   while (index < template.length) {
     const character = template.charAt(index);
     if ((character === "{" || character === "}") && template.charAt(index + 1) === character) {

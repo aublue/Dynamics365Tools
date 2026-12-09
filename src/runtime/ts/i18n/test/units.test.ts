@@ -25,7 +25,7 @@ describe("translationKey", () => {
   });
 
   it.each(["", ".a", "a.", "a..b"])("rejects %j", (value) => {
-    expect(() => translationKey(value)).toThrow(RangeError);
+    expect(() => translationKey(value)).toThrow(/non-empty, dot-separated segments/);
   });
 
   it("detects public keys", () => {
@@ -131,7 +131,7 @@ describe("catalog", () => {
   it("rejects duplicates", () => {
     expect(() =>
       createCatalog([defineEntry(key, { en: "1" }), defineEntry(key, { EN: "2" })]),
-    ).toThrow(RangeError);
+    ).toThrow(/Duplicate translation for a.b in en/);
   });
 });
 
@@ -203,7 +203,7 @@ describe("Translator", () => {
   it("rejects a blank fallback language", () => {
     expect(
       () => new Translator(catalog, new StaticLanguageProvider(), { fallbackLanguage: " " }),
-    ).toThrow(RangeError);
+    ).toThrow(/fallback language must not be blank/);
   });
 });
 

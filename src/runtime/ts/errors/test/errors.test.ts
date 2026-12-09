@@ -43,7 +43,7 @@ describe("D365Error", () => {
   });
 
   it("rejects an empty key", () => {
-    expect(() => new D365Error("" as typeof required)).toThrow(RangeError);
+    expect(() => new D365Error("" as typeof required)).toThrow(/needs a key/);
   });
 });
 

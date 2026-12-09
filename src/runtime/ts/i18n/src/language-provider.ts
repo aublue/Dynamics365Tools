@@ -29,7 +29,7 @@ export const LCID_TAGS: Readonly<Record<number, string>> = {
 
 /** Maps an LCID to a tag, or undefined when it is not in the table. */
 export function languageFromLcid(lcid: number | undefined): string | undefined {
-  return lcid === undefined ? undefined : LCID_TAGS[lcid];
+  return LCID_TAGS[lcid ?? 0];
 }
 
 /**
