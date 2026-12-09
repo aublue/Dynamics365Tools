@@ -1,0 +1,18 @@
+Description:
+  Manage connection profiles (no secrets are stored).
+
+Usage:
+  dvt auth profile [command] [options]
+
+Options:
+  -?, -h, --help  Show help and usage information
+  --json          Write machine-readable JSON instead of text.
+  --verbose       Write diagnostics to standard error.
+  --no-color      Do not use colors.
+
+Commands:
+  list           List the connection profiles.
+  show <name>    Show one connection profile.
+  add <name>     Add a connection profile; secrets are given as references only.
+  remove <name>  Remove a connection profile.
+

@@ -1,0 +1,17 @@
+Description:
+  dvt: command line for Dynamics 365 and Dataverse development.
+
+Usage:
+  dvt [command] [options]
+
+Options:
+  --json          Write machine-readable JSON instead of text.
+  --verbose       Write diagnostics to standard error.
+  --no-color      Do not use colors.
+  -?, -h, --help  Show help and usage information
+  --version       Show version information
+
+Commands:
+  auth  Connection profiles and sign-in.
+  gen   Run the code generators.
+

@@ -142,28 +142,4 @@ public sealed class GeneratorHostTests
         Assert.AreEqual(GeneratorHost.UsageError, exitCode);
         Assert.AreEqual("Unknown argument \"--bogus\".\n" + GeneratorArguments.Usage + "\n", output);
     }
-
-    [TestMethod]
-    public void Program_Main_RunsInTheCurrentDirectory()
-    {
-        using var temp = new TempDirectory();
-        var previousDirectory = Directory.GetCurrentDirectory();
-        var previousOutput = Console.Out;
-        using var output = new StringWriter();
-        try
-        {
-            Directory.SetCurrentDirectory(temp.Path);
-            Console.SetOut(output);
-
-            var exitCode = Cli.Program.Main([]);
-
-            Assert.AreEqual(GeneratorHost.Success, exitCode);
-            StringAssert.StartsWith(output.ToString(), "Nothing configured: no d365tools.config.json in ", StringComparison.Ordinal);
-        }
-        finally
-        {
-            Console.SetOut(previousOutput);
-            Directory.SetCurrentDirectory(previousDirectory);
-        }
-    }
 }

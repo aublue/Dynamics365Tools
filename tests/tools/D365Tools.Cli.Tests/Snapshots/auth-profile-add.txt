@@ -1,0 +1,26 @@
+Description:
+  Add a connection profile; secrets are given as references only.
+
+Usage:
+  dvt auth profile add <name> [options]
+
+Arguments:
+  <name>  The profile name.
+
+Options:
+  --url <url> (REQUIRED)                                                                                                           The environment URL (https).
+  --type <build|dev|prod|test>                                                                                                     The environment type. [default: dev]
+  --kind <certificate|clientSecret|deviceCode|federatedCredential|interactiveBrowser|managedIdentity|usernamePassword> (REQUIRED)  The authentication kind.
+  --tenant-id <tenant-id>                                                                                                          The tenant ID.
+  --client-id <client-id>                                                                                                          The application (client) ID.
+  --certificate-thumbprint <certificate-thumbprint>                                                                                The certificate thumbprint.
+  --certificate-path <certificate-path>                                                                                            The PKCS#12 certificate file.
+  --username <username>                                                                                                            The user name or login hint.
+  --secret-reference <secret-reference>                                                                                            Where the secret is read from: env:NAME or keyring:NAME. Never the secret itself.
+  --token-file <token-file>                                                                                                        The federated token file.
+  --force                                                                                                                          Replace an existing profile.
+  -?, -h, --help                                                                                                                   Show help and usage information
+  --json                                                                                                                           Write machine-readable JSON instead of text.
+  --verbose                                                                                                                        Write diagnostics to standard error.
+  --no-color                                                                                                                       Do not use colors.
+

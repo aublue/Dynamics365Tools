@@ -1,0 +1,22 @@
+{
+  "cli": {
+    "cancelled": "The command was cancelled.",
+    "deviceCode": {
+      "prompt": "To sign in, open {url} and enter the code {code}."
+    },
+    "login": {
+      "signedIn": "Signed in with profile {name}; the token expires {expiresOn}."
+    },
+    "profile": {
+      "exists": "The profile {name} already exists; use --force to replace it."
+    },
+    "unexpected": "Unexpected error: {reason}",
+    "usage": {
+      "invalid": "Invalid command line: {reason}",
+      "secretReference": "The secret reference is not valid; use env:NAME or keyring:NAME. Secrets are never stored in profiles."
+    },
+    "whoami": {
+      "connected": "Connected to {host}."
+    }
+  }
+}

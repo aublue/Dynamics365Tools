@@ -1,0 +1,17 @@
+Description:
+  Connection profiles and sign-in.
+
+Usage:
+  dvt auth [command] [options]
+
+Options:
+  -?, -h, --help  Show help and usage information
+  --json          Write machine-readable JSON instead of text.
+  --verbose       Write diagnostics to standard error.
+  --no-color      Do not use colors.
+
+Commands:
+  profile           Manage connection profiles (no secrets are stored).
+  login <profile>   Sign in with a profile and cache the token.
+  whoami <profile>  Run WhoAmI against the environment of a profile.
+

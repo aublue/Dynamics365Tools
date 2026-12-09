@@ -18,7 +18,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\tools\D365Tools.Generators\D365Tools.Generators.csproj" />
-    <ProjectReference Include="..\..\..\src\tools\D365Tools.Generators.Cli\D365Tools.Generators.Cli.csproj" />
   </ItemGroup>
 
   <!-- Expected output (golden files) is compared as text, never compiled here. Update with D365TOOLS_UPDATE_EXPECTED=1. -->

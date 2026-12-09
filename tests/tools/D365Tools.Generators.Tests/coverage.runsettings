@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Coverage is gated per project: this test project measures D365Tools.Generators only. The command-line entry
-     point D365Tools.Generators.Cli is a thin wrapper and is excluded by assembly name.
+<!-- Coverage is gated per project: this test project measures D365Tools.Generators only.
      The collector stays off unless a run asks for it with collect "XPlat Code Coverage". -->
 <RunSettings>
   <DataCollectionRunSettings>

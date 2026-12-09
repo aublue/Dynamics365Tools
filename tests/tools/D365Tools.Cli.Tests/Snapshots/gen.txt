@@ -1,0 +1,15 @@
+Description:
+  Run the code generators.
+
+Usage:
+  dvt gen [options]
+
+Options:
+  --check            Compare instead of writing; exit code 1 when generated files differ.
+  --root <root>      Directory with d365tools.config.json (default: current directory).
+  --config <config>  Configuration file to run, relative to the root; repeatable.
+  -?, -h, --help     Show help and usage information
+  --json             Write machine-readable JSON instead of text.
+  --verbose          Write diagnostics to standard error.
+  --no-color         Do not use colors.
+
