@@ -15,6 +15,7 @@
   <Folder Name="/src/tools/">
     <Project Path="src/tools/D365Tools.Generators.Cli/D365Tools.Generators.Cli.csproj" />
     <Project Path="src/tools/D365Tools.Generators/D365Tools.Generators.csproj" />
+    <Project Path="src/tools/D365Tools.Connection/D365Tools.Connection.csproj" />
   </Folder>
   <Folder Name="/tests/architecture/">
     <Project Path="tests/architecture/D365Tools.Architecture.Tests/D365Tools.Architecture.Tests.csproj" />
@@ -26,5 +27,6 @@
   <Folder Name="/tests/tools/">
     <Project Path="tests/tools/D365Tools.Generators.Contract.Tests/D365Tools.Generators.Contract.Tests.csproj" />
     <Project Path="tests/tools/D365Tools.Generators.Tests/D365Tools.Generators.Tests.csproj" />
+    <Project Path="tests/tools/D365Tools.Connection.Tests/D365Tools.Connection.Tests.csproj" />
   </Folder>
 </Solution>

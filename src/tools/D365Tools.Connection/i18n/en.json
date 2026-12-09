@@ -1,0 +1,38 @@
+{
+  "connection": {
+    "authentication": {
+      "failed": "Sign-in failed ({reason}).",
+      "kindUnsupported": "The authentication kind {kind} is not supported."
+    },
+    "certificate": {
+      "noPrivateKey": "The certificate {thumbprint} has no private key.",
+      "notFound": "No certificate with thumbprint {thumbprint} was found in the certificate store.",
+      "unreadable": "The certificate file {path} cannot be read."
+    },
+    "configuration": {
+      "homeDirectoryUnknown": "The configuration directory is unknown; set {variable}."
+    },
+    "dataverse": {
+      "connectFailed": "Cannot connect to the Dataverse environment {host}."
+    },
+    "federatedToken": {
+      "unreadable": "The federated token file {path} cannot be read."
+    },
+    "guard": {
+      "productionWriteNotAllowed": "The profile {name} points to a production environment; write access needs the explicit production allow flag."
+    },
+    "profile": {
+      "fileInvalid": "The connection profile file {path} is invalid. Secrets must never be stored in it.",
+      "invalid": "The connection profile {name} has an invalid value for {setting}.",
+      "notFound": "No connection profile named {name} exists.",
+      "settingMissing": "Authentication kind {kind} needs the setting {setting}."
+    },
+    "secret": {
+      "notFound": "The secret {reference} was not found.",
+      "sourceUnsupported": "The secret reference {reference} uses an unsupported source; use env:NAME or keyring:NAME."
+    },
+    "tokenCache": {
+      "keyringUnavailable": "The token cache cannot be stored in the system keyring (libsecret). Start a keyring service, or explicitly allow an unencrypted cache file."
+    }
+  }
+}
