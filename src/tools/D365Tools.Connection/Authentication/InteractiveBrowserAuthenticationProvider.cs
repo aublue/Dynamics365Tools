@@ -33,7 +33,7 @@ public sealed class InteractiveBrowserAuthenticationProvider : IAuthenticationPr
     {
         ArgumentNullException.ThrowIfNull(settings);
         var app = RequiredSettings.User(settings);
-        var client = await _clients.CreateUserClientAsync(app, cancellationToken).ConfigureAwait(false);
+        var client = await _clients.CreateUserClientAsync(app, cancellationToken);
         var loginHint = settings.Username;
         return new UserTokenProvider(
             client,

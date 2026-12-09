@@ -80,6 +80,18 @@ public sealed class JsonFileConnectionProfileStoreTests : IDisposable
     }
 
     [TestMethod]
+    public async Task Save_StaleTemporaryFile_IsReplacedAndMoved()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        await File.WriteAllTextAsync(FilePath + ".tmp", "stale", TestContext.CancellationToken);
+
+        await Store().SaveAsync(Profile("dev"), TestContext.CancellationToken);
+
+        Assert.IsFalse(File.Exists(FilePath + ".tmp"));
+        Assert.AreEqual("dev", (await Store().GetAsync("dev", TestContext.CancellationToken)).Name);
+    }
+
+    [TestMethod]
     public async Task Save_CreatesOwnerOnlyFile()
     {
         await Store().SaveAsync(Profile("dev"), TestContext.CancellationToken);

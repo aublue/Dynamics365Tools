@@ -47,7 +47,7 @@ public sealed class TokenCachePersistenceTests : IDisposable
     public async Task Attach_KeyringAvailable_RegistersKeyringStorage()
     {
         StorageCreationProperties? used = null;
-        _factory.CreateVerifiedAsync(Arg.Do<StorageCreationProperties>(p => used = p)).Returns(_storage);
+        _factory.CreateAsync(Arg.Do<StorageCreationProperties>(p => used = p)).Returns(_storage);
 
         await Persistence(Options()).AttachAsync(_cache);
 
@@ -68,20 +68,32 @@ public sealed class TokenCachePersistenceTests : IDisposable
     public async Task Attach_NoKeyring_ThrowsKeyringUnavailableWithoutFallback()
     {
         var failure = new MsalCachePersistenceException("no keyring");
-        _factory.CreateVerifiedAsync(Arg.Any<StorageCreationProperties>()).ThrowsAsync(failure);
+        _factory.CreateAsync(Arg.Any<StorageCreationProperties>()).ThrowsAsync(failure);
 
         var exception = await Assert.ThrowsExactlyAsync<D365Exception>(() => Persistence(Options()).AttachAsync(_cache));
 
         Assert.AreEqual(ConnectionErrorKeys.KeyringUnavailable, exception.Error.Key);
         Assert.AreSame(failure, exception.InnerException);
-        await _factory.Received(1).CreateVerifiedAsync(Arg.Any<StorageCreationProperties>());
+        await _factory.Received(1).CreateAsync(Arg.Any<StorageCreationProperties>());
+        _storage.DidNotReceiveWithAnyArgs().Register(null!);
+    }
+
+    [TestMethod]
+    public async Task Attach_KeyringVerificationFails_ThrowsKeyringUnavailable()
+    {
+        _factory.CreateAsync(Arg.Any<StorageCreationProperties>()).Returns(_storage);
+        _storage.When(storage => storage.Verify()).Throw(new MsalCachePersistenceException("no secret service"));
+
+        var exception = await Assert.ThrowsExactlyAsync<D365Exception>(() => Persistence(Options()).AttachAsync(_cache));
+
+        Assert.AreEqual(ConnectionErrorKeys.KeyringUnavailable, exception.Error.Key);
         _storage.DidNotReceiveWithAnyArgs().Register(null!);
     }
 
     [TestMethod]
     public async Task Attach_LibsecretMissing_ThrowsKeyringUnavailable()
     {
-        _factory.CreateVerifiedAsync(Arg.Any<StorageCreationProperties>()).ThrowsAsync(new DllNotFoundException("libsecret-1.so.0"));
+        _factory.CreateAsync(Arg.Any<StorageCreationProperties>()).ThrowsAsync(new DllNotFoundException("libsecret-1.so.0"));
 
         var exception = await Assert.ThrowsExactlyAsync<D365Exception>(() => Persistence(Options()).AttachAsync(_cache));
 
@@ -91,7 +103,7 @@ public sealed class TokenCachePersistenceTests : IDisposable
     [TestMethod]
     public async Task Attach_OtherFailure_IsNotMapped()
     {
-        _factory.CreateVerifiedAsync(Arg.Any<StorageCreationProperties>()).ThrowsAsync(new IOException("disk"));
+        _factory.CreateAsync(Arg.Any<StorageCreationProperties>()).ThrowsAsync(new IOException("disk"));
 
         await Assert.ThrowsExactlyAsync<IOException>(() => Persistence(Options() with { AllowUnencryptedFallback = true }).AttachAsync(_cache));
     }
@@ -99,9 +111,9 @@ public sealed class TokenCachePersistenceTests : IDisposable
     [TestMethod]
     public async Task Attach_NoKeyringWithOptIn_FallsBackToUnencryptedFileAndWarns()
     {
-        _factory.CreateVerifiedAsync(Arg.Is<StorageCreationProperties>(p => !p.UseLinuxUnencryptedFallback))
+        _factory.CreateAsync(Arg.Is<StorageCreationProperties>(p => !p.UseLinuxUnencryptedFallback))
             .ThrowsAsync(new MsalCachePersistenceException("no keyring"));
-        _factory.CreateVerifiedAsync(Arg.Is<StorageCreationProperties>(p => p.UseLinuxUnencryptedFallback)).Returns(_storage);
+        _factory.CreateAsync(Arg.Is<StorageCreationProperties>(p => p.UseLinuxUnencryptedFallback)).Returns(_storage);
 
         await Persistence(Options() with { AllowUnencryptedFallback = true, CacheFileName = "c.bin" }).AttachAsync(_cache);
 
@@ -142,7 +154,8 @@ public sealed class TokenCachePersistenceTests : IDisposable
             .WithAuthority("https://login.microsoftonline.com/organizations/")
             .WithHttpClientFactory(server)
             .Build();
-        var storage = await new MsalCacheStorageFactory().CreateVerifiedAsync(properties);
+        var storage = await new MsalCacheStorageFactory().CreateAsync(properties);
+        storage.Verify();
         storage.Register(application.UserTokenCache);
         return application;
     }

@@ -83,9 +83,19 @@ public sealed class PlatformTests
     }
 
     [TestMethod]
+    [DataRow("", null)]
+    [DataRow(null, null)]
+    [DataRow("v", "v")]
+    public void ProcessEnvironmentVariables_EmptyValue_IsNotSet(string? raw, string? expected)
+    {
+        Assert.AreEqual(expected, new ProcessEnvironmentVariables(name => name == "X" ? raw : "other").Read("X"));
+        Assert.ThrowsExactly<ArgumentNullException>(() => new ProcessEnvironmentVariables(null!));
+    }
+
+    [TestMethod]
     public async Task ProcessRunner_CapturesExitCodeAndStandardOutput()
     {
-        var result = await new ProcessRunner().RunAsync("sh", ["-c", "printf out; printf err >&2; exit 3"], TestContext.CancellationToken);
+        var result = await new ProcessRunner().RunAsync("sh", ["-c", "printf out; printf err >&2; exec >&- 2>&-; sleep 0.3; exit 3"], TestContext.CancellationToken);
 
         Assert.AreEqual(3, result.ExitCode);
         Assert.AreEqual("out", result.StandardOutput);

@@ -27,7 +27,7 @@ public sealed class SecretTests
     [TestMethod]
     public void Constructors_NullArguments_Throw()
     {
-        Assert.ThrowsExactly<ArgumentNullException>(() => new SecretResolver(null!));
+        Assert.AreEqual("sources", Assert.ThrowsExactly<ArgumentNullException>(() => new SecretResolver(null!)).ParamName);
         Assert.ThrowsExactly<ArgumentNullException>(() => new EnvironmentSecretSource(null!));
         Assert.ThrowsExactly<ArgumentNullException>(() => new KeyringSecretSource(null!));
     }

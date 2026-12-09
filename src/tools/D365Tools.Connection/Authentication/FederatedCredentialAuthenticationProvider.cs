@@ -59,7 +59,7 @@ public sealed class FederatedCredentialAuthenticationProvider : IAuthenticationP
     {
         try
         {
-            var assertion = (await File.ReadAllTextAsync(path, cancellationToken).ConfigureAwait(false)).Trim();
+            var assertion = (await File.ReadAllTextAsync(path, cancellationToken)).Trim();
             return assertion.Length > 0 ? assertion : throw new IOException();
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)

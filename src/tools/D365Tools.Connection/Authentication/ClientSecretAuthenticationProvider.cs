@@ -37,7 +37,7 @@ public sealed class ClientSecretAuthenticationProvider : IAuthenticationProvider
         ArgumentNullException.ThrowIfNull(settings);
         var app = RequiredSettings.AppOnly(settings);
         var reference = RequiredSettings.Require(settings.SecretReference, Kind, nameof(settings.SecretReference));
-        var secret = await _secrets.ResolveAsync(reference, cancellationToken).ConfigureAwait(false);
+        var secret = await _secrets.ResolveAsync(reference, cancellationToken);
         return _clients.CreateWithSecret(app, secret);
     }
 }

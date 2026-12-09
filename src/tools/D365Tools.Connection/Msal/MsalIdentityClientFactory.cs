@@ -21,7 +21,7 @@ public sealed class MsalIdentityClientFactory : IIdentityClientFactory
 {
     private static readonly Action<ILogger, string, Exception?> _logMsalMessage = LoggerMessage.Define<string>(
         Microsoft.Extensions.Logging.LogLevel.Debug,
-        new EventId(2, "Msal"),
+        new EventId(2),
         "MSAL: {Message}");
 
     private readonly MsalOptions _options;
@@ -72,7 +72,7 @@ public sealed class MsalIdentityClientFactory : IIdentityClientFactory
             .WithAuthority(Authority(app))
             .WithRedirectUri(_options.RedirectUri.OriginalString)
             .Build();
-        await _cache.AttachAsync(application.UserTokenCache).ConfigureAwait(false);
+        await _cache.AttachAsync(application.UserTokenCache);
         return new MsalUserClient(application, _options.OpenBrowser);
     }
 

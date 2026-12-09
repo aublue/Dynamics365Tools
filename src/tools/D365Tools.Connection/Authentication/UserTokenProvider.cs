@@ -42,11 +42,11 @@ internal sealed class UserTokenProvider : ITokenProvider
     /// <inheritdoc/>
     public async Task<AccessToken> GetTokenAsync(IReadOnlyCollection<string> scopes, CancellationToken cancellationToken)
     {
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        await _gate.WaitAsync(cancellationToken);
         try
         {
-            var cached = await _client.TryAcquireSilentAsync(scopes, _username, cancellationToken).ConfigureAwait(false);
-            return cached ?? await _signIn(_client, scopes, cancellationToken).ConfigureAwait(false);
+            var cached = await _client.TryAcquireSilentAsync(scopes, _username, cancellationToken);
+            return cached ?? await _signIn(_client, scopes, cancellationToken);
         }
         finally
         {

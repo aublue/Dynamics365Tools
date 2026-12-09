@@ -21,6 +21,9 @@ namespace D365Tools.Connection.Profiles;
 /// </summary>
 public sealed class JsonFileConnectionProfileStore : IConnectionProfileStore
 {
+    /// <summary>The suffix of the file written first and then moved over the profile file.</summary>
+    internal const string TemporarySuffix = ".tmp";
+
     private const UnixFileMode OwnerFile = UnixFileMode.UserRead | UnixFileMode.UserWrite;
 
     private static readonly JsonSerializerOptions _options = CreateOptions();
@@ -37,14 +40,14 @@ public sealed class JsonFileConnectionProfileStore : IConnectionProfileStore
     /// <inheritdoc/>
     public async Task<IReadOnlyList<ConnectionProfile>> ListAsync(CancellationToken cancellationToken)
     {
-        var profiles = await ReadAsync(cancellationToken).ConfigureAwait(false);
+        var profiles = await ReadAsync(cancellationToken);
         return [.. profiles.OrderBy(profile => profile.Name, StringComparer.OrdinalIgnoreCase)];
     }
 
     /// <inheritdoc/>
     public async Task<ConnectionProfile> GetAsync(string name, CancellationToken cancellationToken)
     {
-        var profiles = await ReadAsync(cancellationToken).ConfigureAwait(false);
+        var profiles = await ReadAsync(cancellationToken);
         return profiles.Find(profile => IsNamed(profile, name))
             ?? throw new D365Exception(ConnectionErrorKeys.ProfileNotFound, new TranslationArgument("name", name));
     }
@@ -53,22 +56,22 @@ public sealed class JsonFileConnectionProfileStore : IConnectionProfileStore
     public async Task SaveAsync(ConnectionProfile profile, CancellationToken cancellationToken)
     {
         ProfileValidator.Validate(profile);
-        var profiles = await ReadAsync(cancellationToken).ConfigureAwait(false);
+        var profiles = await ReadAsync(cancellationToken);
         profiles.RemoveAll(existing => IsNamed(existing, profile.Name));
         profiles.Add(profile);
-        await WriteAsync(profiles, cancellationToken).ConfigureAwait(false);
+        await WriteAsync(profiles, cancellationToken);
     }
 
     /// <inheritdoc/>
     public async Task<bool> DeleteAsync(string name, CancellationToken cancellationToken)
     {
-        var profiles = await ReadAsync(cancellationToken).ConfigureAwait(false);
+        var profiles = await ReadAsync(cancellationToken);
         if (profiles.RemoveAll(profile => IsNamed(profile, name)) == 0)
         {
             return false;
         }
 
-        await WriteAsync(profiles, cancellationToken).ConfigureAwait(false);
+        await WriteAsync(profiles, cancellationToken);
         return true;
     }
 
@@ -98,10 +101,9 @@ public sealed class JsonFileConnectionProfileStore : IConnectionProfileStore
         try
         {
             var stream = File.OpenRead(_filePath);
-            await using (stream.ConfigureAwait(false))
+            await using (stream)
             {
-                var document = await JsonSerializer.DeserializeAsync<ProfileDocument>(stream, _options, cancellationToken)
-                    .ConfigureAwait(false);
+                var document = await JsonSerializer.DeserializeAsync<ProfileDocument>(stream, _options, cancellationToken);
                 return document is null ? throw new JsonException() : [.. document.Profiles];
             }
         }
@@ -116,9 +118,9 @@ public sealed class JsonFileConnectionProfileStore : IConnectionProfileStore
     private async Task WriteAsync(List<ConnectionProfile> profiles, CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);
-        var temporary = _filePath + ".tmp";
+        var temporary = _filePath + TemporarySuffix;
         var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write);
-        await using (stream.ConfigureAwait(false))
+        await using (stream)
         {
             if (!OperatingSystem.IsWindows())
             {
@@ -126,7 +128,7 @@ public sealed class JsonFileConnectionProfileStore : IConnectionProfileStore
             }
 
             var document = new ProfileDocument { Profiles = profiles };
-            await JsonSerializer.SerializeAsync(stream, document, _options, cancellationToken).ConfigureAwait(false);
+            await JsonSerializer.SerializeAsync(stream, document, _options, cancellationToken);
         }
 
         File.Move(temporary, _filePath, overwrite: true);

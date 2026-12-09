@@ -33,7 +33,7 @@ public sealed class ServiceClientBuilder : IServiceClientBuilder
         ArgumentNullException.ThrowIfNull(environmentUrl);
         try
         {
-            return new ServiceClient(environmentUrl, tokenCallback, useUniqueInstance: true, logger: _logger);
+            return new ServiceClient(environmentUrl, tokenCallback, logger: _logger);
         }
         catch (DataverseConnectionException exception)
         {

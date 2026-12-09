@@ -26,7 +26,7 @@ public sealed class KeyringTokenCachePersistence : ITokenCachePersistence
 
     private static readonly Action<ILogger, string, Exception?> _logUnencryptedFallback = LoggerMessage.Define<string>(
         Microsoft.Extensions.Logging.LogLevel.Warning,
-        new EventId(1, "UnencryptedTokenCache"),
+        new EventId(1),
         "No keyring is available; the token cache is stored UNENCRYPTED in {CacheFile} because the unencrypted fallback was explicitly allowed.");
 
     private readonly TokenCacheOptions _options;
@@ -48,7 +48,7 @@ public sealed class KeyringTokenCachePersistence : ITokenCachePersistence
     public async Task AttachAsync(ITokenCache cache)
     {
         ArgumentNullException.ThrowIfNull(cache);
-        var storage = await CreateStorageAsync().ConfigureAwait(false);
+        var storage = await CreateStorageAsync();
         storage.Register(cache);
     }
 
@@ -76,16 +76,23 @@ public sealed class KeyringTokenCachePersistence : ITokenCachePersistence
     private static bool IsKeyringFailure(Exception exception) =>
         exception is MsalCachePersistenceException or DllNotFoundException;
 
+    private async Task<ICacheStorage> CreateVerifiedAsync(StorageCreationProperties properties)
+    {
+        var storage = await _storageFactory.CreateAsync(properties);
+        storage.Verify();
+        return storage;
+    }
+
     private async Task<ICacheStorage> CreateStorageAsync()
     {
         try
         {
-            return await _storageFactory.CreateVerifiedAsync(KeyringProperties(_options)).ConfigureAwait(false);
+            return await CreateVerifiedAsync(KeyringProperties(_options));
         }
         catch (Exception exception) when (IsKeyringFailure(exception) && _options.AllowUnencryptedFallback)
         {
             _logUnencryptedFallback(_logger, Path.Combine(_options.CacheDirectory, _options.CacheFileName), null);
-            return await _storageFactory.CreateVerifiedAsync(UnencryptedProperties(_options)).ConfigureAwait(false);
+            return await CreateVerifiedAsync(UnencryptedProperties(_options));
         }
         catch (Exception exception) when (IsKeyringFailure(exception))
         {

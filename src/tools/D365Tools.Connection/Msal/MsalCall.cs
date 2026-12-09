@@ -19,7 +19,7 @@ internal static class MsalCall
     {
         try
         {
-            var result = await request().ConfigureAwait(false);
+            var result = await request();
             return ToToken(result);
         }
         catch (MsalException exception)

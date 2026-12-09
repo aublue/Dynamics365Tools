@@ -27,14 +27,13 @@ public sealed class SecretResolver : ISecretResolver
     public async Task<string> ResolveAsync(string reference, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(reference);
-        var separator = reference.IndexOf(':', StringComparison.Ordinal);
-        var name = reference[(separator + 1)..];
-        if (separator <= 0 || name.Length == 0 || !_sources.TryGetValue(reference[..separator], out var source))
+        var parts = reference.Split(':', 2);
+        if (parts.Length < 2 || parts[1].Length == 0 || !_sources.TryGetValue(parts[0], out var source))
         {
             throw Error(ConnectionErrorKeys.SecretSourceUnsupported, reference);
         }
 
-        var value = await source.FindAsync(name, cancellationToken).ConfigureAwait(false);
+        var value = await source.FindAsync(parts[1], cancellationToken);
         return string.IsNullOrEmpty(value) ? throw Error(ConnectionErrorKeys.SecretNotFound, reference) : value;
     }
 

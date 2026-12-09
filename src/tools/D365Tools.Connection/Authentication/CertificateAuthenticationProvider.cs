@@ -35,7 +35,7 @@ public sealed class CertificateAuthenticationProvider : IAuthenticationProvider
     {
         ArgumentNullException.ThrowIfNull(settings);
         var app = RequiredSettings.AppOnly(settings);
-        var certificate = await _certificates.LoadAsync(settings, cancellationToken).ConfigureAwait(false);
+        var certificate = await _certificates.LoadAsync(settings, cancellationToken);
         return _clients.CreateWithCertificate(app, certificate);
     }
 }

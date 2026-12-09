@@ -13,13 +13,28 @@ public interface IEnvironmentVariables
     string? Read(string name);
 }
 
-/// <summary>The environment variables of the current process.</summary>
+/// <summary>The environment variables of the current process; empty values count as not set.</summary>
 public sealed class ProcessEnvironmentVariables : IEnvironmentVariables
 {
+    private readonly Func<string, string?> _lookup;
+
+    /// <summary>Reads the variables of the current process.</summary>
+    public ProcessEnvironmentVariables()
+        : this(Environment.GetEnvironmentVariable)
+    {
+    }
+
+    /// <summary>Reads variables through <paramref name="lookup"/>.</summary>
+    /// <param name="lookup">Returns the raw value of a variable.</param>
+    public ProcessEnvironmentVariables(Func<string, string?> lookup)
+    {
+        _lookup = lookup ?? throw new ArgumentNullException(nameof(lookup));
+    }
+
     /// <inheritdoc/>
     public string? Read(string name)
     {
-        var value = Environment.GetEnvironmentVariable(name);
+        var value = _lookup(name);
         return string.IsNullOrEmpty(value) ? null : value;
     }
 }

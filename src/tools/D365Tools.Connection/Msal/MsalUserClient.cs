@@ -22,26 +22,17 @@ internal sealed class MsalUserClient(IPublicClientApplication application, Func<
         string? username,
         CancellationToken cancellationToken)
     {
-        var accounts = await Application.GetAccountsAsync().ConfigureAwait(false);
+        var accounts = await Application.GetAccountsAsync();
         var account = accounts.FirstOrDefault(candidate => username is null || IsUser(candidate, username));
-        if (account is null)
-        {
-            return null;
-        }
-
         try
         {
-            var result = await Application.AcquireTokenSilent(scopes, account).ExecuteAsync(cancellationToken)
-                .ConfigureAwait(false);
+            // Without a cached account MSAL reports MsalUiRequiredException without any request.
+            var result = await Application.AcquireTokenSilent(scopes, account).ExecuteAsync(cancellationToken);
             return MsalCall.ToToken(result);
-        }
-        catch (MsalUiRequiredException)
-        {
-            return null;
         }
         catch (MsalException exception)
         {
-            throw MsalCall.Failed(exception);
+            return exception is MsalUiRequiredException ? null : throw MsalCall.Failed(exception);
         }
     }
 

@@ -21,7 +21,7 @@ public sealed class UsernamePasswordAuthenticationProvider : IAuthenticationProv
 {
     private static readonly Action<ILogger, Exception?> _logDiscouraged = LoggerMessage.Define(
         LogLevel.Warning,
-        new EventId(3, "UsernamePasswordDiscouraged"),
+        new EventId(3),
         "Username/password sign-in (ROPC) is discouraged and fails for accounts with MFA; prefer interactive browser or device code sign-in.");
 
     private readonly IIdentityClientFactory _clients;
@@ -49,9 +49,9 @@ public sealed class UsernamePasswordAuthenticationProvider : IAuthenticationProv
         var app = RequiredSettings.User(settings);
         var username = RequiredSettings.Require(settings.Username, Kind, nameof(settings.Username));
         var reference = RequiredSettings.Require(settings.SecretReference, Kind, nameof(settings.SecretReference));
-        var password = await _secrets.ResolveAsync(reference, cancellationToken).ConfigureAwait(false);
+        var password = await _secrets.ResolveAsync(reference, cancellationToken);
         _logDiscouraged(_logger, null);
-        var client = await _clients.CreateUserClientAsync(app, cancellationToken).ConfigureAwait(false);
+        var client = await _clients.CreateUserClientAsync(app, cancellationToken);
         return new UserTokenProvider(
             client,
             username,

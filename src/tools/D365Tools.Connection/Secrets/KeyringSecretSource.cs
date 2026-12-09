@@ -32,9 +32,10 @@ public sealed class KeyringSecretSource : ISecretSource
     /// <inheritdoc/>
     public async Task<string?> FindAsync(string name, CancellationToken cancellationToken)
     {
-        var result = await _processes
-            .RunAsync("secret-tool", ["lookup", "service", ServiceAttribute, "account", name], cancellationToken)
-            .ConfigureAwait(false);
+        var result = await _processes.RunAsync(
+            "secret-tool",
+            ["lookup", "service", ServiceAttribute, "account", name],
+            cancellationToken);
         return result.ExitCode == 0 ? result.StandardOutput : null;
     }
 }

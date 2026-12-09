@@ -26,6 +26,9 @@ public sealed class MsalUserClientTests : IDisposable
 
     private readonly FakeIdentityServer _server = new();
 
+    // MSAL keeps some state (for example request throttling) process-wide; a client id per test isolates it.
+    private readonly string _clientId = "public-client-" + Guid.NewGuid().ToString("N");
+
     public TestContext TestContext { get; set; } = null!;
 
     public void Dispose() => _server.Dispose();
@@ -42,7 +45,7 @@ public sealed class MsalUserClientTests : IDisposable
         Assert.AreEqual("password", form["grant_type"]);
         Assert.AreEqual(FakeIdentityServer.Username, form["username"]);
         Assert.AreEqual("p4ssword", form["password"]);
-        Assert.AreEqual("public-client", form["client_id"]);
+        Assert.AreEqual(_clientId, form["client_id"]);
     }
 
     [TestMethod]
@@ -100,12 +103,12 @@ public sealed class MsalUserClientTests : IDisposable
     public async Task TryAcquireSilent_OtherServiceError_IsMapped()
     {
         var client = await SignedInAsync();
-        _server.TokenError = "temporarily_unavailable";
+        _server.TokenError = "invalid_client";
 
         var exception = await Assert.ThrowsExactlyAsync<D365Exception>(
             () => client.TryAcquireSilentAsync([OtherScope], null, TestContext.CancellationToken));
 
-        Assert.AreEqual("temporarily_unavailable", exception.Error.Arguments.Single().Value);
+        Assert.AreEqual("invalid_client", exception.Error.Arguments.Single().Value);
     }
 
     [TestMethod]
@@ -185,6 +188,6 @@ public sealed class MsalUserClientTests : IDisposable
             new MsalOptions { HttpClientFactory = _server, OpenBrowser = openBrowser },
             Substitute.For<ITokenCachePersistence>(),
             NullLogger.Instance);
-        return factory.CreateUserClientAsync(new AppRegistration("organizations", "public-client"), TestContext.CancellationToken);
+        return factory.CreateUserClientAsync(new AppRegistration("organizations", _clientId), TestContext.CancellationToken);
     }
 }

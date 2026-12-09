@@ -35,8 +35,7 @@ public sealed class ProcessRunner : IProcessRunner
 
         var output = process.StandardOutput.ReadToEndAsync(cancellationToken);
         var error = process.StandardError.ReadToEndAsync(cancellationToken);
-        await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
-        await error.ConfigureAwait(false);
-        return new ProcessResult(process.ExitCode, await output.ConfigureAwait(false));
+        await Task.WhenAll(output, error, process.WaitForExitAsync(cancellationToken));
+        return new ProcessResult(process.ExitCode, output.Result);
     }
 }

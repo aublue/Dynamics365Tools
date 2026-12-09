@@ -45,7 +45,7 @@ public sealed class DeviceCodeAuthenticationProvider : IAuthenticationProvider
     {
         ArgumentNullException.ThrowIfNull(settings);
         var app = RequiredSettings.User(settings);
-        var client = await _clients.CreateUserClientAsync(app, cancellationToken).ConfigureAwait(false);
+        var client = await _clients.CreateUserClientAsync(app, cancellationToken);
         return new UserTokenProvider(
             client,
             settings.Username,

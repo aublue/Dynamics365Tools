@@ -40,26 +40,29 @@ public sealed class CertificateLoader : ICertificateLoader
     {
         ArgumentNullException.ThrowIfNull(settings);
         var certificate = settings.CertificatePath is { Length: > 0 } path
-            ? await LoadFileAsync(path, settings.SecretReference, cancellationToken).ConfigureAwait(false)
+            ? await LoadFileAsync(path, settings.SecretReference, cancellationToken)
             : FindInStore(RequiredSettings.Require(
                 settings.CertificateThumbprint,
                 settings.Kind,
                 nameof(settings.CertificateThumbprint)));
-        if (!certificate.HasPrivateKey)
+        if (certificate.HasPrivateKey)
         {
-            var thumbprint = certificate.Thumbprint;
-            certificate.Dispose();
-            throw new D365Exception(ConnectionErrorKeys.CertificateWithoutPrivateKey, new TranslationArgument("thumbprint", thumbprint));
+            return certificate;
         }
 
-        return certificate;
+        using (certificate)
+        {
+            throw new D365Exception(
+                ConnectionErrorKeys.CertificateWithoutPrivateKey,
+                new TranslationArgument("thumbprint", certificate.Thumbprint));
+        }
     }
 
     private async Task<X509Certificate2> LoadFileAsync(string path, string? passwordReference, CancellationToken cancellationToken)
     {
         var password = passwordReference is null
             ? null
-            : await _secrets.ResolveAsync(passwordReference, cancellationToken).ConfigureAwait(false);
+            : await _secrets.ResolveAsync(passwordReference, cancellationToken);
         try
         {
             return X509CertificateLoader.LoadPkcs12FromFile(path, password, X509KeyStorageFlags.EphemeralKeySet);

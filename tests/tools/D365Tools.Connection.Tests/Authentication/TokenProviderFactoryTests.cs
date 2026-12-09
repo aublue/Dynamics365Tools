@@ -52,7 +52,7 @@ public sealed class TokenProviderFactoryTests
     [TestMethod]
     public async Task Guards_RejectNull()
     {
-        Assert.ThrowsExactly<ArgumentNullException>(() => new TokenProviderFactory(null!));
+        Assert.AreEqual("providers", Assert.ThrowsExactly<ArgumentNullException>(() => new TokenProviderFactory(null!)).ParamName);
         await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => new TokenProviderFactory([]).CreateAsync(null!, TestContext.CancellationToken));
     }
 

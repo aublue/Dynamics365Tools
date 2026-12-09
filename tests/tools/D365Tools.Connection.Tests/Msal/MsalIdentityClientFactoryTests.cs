@@ -174,6 +174,7 @@ public sealed class MsalIdentityClientFactoryTests : IDisposable
     {
         Assert.AreEqual("https://contoso.crm.dynamics.com/user_impersonation", ManagedIdentityTokenProvider.ResourceOf(["https://contoso.crm.dynamics.com/user_impersonation"]));
         Assert.AreEqual("https://contoso.crm.dynamics.com", ManagedIdentityTokenProvider.ResourceOf([Scope, "other"]));
+        Assert.ThrowsExactly<InvalidOperationException>(() => ManagedIdentityTokenProvider.ResourceOf([]));
     }
 
     [TestMethod]

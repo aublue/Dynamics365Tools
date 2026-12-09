@@ -58,11 +58,11 @@ public sealed class DataverseConnectionFactory : IDataverseConnectionFactory
         CancellationToken cancellationToken)
     {
         var capabilities = ConnectionCapabilities.Resolve(profile, request);
-        var tokens = await _tokenProviders.CreateAsync(profile, cancellationToken).ConfigureAwait(false);
+        var tokens = await _tokenProviders.CreateAsync(profile, cancellationToken);
         string[] scopes = [DataverseScope.For(profile.EnvironmentUrl)];
         var service = _clients.Build(
             profile.EnvironmentUrl,
-            async _ => (await tokens.GetTokenAsync(scopes, CancellationToken.None).ConfigureAwait(false)).Value);
+            async _ => (await tokens.GetTokenAsync(scopes, CancellationToken.None)).Value);
         return new DataverseConnection(profile.Name, capabilities, service);
     }
 }
