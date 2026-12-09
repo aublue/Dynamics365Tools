@@ -1,0 +1,18 @@
+{
+  "name": "@d365tools/errors",
+  "version": "0.0.0",
+  "description": "Key-based end-user errors and the \"text (code)\" message format.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@d365tools/i18n": "*"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --coverage"
+  }
+}

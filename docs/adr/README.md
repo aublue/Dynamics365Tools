@@ -42,3 +42,4 @@ Status values: Proposed (depends on a spike or review), Accepted, Superseded.
 | 0026   | [Configuration data in CMT format with deletion list](0026-cmt-format-and-deletion-list.md)                  | Accepted |
 | 0027   | [Orchestrator and worker-agent development model](0027-agent-development-model.md)                           | Accepted |
 | 0028   | [No pull requests for now](0028-no-pull-requests-for-now.md)                                                 | Accepted |
+| 0029   | [i18n runtime behaviour](0029-i18n-runtime-behaviour.md)                                                     | Accepted |
