@@ -32,6 +32,14 @@ export {
   type FakeUtility,
   type RecordedCall,
 } from "./navigation.ts";
+export {
+  FakeProcessManager,
+  createProcessManager,
+  type FakeProcessFlow,
+  type PreEventResult,
+  type StageEventOptions,
+  type StatusEventOptions,
+} from "./process.ts";
 export { XrmFakePromise } from "./promise.ts";
 export type * from "./spec.ts";
 export { FakeSection, FakeTab } from "./tab.ts";

@@ -142,4 +142,26 @@ export interface FormSpec extends GlobalContextSpec {
   readonly forms?: readonly FormItemSpec[];
   /** Limit for promises returned by OnLoad and OnSave handlers, in milliseconds. Default 10 000. */
   readonly asyncTimeoutMs?: number;
+  /** Business process flow shown on the form. */
+  readonly process?: ProcessSpec;
+}
+
+/** A stage of the fake business process flow. */
+export interface ProcessStageSpec {
+  readonly id: string;
+  readonly name: string;
+  /** Table the stage belongs to. Defaults to the table of the form. */
+  readonly entityName?: string;
+  /** Value of `getCategory().getValue()`. Defaults to 0. */
+  readonly category?: number;
+}
+
+/** The business process flow of a form. Without one `formContext.data.process` has no active process. */
+export interface ProcessSpec {
+  readonly id: string;
+  readonly name: string;
+  readonly status?: Xrm.ProcessFlow.ProcessStatus;
+  readonly stages: readonly ProcessStageSpec[];
+  /** Id of the active stage. Defaults to the first stage. */
+  readonly activeStage?: string;
 }

@@ -4,11 +4,12 @@ import { FakeAttribute } from "./attribute.ts";
 import { FakeControl, type FakeControlBase } from "./control.ts";
 import { FakeEntity } from "./entity.ts";
 import { FormDataLoadState, FormType, SaveMode } from "./enums.ts";
-import { XrmFakeError, partialFake } from "./errors.ts";
+import { XrmFakeError } from "./errors.ts";
 import { FakeLoadEventArgs, FakePostSaveEventArgs, FakeSaveEventArgs } from "./event-args.ts";
 import { AsyncTimeoutSwitch, FakeEventContext, HandlerList, runAsync, runSync } from "./events.ts";
 import { createGlobalContext } from "./global-context.ts";
 import { FakeGridControl } from "./grid-control.ts";
+import { createProcessManager, type FakeProcessFlow } from "./process.ts";
 import { XrmFakePromise } from "./promise.ts";
 import type { ControlSpec, FormSpec, TabSpec } from "./spec.ts";
 import { FakeSection, FakeTab, type TabHost } from "./tab.ts";
@@ -77,14 +78,11 @@ class FormHost implements TabHost {
 
 /** Fake `formContext.data`. */
 export class FakeData implements Xrm.Data {
-  public readonly process = partialFake<Xrm.ProcessFlow.ProcessManager>(
-    "formContext.data.process",
-    {},
-  );
   public readonly loadHandlers = new HandlerList<Xrm.Events.DataLoadEventHandler>();
 
   public constructor(
     public readonly entity: FakeEntity,
+    public readonly process: FakeProcessFlow,
     private readonly saveForm: (saveMode: XrmEnum.SaveMode) => XrmFakePromise<undefined>,
     private readonly refreshForm: (save: boolean) => XrmFakePromise<undefined>,
   ) {}
@@ -147,6 +145,7 @@ export class FakeFormContext implements Xrm.FormContext {
     );
     return new FakeData(
       entity,
+      createProcessManager(this.host, spec.process, spec.entityName),
       (mode) => this.save(mode),
       (save) => this.refresh(save),
     );

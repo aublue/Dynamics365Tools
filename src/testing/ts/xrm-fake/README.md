@@ -125,6 +125,17 @@ timedOutHandlers, handlerError? }`. Unless the save is canceled it marks all col
 - `SaveMode`, `FormType` and `FormDataLoadState` contain the numeric values of the client API enums,
   which cannot be referenced directly when `isolatedModules` is on.
 
+## Business process flow
+
+Give the form spec a `process` (`id`, `name`, `stages`, optional `activeStage` and `status`) to
+get `formContext.data.process` with `getActiveProcess()`, `getActiveStage()`, `getSelectedStage()`
+and the registration of the five events (`addOnPreStageChange`, `addOnStageChange`,
+`addOnStageSelected`, `addOnPreProcessStatusChange`, `addOnProcessStatusChange` and their
+`remove*` counterparts). Trigger them with `triggerPreStageChange`, `triggerStageChange`,
+`triggerStageSelected`, `triggerPreProcessStatusChange` and `triggerProcessStatusChange`. The two
+pre triggers return `{ defaultPrevented }`; the others move the active or selected stage or set
+the process status.
+
 ## Controls, tabs and the form UI
 
 | Fake                       | Test helpers                                                                                                                                  |
@@ -202,7 +213,7 @@ uninstall();
 ## Limits
 
 - Members without a sensible offline behaviour throw an `XrmFakeError` naming the member, for
-  example the business process API (`data.process`), `getDataXml`, quick view controls, subgrid
+  example the business process API beyond what is listed above (`setActiveProcess`, `moveNext`, ...), `getDataXml`, quick view controls, subgrid
   relationship/view selector/URL, most of `Xrm.Utility`, `Xrm.Device`, `Xrm.Encoding`,
   `Xrm.Panel`, `Xrm.App` and the deprecated `Xrm.Page` and `Xrm.Mobile`. Deprecated global context
   members (for example `getUserId()`, `userSettings.securityRoles`) throw as well; use their

@@ -503,8 +503,8 @@ describe("entity", () => {
     expect(() => form.data.entity.getDataXml()).toThrow(
       "formContext.data.entity.getDataXml is not supported by @d365tools/xrm-fake.",
     );
-    expect(() => form.data.process.getActiveStage()).toThrow(
-      "formContext.data.process.getActiveStage is not supported",
+    expect(() => form.data.process.moveNext()).toThrow(
+      "formContext.data.process.moveNext is not supported",
     );
   });
 
