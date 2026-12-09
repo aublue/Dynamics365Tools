@@ -1,0 +1,384 @@
+{
+  "$schema": "../../../../schemas/metadata-snapshot.schema.json",
+  "formatVersion": 1,
+  "kind": "table",
+  "logicalName": "acme_project",
+  "schemaName": "acme_Project",
+  "entitySetName": "acme_projects",
+  "primaryIdAttribute": "acme_projectid",
+  "primaryNameAttribute": "acme_name",
+  "ownershipType": "userOwned",
+  "displayName": {
+    "1031": "Projekt",
+    "1033": "Project"
+  },
+  "displayCollectionName": {
+    "1031": "Projekte",
+    "1033": "Projects"
+  },
+  "attributes": [
+    {
+      "logicalName": "acme_accountid",
+      "schemaName": "acme_AccountId",
+      "type": "lookup",
+      "requiredLevel": "applicationRequired",
+      "displayName": {
+        "1031": "Firma",
+        "1033": "Account"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": true,
+      "targets": ["account"]
+    },
+    {
+      "logicalName": "acme_budget",
+      "schemaName": "acme_Budget",
+      "type": "money",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Budget",
+        "1033": "Budget"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": true,
+      "precision": 2
+    },
+    {
+      "logicalName": "acme_isbillable",
+      "schemaName": "acme_IsBillable",
+      "type": "boolean",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Abrechenbar",
+        "1033": "Billable"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": true
+    },
+    {
+      "logicalName": "acme_kickoff",
+      "schemaName": "acme_Kickoff",
+      "type": "dateTime",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Kick-off und Workshop",
+        "1033": "Kick-off <Meeting> & Workshop"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": true,
+      "dateTimeBehavior": "timeZoneIndependent"
+    },
+    {
+      "logicalName": "acme_name",
+      "schemaName": "acme_Name",
+      "type": "string",
+      "requiredLevel": "applicationRequired",
+      "displayName": {
+        "1031": "Name",
+        "1033": "Name"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": true,
+      "maxLength": 100
+    },
+    {
+      "logicalName": "acme_number",
+      "schemaName": "acme_Number",
+      "type": "string",
+      "requiredLevel": "applicationRequired",
+      "displayName": {
+        "1031": "Projektnummer",
+        "1033": "Project Number"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": true,
+      "maxLength": 20
+    },
+    {
+      "logicalName": "acme_parentprojectid",
+      "schemaName": "acme_ParentProjectId",
+      "type": "lookup",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Übergeordnetes Projekt",
+        "1033": "Parent Project"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": true,
+      "targets": ["acme_project"]
+    },
+    {
+      "logicalName": "acme_phase",
+      "schemaName": "acme_Phase",
+      "type": "picklist",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Phase",
+        "1033": "Phase"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": true,
+      "options": [
+        {
+          "value": 100000000,
+          "labels": {
+            "1031": "Planung",
+            "1033": "Planning"
+          }
+        },
+        {
+          "value": 100000001,
+          "labels": {
+            "1031": "In Arbeit",
+            "1033": "In Progress"
+          }
+        },
+        {
+          "value": 100000002,
+          "labels": {
+            "1031": "1. Prüfung",
+            "1033": "1st Review"
+          }
+        },
+        {
+          "value": 100000003,
+          "labels": {
+            "1031": "Fertig",
+            "1033": "Done"
+          }
+        }
+      ]
+    },
+    {
+      "logicalName": "acme_priority",
+      "schemaName": "acme_Priority",
+      "type": "picklist",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Priorität",
+        "1033": "Priority"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": true,
+      "optionSet": "acme_priority"
+    },
+    {
+      "logicalName": "acme_projectid",
+      "schemaName": "acme_ProjectId",
+      "type": "uniqueIdentifier",
+      "requiredLevel": "systemRequired",
+      "displayName": {
+        "1031": "Projekt",
+        "1033": "Project"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": false,
+      "isValidForRead": true,
+      "isCustom": true
+    },
+    {
+      "logicalName": "acme_specification",
+      "schemaName": "acme_Specification",
+      "type": "file",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Spezifikation",
+        "1033": "Specification"
+      },
+      "isValidForCreate": false,
+      "isValidForUpdate": false,
+      "isValidForRead": true,
+      "isCustom": true
+    },
+    {
+      "logicalName": "acme_startdate",
+      "schemaName": "acme_StartDate",
+      "type": "dateTime",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Startdatum",
+        "1033": "Start Date"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": true,
+      "dateTimeBehavior": "dateOnly"
+    },
+    {
+      "logicalName": "acme_tags",
+      "schemaName": "acme_Tags",
+      "type": "multiSelect",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Schlagwörter",
+        "1033": "Tags"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": true,
+      "optionSet": "acme_projecttag"
+    },
+    {
+      "logicalName": "createdon",
+      "schemaName": "CreatedOn",
+      "type": "dateTime",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Erstellt am",
+        "1033": "Created On"
+      },
+      "isValidForCreate": false,
+      "isValidForUpdate": false,
+      "isValidForRead": true,
+      "isCustom": false,
+      "dateTimeBehavior": "userLocal"
+    },
+    {
+      "logicalName": "ownerid",
+      "schemaName": "OwnerId",
+      "type": "owner",
+      "requiredLevel": "systemRequired",
+      "displayName": {
+        "1031": "Besitzer",
+        "1033": "Owner"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "targets": ["team", "systemuser"]
+    },
+    {
+      "logicalName": "statecode",
+      "schemaName": "StateCode",
+      "type": "state",
+      "requiredLevel": "systemRequired",
+      "displayName": {
+        "1031": "Status",
+        "1033": "Status"
+      },
+      "isValidForCreate": false,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "options": [
+        {
+          "value": 1,
+          "labels": {
+            "1031": "Inaktiv",
+            "1033": "Inactive"
+          }
+        },
+        {
+          "value": 0,
+          "labels": {
+            "1031": "Aktiv",
+            "1033": "Active"
+          }
+        }
+      ]
+    },
+    {
+      "logicalName": "statuscode",
+      "schemaName": "StatusCode",
+      "type": "status",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Statusgrund",
+        "1033": "Status Reason"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "options": [
+        {
+          "value": 1,
+          "labels": {
+            "1031": "Aktiv",
+            "1033": "Active"
+          }
+        },
+        {
+          "value": 2,
+          "labels": {
+            "1031": "Inaktiv",
+            "1033": "Inactive"
+          }
+        }
+      ]
+    },
+    {
+      "logicalName": "versionnumber",
+      "schemaName": "VersionNumber",
+      "type": "bigInt",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Versionsnummer",
+        "1033": "Version Number"
+      },
+      "isValidForCreate": false,
+      "isValidForUpdate": false,
+      "isValidForRead": true,
+      "isCustom": false
+    }
+  ],
+  "keys": [
+    {
+      "logicalName": "acme_projectnumber",
+      "schemaName": "acme_ProjectNumber",
+      "attributes": ["acme_number"]
+    },
+    {
+      "logicalName": "acme_accountnumber",
+      "schemaName": "acme_AccountNumber",
+      "attributes": ["acme_accountid", "acme_number"]
+    }
+  ],
+  "oneToMany": [
+    {
+      "schemaName": "acme_project_parent_project",
+      "referencingTable": "acme_project",
+      "referencingAttribute": "acme_parentprojectid"
+    }
+  ],
+  "manyToOne": [
+    {
+      "schemaName": "acme_project_parent_project",
+      "referencedTable": "acme_project",
+      "referencingAttribute": "acme_parentprojectid"
+    },
+    {
+      "schemaName": "acme_account_acme_project",
+      "referencedTable": "account",
+      "referencingAttribute": "acme_accountid"
+    }
+  ],
+  "manyToMany": [
+    {
+      "schemaName": "acme_project_contact",
+      "intersectTable": "acme_project_contact",
+      "otherTable": "contact"
+    }
+  ]
+}

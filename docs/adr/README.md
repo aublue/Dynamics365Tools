@@ -44,5 +44,6 @@ Status values: Proposed (depends on a spike or review), Accepted, Superseded.
 | 0028   | [No pull requests for now](0028-no-pull-requests-for-now.md)                                                 | Accepted |
 | 0029   | [i18n runtime behaviour](0029-i18n-runtime-behaviour.md)                                                     | Accepted |
 | 0030   | [i18n generator](0030-i18n-generator.md)                                                                     | Accepted |
+| 0031   | [Metadata snapshot format and early-bound C# output](0031-metadata-snapshot-and-early-bound.md)              | Accepted |
 | 0032   | [MSAL.NET only for authentication](0032-msal-only-authentication.md)                                         | Accepted |
 | 0033   | [No ConfigureAwait in tool libraries](0033-no-configureawait-in-tools.md)                                    | Accepted |

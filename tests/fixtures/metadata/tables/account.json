@@ -1,0 +1,360 @@
+{
+  "$schema": "../../../../schemas/metadata-snapshot.schema.json",
+  "formatVersion": 1,
+  "kind": "table",
+  "logicalName": "account",
+  "schemaName": "Account",
+  "entitySetName": "accounts",
+  "primaryIdAttribute": "accountid",
+  "primaryNameAttribute": "name",
+  "ownershipType": "userOwned",
+  "objectTypeCode": 1,
+  "displayName": {
+    "1031": "Firma",
+    "1033": "Account"
+  },
+  "displayCollectionName": {
+    "1031": "Firmen",
+    "1033": "Accounts"
+  },
+  "attributes": [
+    {
+      "logicalName": "accountid",
+      "schemaName": "AccountId",
+      "type": "uniqueIdentifier",
+      "requiredLevel": "systemRequired",
+      "displayName": {
+        "1031": "Firma",
+        "1033": "Account"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": false,
+      "isValidForRead": true,
+      "isCustom": false
+    },
+    {
+      "logicalName": "accountnumber",
+      "schemaName": "AccountNumber",
+      "type": "string",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Kontonummer",
+        "1033": "Account Number"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "maxLength": 20
+    },
+    {
+      "logicalName": "acme_priority",
+      "schemaName": "acme_Priority",
+      "type": "picklist",
+      "requiredLevel": "recommended",
+      "displayName": {
+        "1031": "Priorität",
+        "1033": "Priority"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": true,
+      "optionSet": "acme_priority"
+    },
+    {
+      "logicalName": "address1_latitude",
+      "schemaName": "Address1_Latitude",
+      "type": "double",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Adresse 1: Breitengrad",
+        "1033": "Address 1: Latitude"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "precision": 5
+    },
+    {
+      "logicalName": "createdon",
+      "schemaName": "CreatedOn",
+      "type": "dateTime",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Erstellt am",
+        "1033": "Created On"
+      },
+      "isValidForCreate": false,
+      "isValidForUpdate": false,
+      "isValidForRead": true,
+      "isCustom": false,
+      "dateTimeBehavior": "userLocal"
+    },
+    {
+      "logicalName": "description",
+      "schemaName": "Description",
+      "type": "memo",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Beschreibung",
+        "1033": "Description"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "maxLength": 2000
+    },
+    {
+      "logicalName": "donotemail",
+      "schemaName": "DoNotEMail",
+      "type": "boolean",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Keine E-Mails zulassen",
+        "1033": "Do not allow Emails"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false
+    },
+    {
+      "logicalName": "entityimage",
+      "schemaName": "EntityImage",
+      "type": "image",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Standardbild",
+        "1033": "Default Image"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false
+    },
+    {
+      "logicalName": "exchangerate",
+      "schemaName": "ExchangeRate",
+      "type": "decimal",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Wechselkurs",
+        "1033": "Exchange Rate"
+      },
+      "isValidForCreate": false,
+      "isValidForUpdate": false,
+      "isValidForRead": true,
+      "isCustom": false,
+      "precision": 12
+    },
+    {
+      "logicalName": "industrycode",
+      "schemaName": "IndustryCode",
+      "type": "picklist",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Branche",
+        "1033": "Industry"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "options": [
+        {
+          "value": 1,
+          "labels": {
+            "1031": "Buchhaltung",
+            "1033": "Accounting"
+          }
+        },
+        {
+          "value": 2,
+          "labels": {
+            "1031": "Landwirtschaft und Rohstoffgewinnung",
+            "1033": "Agriculture and Non-petrol Natural Resource Extraction"
+          }
+        },
+        {
+          "value": 6,
+          "labels": {
+            "1031": "Beratung",
+            "1033": "Consulting"
+          }
+        }
+      ]
+    },
+    {
+      "logicalName": "name",
+      "schemaName": "Name",
+      "type": "string",
+      "requiredLevel": "applicationRequired",
+      "displayName": {
+        "1031": "Firmenname",
+        "1033": "Account Name"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "maxLength": 160
+    },
+    {
+      "logicalName": "numberofemployees",
+      "schemaName": "NumberOfEmployees",
+      "type": "integer",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Anzahl Mitarbeiter",
+        "1033": "Number of Employees"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false
+    },
+    {
+      "logicalName": "ownerid",
+      "schemaName": "OwnerId",
+      "type": "owner",
+      "requiredLevel": "systemRequired",
+      "displayName": {
+        "1031": "Besitzer",
+        "1033": "Owner"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "targets": ["team", "systemuser"]
+    },
+    {
+      "logicalName": "primarycontactid",
+      "schemaName": "PrimaryContactId",
+      "type": "lookup",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Primärer Kontakt",
+        "1033": "Primary Contact"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "targets": ["contact"]
+    },
+    {
+      "logicalName": "revenue",
+      "schemaName": "Revenue",
+      "type": "money",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Jahresumsatz",
+        "1033": "Annual Revenue"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "precision": 2
+    },
+    {
+      "logicalName": "statecode",
+      "schemaName": "StateCode",
+      "type": "state",
+      "requiredLevel": "systemRequired",
+      "displayName": {
+        "1031": "Status",
+        "1033": "Status"
+      },
+      "isValidForCreate": false,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "options": [
+        {
+          "value": 1,
+          "labels": {
+            "1031": "Inaktiv",
+            "1033": "Inactive"
+          }
+        },
+        {
+          "value": 0,
+          "labels": {
+            "1031": "Aktiv",
+            "1033": "Active"
+          }
+        }
+      ]
+    },
+    {
+      "logicalName": "statuscode",
+      "schemaName": "StatusCode",
+      "type": "status",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Statusgrund",
+        "1033": "Status Reason"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "options": [
+        {
+          "value": 1,
+          "labels": {
+            "1031": "Aktiv",
+            "1033": "Active"
+          }
+        },
+        {
+          "value": 2,
+          "labels": {
+            "1031": "Inaktiv",
+            "1033": "Inactive"
+          }
+        }
+      ]
+    },
+    {
+      "logicalName": "versionnumber",
+      "schemaName": "VersionNumber",
+      "type": "bigInt",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Versionsnummer",
+        "1033": "Version Number"
+      },
+      "isValidForCreate": false,
+      "isValidForUpdate": false,
+      "isValidForRead": true,
+      "isCustom": false
+    }
+  ],
+  "keys": [],
+  "oneToMany": [
+    {
+      "schemaName": "contact_customer_accounts",
+      "referencingTable": "contact",
+      "referencingAttribute": "parentcustomerid"
+    },
+    {
+      "schemaName": "acme_account_acme_project",
+      "referencingTable": "acme_project",
+      "referencingAttribute": "acme_accountid"
+    }
+  ],
+  "manyToOne": [
+    {
+      "schemaName": "account_primary_contact",
+      "referencedTable": "contact",
+      "referencingAttribute": "primarycontactid"
+    }
+  ],
+  "manyToMany": []
+}

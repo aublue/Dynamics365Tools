@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using D365Tools.Generators.I18n;
+using D365Tools.Generators.Metadata;
 
 namespace D365Tools.Generators.Output;
 
@@ -12,7 +13,11 @@ public sealed record GeneratedFile(string Path, string Content);
 
 /// <summary>The validated inputs of all output modules of one configuration.</summary>
 /// <param name="I18n">The translation model, if translations are configured.</param>
-public sealed record GenerationModel(I18nModel? I18n);
+public sealed record GenerationModel(I18nModel? I18n)
+{
+    /// <summary>Gets the metadata snapshot, if early-bound generation is configured.</summary>
+    public MetadataSnapshot? Metadata { get; init; }
+}
 
 /// <summary>
 /// An output module turns the model into files below the directory it owns. Files in an owned directory that

@@ -1,0 +1,34 @@
+{
+  "formatVersion": 1,
+  "kind": "optionSets",
+  "logicalName": "wrongkind",
+  "schemaName": "Wrongkind",
+  "entitySetName": "wrongkinds",
+  "primaryIdAttribute": "wrongkindid",
+  "ownershipType": "none",
+  "displayName": {
+    "1033": "wrongkind"
+  },
+  "displayCollectionName": {
+    "1033": "wrongkind"
+  },
+  "attributes": [
+    {
+      "logicalName": "wrongkindid",
+      "schemaName": "Wrongkindid",
+      "type": "uniqueIdentifier",
+      "requiredLevel": "none",
+      "displayName": {
+        "1033": "wrongkindid"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false
+    }
+  ],
+  "keys": [],
+  "oneToMany": [],
+  "manyToOne": [],
+  "manyToMany": []
+}

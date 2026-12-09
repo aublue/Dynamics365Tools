@@ -1,0 +1,34 @@
+{
+  "formatVersion": 1,
+  "kind": "table",
+  "logicalName": "account",
+  "schemaName": "Account",
+  "entitySetName": "accounts",
+  "primaryIdAttribute": "accountid",
+  "ownershipType": "none",
+  "displayName": {
+    "1033": "account"
+  },
+  "displayCollectionName": {
+    "1033": "account"
+  },
+  "attributes": [
+    {
+      "logicalName": "accountid",
+      "schemaName": "Accountid",
+      "type": "uniqueIdentifier",
+      "requiredLevel": "none",
+      "displayName": {
+        "1033": "accountid"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false
+    }
+  ],
+  "keys": [],
+  "oneToMany": [],
+  "manyToOne": [],
+  "manyToMany": []
+}

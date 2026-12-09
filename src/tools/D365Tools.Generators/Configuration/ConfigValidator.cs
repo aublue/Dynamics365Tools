@@ -12,9 +12,9 @@ namespace D365Tools.Generators.Configuration;
 internal static class ConfigValidator
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(1);
-    private static readonly Regex LanguageTag = new("^[a-z]{2,3}(-[a-z0-9]+)*$", RegexOptions.None, Timeout);
-    private static readonly Regex Identifier = new("^[A-Za-z_][A-Za-z0-9_]*$", RegexOptions.None, Timeout);
-    private static readonly Regex FileName = new(@"^[A-Za-z0-9_.-]+\.ts$", RegexOptions.None, Timeout);
+    private static readonly Regex LanguageTag = new(@"^[a-z]{2,3}(-[a-z0-9]+)*\z", RegexOptions.None, Timeout);
+    private static readonly Regex Identifier = new(@"^[A-Za-z_][A-Za-z0-9_]*\z", RegexOptions.None, Timeout);
+    private static readonly Regex FileName = new(@"^[A-Za-z0-9_.-]+\.ts\z", RegexOptions.None, Timeout);
 
     /// <summary>Returns one English message per problem.</summary>
     public static IReadOnlyList<string> Validate(GeneratorConfig config, string root)
@@ -33,6 +33,7 @@ internal static class ConfigValidator
             ValidateTypeScript(root, i18n.TypeScript, problems);
         }
 
+        problems.AddRange(EarlyBoundConfigValidator.Validate(config.EarlyBound, root));
         return problems;
     }
 

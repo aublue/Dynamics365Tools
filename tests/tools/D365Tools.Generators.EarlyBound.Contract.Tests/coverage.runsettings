@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This project checks that generated early-bound C# compiles and behaves as documented. Generated code is
+     exempt from coverage, so the filter selects no assembly.
+     The collector stays off unless a run asks for it with collect "XPlat Code Coverage". -->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage" enabled="false">
+        <Configuration>
+          <Include>[D365Tools.Generators.EarlyBound.Contract.Tests]*</Include>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

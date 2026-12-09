@@ -1,0 +1,34 @@
+{
+  "formatVersion": 1,
+  "kind": "table",
+  "logicalName": "other",
+  "schemaName": "Other",
+  "entitySetName": "others",
+  "primaryIdAttribute": "otherid",
+  "ownershipType": "none",
+  "displayName": {
+    "1033": "other"
+  },
+  "displayCollectionName": {
+    "1033": "other"
+  },
+  "attributes": [
+    {
+      "logicalName": "otherid",
+      "schemaName": "Otherid",
+      "type": "uniqueIdentifier",
+      "requiredLevel": "none",
+      "displayName": {
+        "1033": "otherid"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false
+    }
+  ],
+  "keys": [],
+  "oneToMany": [],
+  "manyToOne": [],
+  "manyToMany": []
+}

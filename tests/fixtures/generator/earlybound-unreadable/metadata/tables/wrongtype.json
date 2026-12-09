@@ -1,0 +1,34 @@
+{
+  "formatVersion": 1,
+  "kind": "table",
+  "logicalName": "wrongtype",
+  "schemaName": "Wrongtype",
+  "entitySetName": "wrongtypes",
+  "primaryIdAttribute": "wrongtypeid",
+  "ownershipType": "none",
+  "displayName": {
+    "1033": "wrongtype"
+  },
+  "displayCollectionName": {
+    "1033": "wrongtype"
+  },
+  "attributes": [
+    {
+      "logicalName": "wrongtypeid",
+      "schemaName": "Wrongtypeid",
+      "type": "Integer",
+      "requiredLevel": "none",
+      "displayName": {
+        "1033": "wrongtypeid"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false
+    }
+  ],
+  "keys": [],
+  "oneToMany": [],
+  "manyToOne": [],
+  "manyToMany": []
+}

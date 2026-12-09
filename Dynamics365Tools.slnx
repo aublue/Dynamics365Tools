@@ -26,6 +26,7 @@
   </Folder>
   <Folder Name="/tests/tools/">
     <Project Path="tests/tools/D365Tools.Generators.Contract.Tests/D365Tools.Generators.Contract.Tests.csproj" />
+    <Project Path="tests/tools/D365Tools.Generators.EarlyBound.Contract.Tests/D365Tools.Generators.EarlyBound.Contract.Tests.csproj" />
     <Project Path="tests/tools/D365Tools.Generators.Tests/D365Tools.Generators.Tests.csproj" />
     <Project Path="tests/tools/D365Tools.Cli.Tests/D365Tools.Cli.Tests.csproj" />
     <Project Path="tests/tools/D365Tools.Connection.Tests/D365Tools.Connection.Tests.csproj" />

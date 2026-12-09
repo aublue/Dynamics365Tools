@@ -1,0 +1,170 @@
+{
+  "$schema": "../../../schemas/metadata-snapshot.schema.json",
+  "formatVersion": 1,
+  "kind": "customApis",
+  "customApis": [
+    {
+      "uniqueName": "acme_CalculateScore",
+      "bindingType": "entity",
+      "boundTable": "acme_project",
+      "isFunction": false,
+      "requestParameters": [
+        {
+          "uniqueName": "Weight",
+          "type": "decimal"
+        },
+        {
+          "uniqueName": "IncludeBudget",
+          "type": "boolean",
+          "isOptional": true
+        },
+        {
+          "uniqueName": "AsOf",
+          "type": "dateTime",
+          "isOptional": true
+        },
+        {
+          "uniqueName": "Account",
+          "type": "entityReference",
+          "isOptional": true,
+          "table": "account"
+        }
+      ],
+      "responseProperties": [
+        {
+          "uniqueName": "Score",
+          "type": "decimal"
+        },
+        {
+          "uniqueName": "Rating",
+          "type": "picklist"
+        },
+        {
+          "uniqueName": "Summary",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "uniqueName": "acme_TypeProbe",
+      "bindingType": "global",
+      "isFunction": true,
+      "requestParameters": [
+        {
+          "uniqueName": "BooleanValue",
+          "type": "boolean"
+        },
+        {
+          "uniqueName": "DateTimeValue",
+          "type": "dateTime"
+        },
+        {
+          "uniqueName": "DecimalValue",
+          "type": "decimal"
+        },
+        {
+          "uniqueName": "EntityValue",
+          "type": "entity"
+        },
+        {
+          "uniqueName": "EntityCollectionValue",
+          "type": "entityCollection"
+        },
+        {
+          "uniqueName": "EntityReferenceValue",
+          "type": "entityReference"
+        },
+        {
+          "uniqueName": "FloatValue",
+          "type": "float"
+        },
+        {
+          "uniqueName": "IntegerValue",
+          "type": "integer"
+        },
+        {
+          "uniqueName": "MoneyValue",
+          "type": "money"
+        },
+        {
+          "uniqueName": "PicklistValue",
+          "type": "picklist"
+        },
+        {
+          "uniqueName": "StringValue",
+          "type": "string"
+        },
+        {
+          "uniqueName": "StringArrayValue",
+          "type": "stringArray"
+        },
+        {
+          "uniqueName": "GuidValue",
+          "type": "guid"
+        }
+      ],
+      "responseProperties": [
+        {
+          "uniqueName": "BooleanResult",
+          "type": "boolean"
+        },
+        {
+          "uniqueName": "DateTimeResult",
+          "type": "dateTime"
+        },
+        {
+          "uniqueName": "DecimalResult",
+          "type": "decimal"
+        },
+        {
+          "uniqueName": "EntityResult",
+          "type": "entity"
+        },
+        {
+          "uniqueName": "EntityCollectionResult",
+          "type": "entityCollection"
+        },
+        {
+          "uniqueName": "EntityReferenceResult",
+          "type": "entityReference"
+        },
+        {
+          "uniqueName": "FloatResult",
+          "type": "float"
+        },
+        {
+          "uniqueName": "IntegerResult",
+          "type": "integer"
+        },
+        {
+          "uniqueName": "MoneyResult",
+          "type": "money"
+        },
+        {
+          "uniqueName": "PicklistResult",
+          "type": "picklist"
+        },
+        {
+          "uniqueName": "StringResult",
+          "type": "string"
+        },
+        {
+          "uniqueName": "StringArrayResult",
+          "type": "stringArray"
+        },
+        {
+          "uniqueName": "GuidResult",
+          "type": "guid"
+        }
+      ]
+    },
+    {
+      "uniqueName": "acme_NotConfigured",
+      "bindingType": "entityCollection",
+      "boundTable": "contact",
+      "isFunction": false,
+      "requestParameters": [],
+      "responseProperties": []
+    }
+  ]
+}

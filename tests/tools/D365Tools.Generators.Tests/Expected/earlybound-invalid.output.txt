@@ -1,0 +1,42 @@
+d365tools.config.json: 41 error(s)
+  metadata/tables/account.json: error generator.metadata.invalidName: The table schema name "1Account" is not a valid schema name.
+  metadata/tables/account.json: error generator.metadata.invalidName: The entity set name "account set" is not a valid schema name.
+  metadata/tables/account.json: error generator.metadata.invalidName: The attribute "Name" is not a valid logical name.
+  metadata/tables/account.json: error generator.metadata.invalidName: The schema name of attribute "Name" "na-me" is not a valid schema name.
+  metadata/tables/account.json: error generator.metadata.invalidName: The target of attribute "customerbadtarget" "Contact" is not a valid logical name.
+  metadata/tables/account.json: error generator.metadata.invalidName: The key "Bad Key" is not a valid logical name.
+  metadata/tables/account.json: error generator.metadata.invalidName: The schema name of key "Bad Key" "bad key" is not a valid schema name.
+  metadata/tables/account.json: error generator.metadata.invalidName: The relationship "bad-name" is not a valid schema name.
+  metadata/tables/account.json: error generator.metadata.invalidName: The relationship "bad many-one" is not a valid schema name.
+  metadata/tables/account.json: error generator.metadata.invalidName: The relationship "bad many-many" is not a valid schema name.
+  metadata/optionsets.json: error generator.metadata.invalidName: The option set "9bad" is not a valid schema name.
+  metadata/customapis.json: error generator.metadata.invalidName: The request parameter of "acme_Broken" "bad name" is not a valid schema name.
+  metadata/customapis.json: error generator.metadata.invalidName: The response property of "acme_Broken" "4you" is not a valid schema name.
+  metadata/tables/account.json: error generator.metadata.duplicate: The attribute "dup" occurs 2 times.
+  metadata/tables/account.json: error generator.metadata.duplicate: The key "acme_key" occurs 2 times.
+  metadata/tables/account.json: error generator.metadata.duplicate: The one-to-many relationship "one_many" occurs 2 times.
+  metadata/tables/account.json: error generator.metadata.duplicate: The many-to-one relationship "many_one" occurs 2 times.
+  metadata/tables/account.json: error generator.metadata.duplicate: The many-to-many relationship "many_many" occurs 2 times.
+  metadata/tables/account.json: error generator.metadata.duplicate: The option value of attribute "choicedupvalue" "1" occurs 2 times.
+  metadata/tables/account.json: error generator.metadata.duplicate: The option value of attribute "plainwithoptions" "5" occurs 2 times.
+  metadata/optionsets.json: error generator.metadata.duplicate: The option set "acme_twice" occurs 2 times.
+  metadata/optionsets.json: error generator.metadata.duplicate: The option value of option set "acme_dupvalue" "7" occurs 3 times.
+  metadata/customapis.json: error generator.metadata.duplicate: The custom API "acme_Broken" occurs 2 times.
+  metadata/customapis.json: error generator.metadata.duplicate: The request parameter of "acme_Broken" "Twice" occurs 2 times.
+  metadata/customapis.json: error generator.metadata.duplicate: The response property of "acme_Broken" "Again" occurs 2 times.
+  metadata/tables/account.json: error generator.metadata.unknownReference: The primary id attribute "accountid" must be an attribute of type uniqueIdentifier.
+  metadata/tables/account.json: error generator.metadata.unknownReference: The primary name attribute "nope" is not an attribute of the table.
+  metadata/tables/account.json: error generator.metadata.unknownReference: The key "acme_key" uses the attribute "ghost", which the table does not have.
+  metadata/tables/account.json: error generator.metadata.unknownReference: The relationship "many_one" uses the attribute "ghost2", which the table does not have.
+  metadata/tables/contact.json: error generator.metadata.unknownReference: The primary id attribute "missingid" must be an attribute of type uniqueIdentifier.
+  metadata/tables/account.json: error generator.metadata.invalidAttribute: The attribute "lookupnotargets" is a lookup and needs at least one target table.
+  metadata/tables/account.json: error generator.metadata.invalidAttribute: The attribute "owneremptytargets" is a lookup and needs at least one target table.
+  metadata/tables/account.json: error generator.metadata.invalidAttribute: The attribute "choiceneither" is a choice and needs either "optionSet" or "options".
+  metadata/tables/account.json: error generator.metadata.invalidAttribute: The attribute "choiceboth" is a choice and needs either "optionSet" or "options".
+  metadata/tables/account.json: error generator.metadata.invalidAttribute: The attribute "choiceunknown" uses the option set "acme_ghost", which the snapshot does not have.
+  metadata/tables/account.json: error generator.metadata.invalidAttribute: The attribute "choiceempty" has no options.
+  metadata/tables/account.json: error generator.metadata.invalidAttribute: The key "acme_key" has no attributes.
+  metadata/optionsets.json: error generator.metadata.invalidAttribute: The option set "acme_empty" has no options.
+  metadata/customapis.json: error generator.metadata.invalid: The custom API "acme_Broken" has binding type entity and must name its bound table.
+  metadata/customapis.json: error generator.metadata.invalid: The custom API "acme_Broken" has binding type entityCollection and must name its bound table.
+  metadata/customapis.json: error generator.metadata.invalid: The custom API "acme_Global" has binding type global and must not name a bound table.

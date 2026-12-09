@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Contract tests for the generated early-bound C#: the expected output of the generator (golden files) is
+    imported through its generated shared project and compiled for net462 against the plug-in SDK and for
+    net11.0 against the Dataverse client, never both in one target. Tests run on net11.0 only; net462 is built,
+    not executed, because Linux has no .NET Framework runtime.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net11.0;net462</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>D365Tools.Generators.EarlyBound.Contract.Tests</RootNamespace>
+    <RunSettingsFilePath>$(MSBuildProjectDirectory)/coverage.runsettings</RunSettingsFilePath>
+  </PropertyGroup>
+
+  <!--
+    The net462 build holds the generated code only and compiles it as C# 7.3 without nullable context, which is
+    what the generator promises for plug-in projects. A newer language feature in the output breaks this build.
+  -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net462'">
+    <IsTestProject>false</IsTestProject>
+    <LangVersion>7.3</LangVersion>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
+    <Compile Remove="**/*.cs" />
+  </ItemGroup>
+
+  <!-- The shared polyfills use newer syntax; they are added after this file is read, so remove them late. -->
+  <Target Name="RemovePolyfillsForCSharp73" BeforeTargets="CoreCompile" Condition="'$(TargetFramework)' == 'net462'">
+    <ItemGroup>
+      <Compile Remove="@(Compile)" Condition="$([System.String]::Copy('%(Compile.Link)').StartsWith('Polyfills'))" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="MSTest.TestFramework" />
+    <PackageReference Include="MSTest.TestAdapter" />
+    <PackageReference Include="coverlet.collector" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
+    <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <PackageReference Include="Microsoft.PowerPlatform.Dataverse.Client" />
+  </ItemGroup>
+
+  <Import Project="..\D365Tools.Generators.Tests\Expected\earlybound\generated\earlybound\EarlyBound.projitems" Label="Shared" />
+
+</Project>

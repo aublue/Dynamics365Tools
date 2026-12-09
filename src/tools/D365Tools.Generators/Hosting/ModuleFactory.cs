@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using D365Tools.Generators.Configuration;
 using D365Tools.Generators.IO;
 using D365Tools.Generators.Modules;
+using D365Tools.Generators.Modules.EarlyBound;
 using D365Tools.Generators.Output;
 
 namespace D365Tools.Generators.Hosting;
@@ -26,6 +27,11 @@ public static class ModuleFactory
         if (config.I18n?.TypeScript is { } typeScript)
         {
             modules.Add(new TypeScriptI18nModule(typeScript with { Output = RelativePath.Normalize(root, typeScript.Output) }));
+        }
+
+        if (config.EarlyBound is { CSharp: { } earlyBound })
+        {
+            modules.Add(new CSharpEarlyBoundModule(config.EarlyBound, earlyBound with { Output = RelativePath.Normalize(root, earlyBound.Output) }));
         }
 
         return modules;

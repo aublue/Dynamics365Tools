@@ -1,0 +1,307 @@
+{
+  "formatVersion": 1,
+  "kind": "table",
+  "logicalName": "account",
+  "schemaName": "1Account",
+  "entitySetName": "account set",
+  "primaryIdAttribute": "accountid",
+  "ownershipType": "none",
+  "displayName": {
+    "1033": "account"
+  },
+  "displayCollectionName": {
+    "1033": "account"
+  },
+  "attributes": [
+    {
+      "logicalName": "accountid",
+      "schemaName": "Accountid",
+      "type": "string",
+      "requiredLevel": "none",
+      "displayName": {
+        "1033": "accountid"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false
+    },
+    {
+      "logicalName": "Name",
+      "schemaName": "na-me",
+      "type": "string",
+      "requiredLevel": "none",
+      "displayName": {
+        "1033": "Name"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false
+    },
+    {
+      "logicalName": "dup",
+      "schemaName": "Dup",
+      "type": "integer",
+      "requiredLevel": "none",
+      "displayName": {
+        "1033": "dup"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false
+    },
+    {
+      "logicalName": "dup",
+      "schemaName": "Dup",
+      "type": "integer",
+      "requiredLevel": "none",
+      "displayName": {
+        "1033": "dup"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false
+    },
+    {
+      "logicalName": "lookupnotargets",
+      "schemaName": "Lookupnotargets",
+      "type": "lookup",
+      "requiredLevel": "none",
+      "displayName": {
+        "1033": "lookupnotargets"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false
+    },
+    {
+      "logicalName": "owneremptytargets",
+      "schemaName": "Owneremptytargets",
+      "type": "owner",
+      "requiredLevel": "none",
+      "displayName": {
+        "1033": "owneremptytargets"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "targets": []
+    },
+    {
+      "logicalName": "customerbadtarget",
+      "schemaName": "Customerbadtarget",
+      "type": "customer",
+      "requiredLevel": "none",
+      "displayName": {
+        "1033": "customerbadtarget"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "targets": ["Contact"]
+    },
+    {
+      "logicalName": "choiceneither",
+      "schemaName": "Choiceneither",
+      "type": "picklist",
+      "requiredLevel": "none",
+      "displayName": {
+        "1033": "choiceneither"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false
+    },
+    {
+      "logicalName": "choiceboth",
+      "schemaName": "Choiceboth",
+      "type": "status",
+      "requiredLevel": "none",
+      "displayName": {
+        "1033": "choiceboth"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "optionSet": "acme_ok",
+      "options": [
+        {
+          "value": 1,
+          "labels": {
+            "1033": "Option 1"
+          }
+        }
+      ]
+    },
+    {
+      "logicalName": "choiceunknown",
+      "schemaName": "Choiceunknown",
+      "type": "multiSelect",
+      "requiredLevel": "none",
+      "displayName": {
+        "1033": "choiceunknown"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "optionSet": "acme_ghost"
+    },
+    {
+      "logicalName": "choiceempty",
+      "schemaName": "Choiceempty",
+      "type": "state",
+      "requiredLevel": "none",
+      "displayName": {
+        "1033": "choiceempty"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "options": []
+    },
+    {
+      "logicalName": "choicedupvalue",
+      "schemaName": "Choicedupvalue",
+      "type": "picklist",
+      "requiredLevel": "none",
+      "displayName": {
+        "1033": "choicedupvalue"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "options": [
+        {
+          "value": 1,
+          "labels": {
+            "1033": "Option 1"
+          }
+        },
+        {
+          "value": 2,
+          "labels": {
+            "1033": "Option 2"
+          }
+        },
+        {
+          "value": 1,
+          "labels": {
+            "1033": "Option 1"
+          }
+        }
+      ]
+    },
+    {
+      "logicalName": "plainwithoptions",
+      "schemaName": "Plainwithoptions",
+      "type": "string",
+      "requiredLevel": "none",
+      "displayName": {
+        "1033": "plainwithoptions"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "options": [
+        {
+          "value": 5,
+          "labels": {
+            "1033": "Option 5"
+          }
+        },
+        {
+          "value": 5,
+          "labels": {
+            "1033": "Option 5"
+          }
+        }
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "logicalName": "acme_key",
+      "schemaName": "acme_Key",
+      "attributes": ["ghost", "dup"]
+    },
+    {
+      "logicalName": "acme_key",
+      "schemaName": "acme_Key",
+      "attributes": []
+    },
+    {
+      "logicalName": "Bad Key",
+      "schemaName": "bad key",
+      "attributes": ["dup"]
+    }
+  ],
+  "oneToMany": [
+    {
+      "schemaName": "one_many",
+      "referencingTable": "contact",
+      "referencingAttribute": "x"
+    },
+    {
+      "schemaName": "one_many",
+      "referencingTable": "contact",
+      "referencingAttribute": "y"
+    },
+    {
+      "schemaName": "bad-name",
+      "referencingTable": "contact",
+      "referencingAttribute": "z"
+    }
+  ],
+  "manyToOne": [
+    {
+      "schemaName": "many_one",
+      "referencedTable": "contact",
+      "referencingAttribute": "ghost2"
+    },
+    {
+      "schemaName": "many_one",
+      "referencedTable": "contact",
+      "referencingAttribute": "dup"
+    },
+    {
+      "schemaName": "one_many",
+      "referencedTable": "contact",
+      "referencingAttribute": "dup"
+    },
+    {
+      "schemaName": "bad many-one",
+      "referencedTable": "contact",
+      "referencingAttribute": "dup"
+    }
+  ],
+  "manyToMany": [
+    {
+      "schemaName": "many_many",
+      "intersectTable": "i",
+      "otherTable": "contact"
+    },
+    {
+      "schemaName": "many_many",
+      "intersectTable": "i",
+      "otherTable": "contact"
+    },
+    {
+      "schemaName": "bad many-many",
+      "intersectTable": "i",
+      "otherTable": "contact"
+    }
+  ],
+  "primaryNameAttribute": "nope"
+}

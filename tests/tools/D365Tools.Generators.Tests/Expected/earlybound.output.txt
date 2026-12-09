@@ -1,0 +1,19 @@
+d365tools.config.json: 18 file(s) changed, 18 generated file(s) in total.
+  create generated/earlybound/EarlyBound.projitems
+  create generated/earlybound/Messages/Acme_CalculateScoreRequest.g.cs
+  create generated/earlybound/Messages/Acme_TypeProbeRequest.g.cs
+  create generated/earlybound/OptionSets/Account_IndustryCode.g.cs
+  create generated/earlybound/OptionSets/Account_StateCode.g.cs
+  create generated/earlybound/OptionSets/Account_StatusCode.g.cs
+  create generated/earlybound/OptionSets/Acme_Project_Acme_Phase.g.cs
+  create generated/earlybound/OptionSets/Acme_Project_StateCode.g.cs
+  create generated/earlybound/OptionSets/Acme_Project_StatusCode.g.cs
+  create generated/earlybound/OptionSets/Acme_priority.g.cs
+  create generated/earlybound/OptionSets/Acme_projecttag.g.cs
+  create generated/earlybound/OptionSets/Contact_PreferredContactMethodCode.g.cs
+  create generated/earlybound/OptionSets/Contact_StateCode.g.cs
+  create generated/earlybound/OptionSets/Contact_StatusCode.g.cs
+  create generated/earlybound/ProxyTypes.g.cs
+  create generated/earlybound/Tables/Account.g.cs
+  create generated/earlybound/Tables/Acme_Project.g.cs
+  create generated/earlybound/Tables/Contact.g.cs

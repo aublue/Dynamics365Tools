@@ -1,0 +1,34 @@
+{
+  "formatVersion": 1,
+  "kind": "table",
+  "logicalName": "contact",
+  "schemaName": "Contact",
+  "entitySetName": "contacts",
+  "primaryIdAttribute": "missingid",
+  "ownershipType": "none",
+  "displayName": {
+    "1033": "contact"
+  },
+  "displayCollectionName": {
+    "1033": "contact"
+  },
+  "attributes": [
+    {
+      "logicalName": "contactid",
+      "schemaName": "Contactid",
+      "type": "uniqueIdentifier",
+      "requiredLevel": "none",
+      "displayName": {
+        "1033": "contactid"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false
+    }
+  ],
+  "keys": [],
+  "oneToMany": [],
+  "manyToOne": [],
+  "manyToMany": []
+}

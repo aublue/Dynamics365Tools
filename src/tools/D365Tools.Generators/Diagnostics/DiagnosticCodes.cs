@@ -40,4 +40,28 @@ public static class DiagnosticCodes
 
     /// <summary>A non-public key is not referenced by any configured reference file.</summary>
     public const string I18nUnusedKey = "generator.i18n.unusedKey";
+
+    /// <summary>The metadata snapshot has no file for a configured table.</summary>
+    public const string MetadataFileMissing = "generator.metadata.fileMissing";
+
+    /// <summary>A snapshot file is not valid JSON or does not match the snapshot schema.</summary>
+    public const string MetadataInvalidJson = "generator.metadata.invalidJson";
+
+    /// <summary>A snapshot file has a format version this generator does not read.</summary>
+    public const string MetadataUnsupportedVersion = "generator.metadata.unsupportedVersion";
+
+    /// <summary>A snapshot file contradicts itself or its file name.</summary>
+    public const string MetadataInvalid = "generator.metadata.invalid";
+
+    /// <summary>A name in the snapshot cannot be used as an identifier.</summary>
+    public const string MetadataInvalidName = "generator.metadata.invalidName";
+
+    /// <summary>A name or option value occurs more than once.</summary>
+    public const string MetadataDuplicate = "generator.metadata.duplicate";
+
+    /// <summary>The snapshot or the configuration refers to something the snapshot does not contain.</summary>
+    public const string MetadataUnknownReference = "generator.metadata.unknownReference";
+
+    /// <summary>An attribute, key or option set lacks details its type needs.</summary>
+    public const string MetadataInvalidAttribute = "generator.metadata.invalidAttribute";
 }

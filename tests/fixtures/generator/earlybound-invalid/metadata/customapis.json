@@ -1,0 +1,78 @@
+{
+  "formatVersion": 1,
+  "kind": "customApis",
+  "customApis": [
+    {
+      "uniqueName": "acme_Broken",
+      "bindingType": "entity",
+      "isFunction": false,
+      "requestParameters": [
+        {
+          "uniqueName": "Twice",
+          "type": "string"
+        },
+        {
+          "uniqueName": "Twice",
+          "type": "string"
+        },
+        {
+          "uniqueName": "bad name",
+          "type": "string"
+        }
+      ],
+      "responseProperties": [
+        {
+          "uniqueName": "Again",
+          "type": "string"
+        },
+        {
+          "uniqueName": "Again",
+          "type": "string"
+        },
+        {
+          "uniqueName": "4you",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "uniqueName": "acme_Broken",
+      "bindingType": "entityCollection",
+      "isFunction": false,
+      "requestParameters": [],
+      "responseProperties": []
+    },
+    {
+      "uniqueName": "acme_Global",
+      "bindingType": "global",
+      "boundTable": "account",
+      "isFunction": true,
+      "requestParameters": [],
+      "responseProperties": []
+    },
+    {
+      "uniqueName": "acme_Fine",
+      "bindingType": "global",
+      "isFunction": true,
+      "requestParameters": [
+        {
+          "uniqueName": "Twice",
+          "type": "string"
+        }
+      ],
+      "responseProperties": [
+        {
+          "uniqueName": "Twice",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "uniqueName": "not configured",
+      "bindingType": "entity",
+      "isFunction": false,
+      "requestParameters": [],
+      "responseProperties": []
+    }
+  ]
+}

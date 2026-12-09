@@ -1,0 +1,10 @@
+d365tools.config.json: 9 error(s)
+  metadata/tables/missing.json: error generator.metadata.fileMissing: The snapshot has no file for the configured table "missing".
+  metadata/tables/notanobject.json: error generator.metadata.invalidJson: The file must contain a JSON object.
+  metadata/tables/oldversion.json: error generator.metadata.unsupportedVersion: Snapshot format version 2 is not supported; this generator reads version 1.
+  metadata/tables/renamed.json: error generator.metadata.invalid: The file describes the table "other"; the file name must be the logical name.
+  metadata/tables/unknownproperty.json: error generator.metadata.invalidJson: The JSON property 'createdOn' could not be mapped to any .NET member contained in type 'D365Tools.Generators.Metadata.TableMetadata'.
+  metadata/tables/wrongkind.json: error generator.metadata.invalid: The file has kind "optionSets"; expected "table".
+  metadata/tables/wrongtype.json: error generator.metadata.invalidJson: The JSON value could not be converted to D365Tools.Generators.Metadata.AttributeType. Path: $.attributes[0].type | LineNumber: 18 | BytePositionInLine: 23.
+  metadata/optionsets.json: error generator.metadata.invalidJson: JSON deserialization for type 'D365Tools.Generators.Metadata.OptionSetFile' was missing required properties including: 'optionSets'.
+  metadata/customapis.json: error generator.metadata.unsupportedVersion: Snapshot format version 3 is not supported; this generator reads version 1.

@@ -1,0 +1,481 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dataverse metadata snapshot, format version 1",
+  "description": "One file of a metadata snapshot. A snapshot folder holds tables/<logical name>.json (kind table), optionsets.json (kind optionSets) and customapis.json (kind customApis). Files are sorted and carry no volatile values such as timestamps or ids, so a re-export without metadata changes produces no diff.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/tableFile"
+    },
+    {
+      "$ref": "#/$defs/optionSetsFile"
+    },
+    {
+      "$ref": "#/$defs/customApisFile"
+    }
+  ],
+  "$defs": {
+    "formatVersion": {
+      "description": "Version of the snapshot format. Readers reject versions they do not know.",
+      "const": 1
+    },
+    "logicalName": {
+      "description": "Lower-case name used by the platform at runtime.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "schemaName": {
+      "description": "Schema or unique name; becomes an identifier in generated code.",
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "labels": {
+      "description": "Labels by language code (LCID), for example 1033 for English.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[0-9]+$"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "option": {
+      "type": "object",
+      "required": ["value", "labels"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "integer"
+        },
+        "labels": {
+          "$ref": "#/$defs/labels"
+        }
+      }
+    },
+    "options": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/option"
+      }
+    },
+    "attribute": {
+      "type": "object",
+      "required": [
+        "logicalName",
+        "schemaName",
+        "type",
+        "requiredLevel",
+        "displayName",
+        "isValidForCreate",
+        "isValidForUpdate",
+        "isValidForRead",
+        "isCustom"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "logicalName": {
+          "$ref": "#/$defs/logicalName"
+        },
+        "schemaName": {
+          "$ref": "#/$defs/schemaName"
+        },
+        "type": {
+          "enum": [
+            "string",
+            "memo",
+            "integer",
+            "bigInt",
+            "decimal",
+            "double",
+            "money",
+            "boolean",
+            "dateTime",
+            "lookup",
+            "customer",
+            "owner",
+            "picklist",
+            "state",
+            "status",
+            "multiSelect",
+            "uniqueIdentifier",
+            "image",
+            "file"
+          ]
+        },
+        "requiredLevel": {
+          "enum": ["none", "recommended", "applicationRequired", "systemRequired"]
+        },
+        "displayName": {
+          "$ref": "#/$defs/labels"
+        },
+        "isValidForCreate": {
+          "type": "boolean"
+        },
+        "isValidForUpdate": {
+          "type": "boolean"
+        },
+        "isValidForRead": {
+          "type": "boolean"
+        },
+        "isCustom": {
+          "type": "boolean"
+        },
+        "maxLength": {
+          "description": "Maximum length of string and memo columns.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "precision": {
+          "description": "Decimal places of decimal, double and money columns.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "dateTimeBehavior": {
+          "enum": ["userLocal", "dateOnly", "timeZoneIndependent"]
+        },
+        "targets": {
+          "description": "Tables that a lookup, customer or owner column can reference.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/logicalName"
+          }
+        },
+        "optionSet": {
+          "description": "Name of the global choice in optionsets.json that a choice column uses.",
+          "$ref": "#/$defs/schemaName"
+        },
+        "options": {
+          "description": "Options of a choice column with a local choice.",
+          "$ref": "#/$defs/options"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": ["lookup", "customer", "owner"]
+              }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["targets"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": ["picklist", "state", "status", "multiSelect"]
+              }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "oneOf": [
+              {
+                "required": ["optionSet"]
+              },
+              {
+                "required": ["options"]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "key": {
+      "type": "object",
+      "required": ["logicalName", "schemaName", "attributes"],
+      "additionalProperties": false,
+      "properties": {
+        "logicalName": {
+          "$ref": "#/$defs/logicalName"
+        },
+        "schemaName": {
+          "$ref": "#/$defs/schemaName"
+        },
+        "attributes": {
+          "description": "Logical names of the key columns, in key order.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/logicalName"
+          }
+        }
+      }
+    },
+    "oneToMany": {
+      "description": "Rows of another table reference this table.",
+      "type": "object",
+      "required": ["schemaName", "referencingTable", "referencingAttribute"],
+      "additionalProperties": false,
+      "properties": {
+        "schemaName": {
+          "$ref": "#/$defs/schemaName"
+        },
+        "referencingTable": {
+          "$ref": "#/$defs/logicalName"
+        },
+        "referencingAttribute": {
+          "$ref": "#/$defs/logicalName"
+        }
+      }
+    },
+    "manyToOne": {
+      "description": "A lookup column of this table references another table.",
+      "type": "object",
+      "required": ["schemaName", "referencedTable", "referencingAttribute"],
+      "additionalProperties": false,
+      "properties": {
+        "schemaName": {
+          "$ref": "#/$defs/schemaName"
+        },
+        "referencedTable": {
+          "$ref": "#/$defs/logicalName"
+        },
+        "referencingAttribute": {
+          "$ref": "#/$defs/logicalName"
+        }
+      }
+    },
+    "manyToMany": {
+      "type": "object",
+      "required": ["schemaName", "intersectTable", "otherTable"],
+      "additionalProperties": false,
+      "properties": {
+        "schemaName": {
+          "$ref": "#/$defs/schemaName"
+        },
+        "intersectTable": {
+          "$ref": "#/$defs/logicalName"
+        },
+        "otherTable": {
+          "$ref": "#/$defs/logicalName"
+        }
+      }
+    },
+    "tableFile": {
+      "type": "object",
+      "required": [
+        "formatVersion",
+        "kind",
+        "logicalName",
+        "schemaName",
+        "entitySetName",
+        "primaryIdAttribute",
+        "ownershipType",
+        "displayName",
+        "displayCollectionName",
+        "attributes",
+        "keys",
+        "oneToMany",
+        "manyToOne",
+        "manyToMany"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "formatVersion": {
+          "$ref": "#/$defs/formatVersion"
+        },
+        "kind": {
+          "const": "table"
+        },
+        "logicalName": {
+          "description": "Must equal the file name without extension.",
+          "$ref": "#/$defs/logicalName"
+        },
+        "schemaName": {
+          "$ref": "#/$defs/schemaName"
+        },
+        "entitySetName": {
+          "$ref": "#/$defs/schemaName"
+        },
+        "primaryIdAttribute": {
+          "$ref": "#/$defs/logicalName"
+        },
+        "primaryNameAttribute": {
+          "$ref": "#/$defs/logicalName"
+        },
+        "ownershipType": {
+          "enum": ["none", "userOwned", "organizationOwned", "businessOwned"]
+        },
+        "objectTypeCode": {
+          "description": "Optional; differs between environments for custom tables.",
+          "type": "integer"
+        },
+        "displayName": {
+          "$ref": "#/$defs/labels"
+        },
+        "displayCollectionName": {
+          "$ref": "#/$defs/labels"
+        },
+        "attributes": {
+          "description": "Columns, sorted by logical name.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/attribute"
+          }
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/key"
+          }
+        },
+        "oneToMany": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/oneToMany"
+          }
+        },
+        "manyToOne": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/manyToOne"
+          }
+        },
+        "manyToMany": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/manyToMany"
+          }
+        }
+      }
+    },
+    "optionSetsFile": {
+      "type": "object",
+      "required": ["formatVersion", "kind", "optionSets"],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "formatVersion": {
+          "$ref": "#/$defs/formatVersion"
+        },
+        "kind": {
+          "const": "optionSets"
+        },
+        "optionSets": {
+          "description": "Global choices, sorted by name.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "displayName", "options"],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/schemaName"
+              },
+              "displayName": {
+                "$ref": "#/$defs/labels"
+              },
+              "options": {
+                "$ref": "#/$defs/options"
+              }
+            }
+          }
+        }
+      }
+    },
+    "customApiField": {
+      "type": "object",
+      "required": ["uniqueName", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "uniqueName": {
+          "$ref": "#/$defs/schemaName"
+        },
+        "type": {
+          "enum": [
+            "boolean",
+            "dateTime",
+            "decimal",
+            "entity",
+            "entityCollection",
+            "entityReference",
+            "float",
+            "integer",
+            "money",
+            "picklist",
+            "string",
+            "stringArray",
+            "guid"
+          ]
+        },
+        "isOptional": {
+          "description": "Request parameters only; default false.",
+          "type": "boolean"
+        },
+        "table": {
+          "description": "Table of entity, entityCollection and entityReference values, if it is fixed.",
+          "$ref": "#/$defs/logicalName"
+        }
+      }
+    },
+    "customApisFile": {
+      "type": "object",
+      "required": ["formatVersion", "kind", "customApis"],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "formatVersion": {
+          "$ref": "#/$defs/formatVersion"
+        },
+        "kind": {
+          "const": "customApis"
+        },
+        "customApis": {
+          "description": "Custom APIs, sorted by unique name.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "uniqueName",
+              "bindingType",
+              "isFunction",
+              "requestParameters",
+              "responseProperties"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "uniqueName": {
+                "$ref": "#/$defs/schemaName"
+              },
+              "bindingType": {
+                "enum": ["global", "entity", "entityCollection"]
+              },
+              "boundTable": {
+                "description": "Required unless the binding type is global.",
+                "$ref": "#/$defs/logicalName"
+              },
+              "isFunction": {
+                "type": "boolean"
+              },
+              "requestParameters": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/customApiField"
+                }
+              },
+              "responseProperties": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/customApiField"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "$schema": "../../../schemas/metadata-snapshot.schema.json",
+  "formatVersion": 1,
+  "kind": "optionSets",
+  "optionSets": [
+    {
+      "name": "acme_priority",
+      "displayName": {
+        "1031": "Priorität",
+        "1033": "Priority"
+      },
+      "options": [
+        {
+          "value": 100000000,
+          "labels": {
+            "1031": "Niedrig",
+            "1033": "Low"
+          }
+        },
+        {
+          "value": 100000001,
+          "labels": {
+            "1031": "Normal",
+            "1033": "Normal"
+          }
+        },
+        {
+          "value": 100000002,
+          "labels": {
+            "1031": "Hoch",
+            "1033": "High"
+          }
+        }
+      ]
+    },
+    {
+      "name": "acme_projecttag",
+      "displayName": {
+        "1031": "Projekt-Schlagwort",
+        "1033": "Project Tag"
+      },
+      "options": [
+        {
+          "value": 100000000,
+          "labels": {
+            "1031": "Intern",
+            "1033": "Internal"
+          }
+        },
+        {
+          "value": 100000001,
+          "labels": {
+            "1031": "Kundenprojekt",
+            "1033": "Customer-facing"
+          }
+        },
+        {
+          "value": 100000002,
+          "labels": {
+            "1031": "F&E",
+            "1033": "R&D"
+          }
+        },
+        {
+          "value": 100000003,
+          "labels": {
+            "1031": "Intern (alt)",
+            "1033": "Internal"
+          }
+        }
+      ]
+    },
+    {
+      "name": "acme_unused",
+      "displayName": {
+        "1031": "Unbenutzt",
+        "1033": "Unused"
+      },
+      "options": [
+        {
+          "value": 1,
+          "labels": {
+            "1031": "Einzige",
+            "1033": "Only"
+          }
+        }
+      ]
+    }
+  ]
+}

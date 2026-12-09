@@ -1,0 +1,35 @@
+{
+  "formatVersion": 1,
+  "kind": "table",
+  "logicalName": "unknownproperty",
+  "schemaName": "Unknownproperty",
+  "entitySetName": "unknownpropertys",
+  "primaryIdAttribute": "unknownpropertyid",
+  "ownershipType": "none",
+  "displayName": {
+    "1033": "unknownproperty"
+  },
+  "displayCollectionName": {
+    "1033": "unknownproperty"
+  },
+  "attributes": [
+    {
+      "logicalName": "unknownpropertyid",
+      "schemaName": "Unknownpropertyid",
+      "type": "uniqueIdentifier",
+      "requiredLevel": "none",
+      "displayName": {
+        "1033": "unknownpropertyid"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false
+    }
+  ],
+  "keys": [],
+  "oneToMany": [],
+  "manyToOne": [],
+  "manyToMany": [],
+  "createdOn": "2026-12-10T00:00:00Z"
+}

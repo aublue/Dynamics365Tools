@@ -20,6 +20,9 @@ public sealed record GeneratorConfig
 
     /// <summary>Gets the translation settings.</summary>
     public I18nConfig? I18n { get; init; }
+
+    /// <summary>Gets the early-bound settings.</summary>
+    public EarlyBoundConfig? EarlyBound { get; init; }
 }
 
 /// <summary>Translation sources, checks and outputs.</summary>

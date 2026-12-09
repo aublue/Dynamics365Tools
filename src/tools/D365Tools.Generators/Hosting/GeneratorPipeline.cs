@@ -9,6 +9,7 @@ using D365Tools.Generators.Diagnostics;
 using D365Tools.Generators.I18n;
 using D365Tools.Generators.I18n.Rules;
 using D365Tools.Generators.IO;
+using D365Tools.Generators.Metadata;
 using D365Tools.Generators.Output;
 
 namespace D365Tools.Generators.Hosting;
@@ -45,6 +46,7 @@ public sealed class GeneratorPipeline
         var root = Path.GetDirectoryName(configPath)!;
         var modules = config is null ? [] : ModuleFactory.Create(config, root);
         var i18n = config?.I18n is { } i18nConfig ? BuildI18n(root, i18nConfig, modules, found) : null;
+        var metadata = config?.EarlyBound is { } earlyBound ? new SnapshotReader(_fileSystem).Read(root, earlyBound, found) : null;
         foreach (var diagnostic in found)
         {
             diagnostics.Add(diagnostic);
@@ -55,7 +57,11 @@ public sealed class GeneratorPipeline
             return null;
         }
 
-        var model = new GenerationModel(i18n);
+        return Generate(root, modules, new GenerationModel(i18n) { Metadata = metadata }, diagnostics);
+    }
+
+    private static GenerationOutput? Generate(string root, IReadOnlyList<IGeneratorModule> modules, GenerationModel model, ICollection<Diagnostic> diagnostics)
+    {
         var files = modules.SelectMany(module => module.Generate(model)).ToArray();
         var conflicts = files
             .GroupBy(file => file.Path, StringComparer.OrdinalIgnoreCase)

@@ -1,0 +1,20 @@
+{
+  "earlyBound": {
+    "snapshot": "metadata",
+    "tables": [
+      "wrongtype",
+      "account",
+      "missing",
+      "oldversion",
+      "wrongkind",
+      "renamed",
+      "unknownproperty",
+      "notanobject"
+    ],
+    "customApis": ["acme_Missing"],
+    "csharp": {
+      "output": "generated/earlybound",
+      "namespace": "Acme.Model"
+    }
+  }
+}

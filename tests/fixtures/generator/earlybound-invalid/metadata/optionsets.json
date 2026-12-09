@@ -1,0 +1,83 @@
+{
+  "formatVersion": 1,
+  "kind": "optionSets",
+  "optionSets": [
+    {
+      "name": "acme_ok",
+      "displayName": {},
+      "options": [
+        {
+          "value": 1,
+          "labels": {
+            "1033": "Option 1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "9bad",
+      "displayName": {},
+      "options": [
+        {
+          "value": 1,
+          "labels": {
+            "1033": "Option 1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "acme_twice",
+      "displayName": {},
+      "options": [
+        {
+          "value": 1,
+          "labels": {
+            "1033": "Option 1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "acme_twice",
+      "displayName": {},
+      "options": [
+        {
+          "value": 2,
+          "labels": {
+            "1033": "Option 2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "acme_empty",
+      "displayName": {},
+      "options": []
+    },
+    {
+      "name": "acme_dupvalue",
+      "displayName": {},
+      "options": [
+        {
+          "value": 7,
+          "labels": {
+            "1033": "Option 7"
+          }
+        },
+        {
+          "value": 7,
+          "labels": {
+            "1033": "Option 7"
+          }
+        },
+        {
+          "value": 7,
+          "labels": {
+            "1033": "Option 7"
+          }
+        }
+      ]
+    }
+  ]
+}

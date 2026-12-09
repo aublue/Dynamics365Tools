@@ -1,0 +1,11 @@
+{
+  "earlyBound": {
+    "snapshot": "metadata",
+    "tables": ["account", "contact"],
+    "customApis": ["acme_Broken", "acme_Global", "acme_Fine"],
+    "csharp": {
+      "output": "generated/earlybound",
+      "namespace": "Acme.Model"
+    }
+  }
+}

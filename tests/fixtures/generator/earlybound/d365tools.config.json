@@ -1,0 +1,14 @@
+{
+  "earlyBound": {
+    "snapshot": "metadata",
+    "tables": ["contact", "acme_project", "account"],
+    "customApis": ["acme_TypeProbe", "acme_CalculateScore"],
+    "labelLanguage": 1033,
+    "csharp": {
+      "output": "generated/earlybound",
+      "namespace": "Acme.Model",
+      "projectFile": "EarlyBound.projitems",
+      "proxyTypesAssembly": true
+    }
+  }
+}

@@ -1,0 +1,289 @@
+{
+  "$schema": "../../../../schemas/metadata-snapshot.schema.json",
+  "formatVersion": 1,
+  "kind": "table",
+  "logicalName": "contact",
+  "schemaName": "Contact",
+  "entitySetName": "contacts",
+  "primaryIdAttribute": "contactid",
+  "primaryNameAttribute": "fullname",
+  "ownershipType": "userOwned",
+  "objectTypeCode": 2,
+  "displayName": {
+    "1031": "Kontakt",
+    "1033": "Contact"
+  },
+  "displayCollectionName": {
+    "1031": "Kontakte",
+    "1033": "Contacts"
+  },
+  "attributes": [
+    {
+      "logicalName": "birthdate",
+      "schemaName": "BirthDate",
+      "type": "dateTime",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Geburtstag",
+        "1033": "Birthday"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "dateTimeBehavior": "dateOnly"
+    },
+    {
+      "logicalName": "contactid",
+      "schemaName": "ContactId",
+      "type": "uniqueIdentifier",
+      "requiredLevel": "systemRequired",
+      "displayName": {
+        "1031": "Kontakt",
+        "1033": "Contact"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": false,
+      "isValidForRead": true,
+      "isCustom": false
+    },
+    {
+      "logicalName": "createdon",
+      "schemaName": "CreatedOn",
+      "type": "dateTime",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Erstellt am",
+        "1033": "Created On"
+      },
+      "isValidForCreate": false,
+      "isValidForUpdate": false,
+      "isValidForRead": true,
+      "isCustom": false,
+      "dateTimeBehavior": "userLocal"
+    },
+    {
+      "logicalName": "emailaddress1",
+      "schemaName": "EMailAddress1",
+      "type": "string",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "E-Mail",
+        "1033": "Email"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "maxLength": 100
+    },
+    {
+      "logicalName": "firstname",
+      "schemaName": "FirstName",
+      "type": "string",
+      "requiredLevel": "recommended",
+      "displayName": {
+        "1031": "Vorname",
+        "1033": "First Name"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "maxLength": 50
+    },
+    {
+      "logicalName": "fullname",
+      "schemaName": "FullName",
+      "type": "string",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Vollständiger Name",
+        "1033": "Full Name"
+      },
+      "isValidForCreate": false,
+      "isValidForUpdate": false,
+      "isValidForRead": true,
+      "isCustom": false,
+      "maxLength": 160
+    },
+    {
+      "logicalName": "lastname",
+      "schemaName": "LastName",
+      "type": "string",
+      "requiredLevel": "applicationRequired",
+      "displayName": {
+        "1031": "Nachname",
+        "1033": "Last Name"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "maxLength": 50
+    },
+    {
+      "logicalName": "ownerid",
+      "schemaName": "OwnerId",
+      "type": "owner",
+      "requiredLevel": "systemRequired",
+      "displayName": {
+        "1031": "Besitzer",
+        "1033": "Owner"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "targets": ["team", "systemuser"]
+    },
+    {
+      "logicalName": "parentcustomerid",
+      "schemaName": "ParentCustomerId",
+      "type": "customer",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Firmenname",
+        "1033": "Company Name"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "targets": ["contact", "account"]
+    },
+    {
+      "logicalName": "preferredcontactmethodcode",
+      "schemaName": "PreferredContactMethodCode",
+      "type": "picklist",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Bevorzugte Kontaktmethode",
+        "1033": "Preferred Method of Contact"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "options": [
+        {
+          "value": 1,
+          "labels": {
+            "1031": "Beliebig",
+            "1033": "Any"
+          }
+        },
+        {
+          "value": 2,
+          "labels": {
+            "1031": "E-Mail",
+            "1033": "Email"
+          }
+        },
+        {
+          "value": 3,
+          "labels": {
+            "1031": "Telefon",
+            "1033": "Phone"
+          }
+        }
+      ]
+    },
+    {
+      "logicalName": "statecode",
+      "schemaName": "StateCode",
+      "type": "state",
+      "requiredLevel": "systemRequired",
+      "displayName": {
+        "1031": "Status",
+        "1033": "Status"
+      },
+      "isValidForCreate": false,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "options": [
+        {
+          "value": 1,
+          "labels": {
+            "1031": "Inaktiv",
+            "1033": "Inactive"
+          }
+        },
+        {
+          "value": 0,
+          "labels": {
+            "1031": "Aktiv",
+            "1033": "Active"
+          }
+        }
+      ]
+    },
+    {
+      "logicalName": "statuscode",
+      "schemaName": "StatusCode",
+      "type": "status",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Statusgrund",
+        "1033": "Status Reason"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "options": [
+        {
+          "value": 1,
+          "labels": {
+            "1031": "Aktiv",
+            "1033": "Active"
+          }
+        },
+        {
+          "value": 2,
+          "labels": {
+            "1031": "Inaktiv",
+            "1033": "Inactive"
+          }
+        }
+      ]
+    },
+    {
+      "logicalName": "versionnumber",
+      "schemaName": "VersionNumber",
+      "type": "bigInt",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Versionsnummer",
+        "1033": "Version Number"
+      },
+      "isValidForCreate": false,
+      "isValidForUpdate": false,
+      "isValidForRead": true,
+      "isCustom": false
+    }
+  ],
+  "keys": [],
+  "oneToMany": [
+    {
+      "schemaName": "account_primary_contact",
+      "referencingTable": "account",
+      "referencingAttribute": "primarycontactid"
+    }
+  ],
+  "manyToOne": [
+    {
+      "schemaName": "contact_customer_accounts",
+      "referencedTable": "account",
+      "referencingAttribute": "parentcustomerid"
+    }
+  ],
+  "manyToMany": [
+    {
+      "schemaName": "acme_project_contact",
+      "intersectTable": "acme_project_contact",
+      "otherTable": "acme_project"
+    }
+  ]
+}

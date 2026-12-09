@@ -135,6 +135,7 @@ public sealed class ConfigReaderTests
     [DataRow("\"Acme.\"")]
     [DataRow("\"Ac me\"")]
     [DataRow("\"Acme.Text$\"")]
+    [DataRow("\"Acme\\n\"")]
     public void Validate_InvalidNamespace_IsReported(string name)
     {
         Assert.HasCount(1, Problems("\"source\": \"i18n\", \"references\": [\"**\"], \"csharp\": { \"output\": \"o\", \"namespace\": " + name + " }"));
@@ -147,6 +148,7 @@ public sealed class ConfigReaderTests
     [DataRow("\"texts.ts.bak\"", 1)]
     [DataRow("\".ts\"", 1)]
     [DataRow("\"a b.ts\"", 1)]
+    [DataRow("\"texts.ts\\n\"", 1)]
     public void Validate_TypeScriptFileName(string fileName, int problems)
     {
         Assert.HasCount(problems, Problems("\"source\": \"i18n\", \"references\": [\"**\"], \"typescript\": { \"output\": \"o\", \"fileName\": " + fileName + " }"));
@@ -158,6 +160,7 @@ public sealed class ConfigReaderTests
     [DataRow("\"deutsch\"")]
     [DataRow("\"de_at\"")]
     [DataRow("\"en \"")]
+    [DataRow("\"de\\n\"")]
     public void Validate_InvalidLanguageTag_IsReported(string language)
     {
         Assert.HasCount(1, Problems("\"source\": \"i18n\", \"references\": [\"**\"], \"languages\": [\"en\", " + language + "]"));
