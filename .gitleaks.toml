@@ -1,0 +1,8 @@
+title = "Dynamics365Tools gitleaks config"
+
+[extend]
+useDefault = true
+
+# No allowlist so far. Findings are fixed by removing and rotating the secret.
+# If a test fixture ever needs an exception, add an [[allowlists]] entry limited
+# to that fixture path here.
