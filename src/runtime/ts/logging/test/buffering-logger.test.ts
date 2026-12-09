@@ -25,7 +25,7 @@ describe("BufferingLogger", () => {
     logger.info("with", { id: 1 });
     logger.info("without");
 
-    expect(logger.entries).toEqual([
+    expect(logger.entries).toStrictEqual([
       { level: "info", message: "with", context: { id: 1 } },
       { level: "info", message: "without" },
     ]);
