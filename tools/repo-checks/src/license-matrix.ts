@@ -127,46 +127,51 @@ export function findException(
   );
 }
 
-/** Splits an SPDX expression on a top-level keyword (`OR` / `AND`); parenthesized groups stay intact. */
-function splitTopLevel(expression: string, keyword: "OR" | "AND"): string[] {
-  const parts: string[] = [];
-  let depth = 0;
-  let current: string[] = [];
-  for (const token of expression
-    .replace(/([()])/g, " $1 ")
-    .split(/\s+/)
-    .filter(Boolean)) {
-    if (depth === 0 && token === keyword) {
-      parts.push(current.join(" "));
-      current = [];
-      continue;
-    }
-    current.push(token);
-    depth += token === "(" ? 1 : token === ")" ? -1 : 0;
-  }
-  parts.push(current.join(" "));
-  return parts;
+interface Cursor {
+  readonly tokens: readonly string[];
+  position: number;
 }
 
-/** Removes parentheses that enclose the whole expression. */
-function unwrap(expression: string): string {
-  const text = expression
-    .trim()
-    .replace(/([()])/g, " $1 ")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (!text.startsWith("( ") || !text.endsWith(" )")) {
-    return text;
+type IdCheck = (id: string) => string | undefined;
+
+function next(cursor: Cursor): string {
+  const token = cursor.tokens[cursor.position] ?? "";
+  cursor.position += 1;
+  return token;
+}
+
+/** `atom := "(" or ")" | id ["WITH" exception]`; yields the reason it is not allowed, if any. */
+function evaluateAtom(cursor: Cursor, check: IdCheck): string | undefined {
+  const token = next(cursor);
+  if (token === "(") {
+    const reason = evaluateOr(cursor, check);
+    next(cursor);
+    return reason;
   }
-  let depth = 0;
-  const tokens = text.split(" ");
-  for (const [index, token] of tokens.entries()) {
-    depth += token === "(" ? 1 : token === ")" ? -1 : 0;
-    if (depth === 0 && index < tokens.length - 1) {
-      return text;
-    }
+  if (cursor.tokens[cursor.position] === "WITH") {
+    cursor.position += 2;
   }
-  return unwrap(tokens.slice(1, -1).join(" "));
+  return check(token.replace(/\+$/, ""));
+}
+
+/** `and := atom ("AND" atom)*`: every part must be allowed, the first reason is reported. */
+function evaluateAnd(cursor: Cursor, check: IdCheck): string | undefined {
+  let reason = evaluateAtom(cursor, check);
+  while (cursor.tokens[cursor.position] === "AND") {
+    cursor.position += 1;
+    reason ??= evaluateAtom(cursor, check);
+  }
+  return reason;
+}
+
+/** `or := and ("OR" and)*`: one allowed alternative is enough, otherwise all reasons are reported. */
+function evaluateOr(cursor: Cursor, check: IdCheck): string | undefined {
+  const reasons = [evaluateAnd(cursor, check)];
+  while (cursor.tokens[cursor.position] === "OR") {
+    cursor.position += 1;
+    reasons.push(evaluateAnd(cursor, check));
+  }
+  return reasons.includes(undefined) ? undefined : reasons.join("; ");
 }
 
 /** Why an expression is not allowed in an area; `undefined` means allowed. */
@@ -175,24 +180,15 @@ export function explainExpression(
   expression: string,
   area: Area,
 ): string | undefined {
-  const text = unwrap(expression);
-  const alternatives = splitTopLevel(text, "OR");
-  if (alternatives.length > 1) {
-    const reasons = alternatives.map((alt) => explainExpression(matrix, alt, area));
-    return reasons.includes(undefined) ? undefined : reasons.join("; ");
-  }
-  const required = splitTopLevel(text, "AND");
-  if (required.length > 1) {
-    return required
-      .map((part) => explainExpression(matrix, part, area))
-      .find((reason) => reason !== undefined);
-  }
-  const id = text.replace(/\s+WITH\s+.*$/, "").replace(/\+$/, "");
-  const rule = matrix.licenses.get(id);
-  if (rule === undefined) {
-    return `license "${id}" is not listed in ${MATRIX_FILE}`;
-  }
-  return rule.areas.includes(area) ? undefined : `license "${id}" is not allowed in ${area}`;
+  const check: IdCheck = (id) => {
+    const rule = matrix.licenses.get(id);
+    if (rule === undefined) {
+      return `license "${id}" is not listed in ${MATRIX_FILE}`;
+    }
+    return rule.areas.includes(area) ? undefined : `license "${id}" is not allowed in ${area}`;
+  };
+  const tokens = expression.match(/[()]|[^\s()]+/g) ?? [];
+  return evaluateOr({ tokens, position: 0 }, check);
 }
 
 /** Violations for one dependency: every area that uses it must allow its license. */

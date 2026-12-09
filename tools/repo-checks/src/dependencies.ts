@@ -33,31 +33,30 @@ function packageName(key: string): string {
   return key.slice(key.lastIndexOf(NM) + NM.length);
 }
 
+type Lock = Record<string, LockEntry>;
+
+/** A package of the lock file together with its lock key. */
+type Located = readonly [key: string, entry: LockEntry];
+
 /** Node resolution inside the lock file: nearest `node_modules/<name>` walking up from `from`. */
-function resolveKey(
-  lock: Record<string, LockEntry>,
-  from: string,
-  name: string,
-): string | undefined {
+function resolveKey(lock: Lock, from: string, name: string): Located | undefined {
   let base = from;
   for (;;) {
     const key = base === "" ? `${NM}${name}` : `${base}/${NM}${name}`;
-    if (key in lock) {
-      return key;
+    const entry = lock[key];
+    if (entry !== undefined) {
+      return [key, entry];
     }
     if (base === "") {
       return undefined;
     }
-    const index = base.lastIndexOf(`/${NM}`);
-    base = index < 0 ? "" : base.slice(0, index);
+    base = base.slice(0, Math.max(base.lastIndexOf(`/${NM}`), 0));
   }
 }
 
 function licenseText(license: string | string[] | undefined): string | undefined {
   return Array.isArray(license) ? `(${license.join(" OR ")})` : license;
 }
-
-type Lock = Record<string, LockEntry>;
 
 function productionNames(entry: LockEntry): string[] {
   return Object.keys({
@@ -71,15 +70,14 @@ function productionNames(entry: LockEntry): string[] {
 function markAreas(
   lock: Lock,
   areas: Map<string, Set<Area>>,
-  start: string,
+  start: Located,
   startArea: Area,
 ): void {
-  const stack: [string, Area][] = [[start, startArea]];
+  const stack: [Located, Area][] = [[start, startArea]];
   const seen = new Set<string>();
   for (let item = stack.pop(); item !== undefined; item = stack.pop()) {
-    const [key, area] = item;
-    const entry = lock[key];
-    if (entry === undefined || entry.link === true || seen.has(`${key}|${area}`)) {
+    const [[key, entry], area] = item;
+    if (seen.has(`${key}|${area}`)) {
       continue;
     }
     seen.add(`${key}|${area}`);
@@ -146,9 +144,9 @@ export function nugetCacheDir(): string {
 }
 
 /** Reads the license expression from a cached nuspec. `undefined`: only a URL or a file is declared. */
-export function parseNuspecLicense(nuspec: string): string | undefined {
-  const match = /<license\s+type="expression"\s*>([^<]+)<\/license>/.exec(nuspec);
-  return match?.[1]?.trim();
+export function parseNuspecLicense(nuspec: string | undefined): string | undefined {
+  const expression = /(?<=<license\s+type="expression"\s*>)[^<]+(?=<\/license>)/;
+  return (nuspec?.match(expression) ?? []).map((text) => text.trim())[0];
 }
 
 /** Names of `PackageReference` items declared with `PrivateAssets="all"` in the given project text. */
@@ -164,16 +162,18 @@ export function privatePackageReferences(projectText: string): Set<string> {
 }
 
 function closure(section: NuGetLock["dependencies"][string], roots: Iterable<string>): Set<string> {
-  const byLower = new Map(Object.keys(section).map((name) => [name.toLowerCase(), name]));
+  const byLower = new Map(
+    Object.entries(section).map(([name, entry]) => [name.toLowerCase(), { name, entry }]),
+  );
   const reached = new Set<string>();
   const stack = [...roots];
-  for (let name = stack.pop(); name !== undefined; name = stack.pop()) {
-    const real = byLower.get(name.toLowerCase());
-    if (real === undefined || reached.has(real)) {
+  for (let wanted = stack.pop(); wanted !== undefined; wanted = stack.pop()) {
+    const package_ = byLower.get(wanted.toLowerCase());
+    if (package_ === undefined || reached.has(package_.name)) {
       continue;
     }
-    reached.add(real);
-    stack.push(...Object.keys(section[real]?.dependencies ?? {}));
+    reached.add(package_.name);
+    stack.push(...Object.keys(package_.entry.dependencies ?? {}));
   }
   return reached;
 }
@@ -200,13 +200,13 @@ export function collectNugetProject(
     const direct = Object.entries(section).filter(([, v]) => v.type === "Direct");
     const shipped = direct
       .map(([name]) => name)
-      .filter((name) => projectArea !== "dev-only" && !privateNames.has(name.toLowerCase()));
+      .filter((name) => !privateNames.has(name.toLowerCase()));
     const shippedSet = closure(section, shipped);
     for (const [name, entry] of Object.entries(section)) {
       if (entry.type === "Project" || entry.resolved === undefined) {
         continue;
       }
-      const key = `${name.toLowerCase()}@${entry.resolved}`;
+      const key = `${name}@${entry.resolved}`;
       const record = found.get(key) ?? { name, version: entry.resolved, areas: new Set<Area>() };
       record.areas.add(shippedSet.has(name) ? projectArea : "dev-only");
       found.set(key, record);
@@ -263,7 +263,7 @@ export async function collectNuget(
       ecosystem: "nuget",
       name: record.name,
       version: record.version,
-      license: nuspec === undefined ? undefined : parseNuspecLicense(nuspec),
+      license: parseNuspecLicense(nuspec),
       areas: record.areas,
     });
   }
@@ -273,7 +273,7 @@ export async function collectNuget(
 /** Directories from `dir` up to the repository root ("." is the root). */
 function ancestors(dir: string): string[] {
   const result = [dir];
-  for (let current = dir; current !== "." && current !== "";) {
+  for (let current = dir; current !== ".";) {
     current = dirname(current);
     result.push(current);
   }
@@ -300,18 +300,25 @@ async function projectFilesFor(
   return texts.filter((text): text is string => text !== undefined);
 }
 
-/** Merges entries with the same ecosystem, name and version, uniting their areas. */
+const sameName = (a: string, b: string): boolean =>
+  a.localeCompare(b, "en", { sensitivity: "accent" }) === 0;
+
+/** Merges entries with the same ecosystem, name (case-insensitive) and version, uniting their areas. */
 export function mergeDependencies(dependencies: readonly Dependency[]): Dependency[] {
-  const merged = new Map<string, Dependency>();
+  const merged: Dependency[] = [];
   for (const dependency of dependencies) {
-    const key = `${dependency.ecosystem}|${dependency.name.toLowerCase()}|${dependency.version}`;
-    const existing = merged.get(key);
-    merged.set(
-      key,
-      existing === undefined
-        ? dependency
-        : { ...existing, areas: new Set([...existing.areas, ...dependency.areas]) },
+    const index = merged.findIndex(
+      (existing) =>
+        existing.ecosystem === dependency.ecosystem &&
+        existing.version === dependency.version &&
+        sameName(existing.name, dependency.name),
     );
+    const existing = merged[index];
+    if (existing === undefined) {
+      merged.push(dependency);
+    } else {
+      merged[index] = { ...existing, areas: new Set([...existing.areas, ...dependency.areas]) };
+    }
   }
-  return [...merged.values()].sort((a, b) => a.name.localeCompare(b.name));
+  return merged.sort((a, b) => a.name.localeCompare(b.name));
 }

@@ -25,7 +25,8 @@ export function renderNotices(matrix: LicenseMatrix, dependencies: readonly Depe
     const parts = [...d.areas].filter((a) => a !== "dev-only").sort();
     const conditions = [
       ...new Set(
-        license.split(/[\s()]+/).flatMap((id) => matrix.licenses.get(id)?.conditions ?? []),
+        license.match(/[^\s()]+/g)?.flatMap((id) => matrix.licenses.get(id)?.conditions ?? []) ??
+          [],
       ),
     ];
     return `| ${d.name} | ${d.version} | ${d.ecosystem} | ${license} | ${parts.join(", ")} | ${conditions.join(", ")} |`;
@@ -82,7 +83,7 @@ export function sbomSteps(repoRoot: string): Step[] {
       run: async () => {
         const matrix = await loadMatrix(repoRoot);
         const text = renderNotices(matrix, await collectDependencies(repoRoot));
-        await writeFile(join(dir, NOTICES_FILE), text, "utf8");
+        await writeFile(join(dir, NOTICES_FILE), text);
         return "";
       },
     },

@@ -24,9 +24,7 @@ export function isMitTsPath(path: string): boolean {
 /** Module specifiers of static imports, re-exports, dynamic imports and require calls. */
 export function importSpecifiers(source: string): string[] {
   const pattern = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["']([^"']+)["']/g;
-  return [...source.matchAll(pattern)].flatMap((match) =>
-    match[1] === undefined ? [] : [match[1]],
-  );
+  return [...source.matchAll(pattern)].flatMap((match) => match.slice(1));
 }
 
 function packageOf(specifier: string): string {
@@ -38,30 +36,27 @@ async function readPackage(root: string, file: string): Promise<PackageJson> {
   return JSON.parse(await readFile(join(root, file), "utf8")) as PackageJson;
 }
 
-/** Names and directories of the AGPL packages: every package.json outside the MIT roots declaring AGPL. */
-async function agplPackages(
-  root: string,
-  manifests: readonly string[],
-): Promise<{ names: Set<string>; dirs: string[] }> {
-  const names = new Set<string>();
-  const dirs: string[] = [];
-  for (const manifest of manifests.filter((m) => !isMitTsPath(m))) {
-    const pkg = await readPackage(root, manifest);
-    if (pkg.license?.startsWith("AGPL") === true) {
-      dirs.push(`${posix.dirname(manifest)}/`);
-      if (pkg.name !== undefined) {
-        names.add(pkg.name);
-      }
-    }
-  }
-  return { names, dirs };
+interface AgplPackages {
+  /** Names of the AGPL packages; a package without a name contributes `undefined`. */
+  names: ReadonlySet<string | undefined>;
+  dirs: string[];
 }
 
-function checkSpecifier(
-  file: string,
-  specifier: string,
-  agpl: { names: Set<string>; dirs: string[] },
-): string | undefined {
+/** Names and directories of the AGPL packages: every package.json outside the MIT roots declaring AGPL. */
+async function agplPackages(root: string, manifests: readonly string[]): Promise<AgplPackages> {
+  const packages = await Promise.all(
+    manifests
+      .filter((m) => !isMitTsPath(m))
+      .map(async (manifest) => ({ manifest, pkg: await readPackage(root, manifest) })),
+  );
+  const agpl = packages.filter(({ pkg }) => pkg.license?.startsWith("AGPL") === true);
+  return {
+    names: new Set(agpl.map(({ pkg }) => pkg.name)),
+    dirs: agpl.map(({ manifest }) => `${posix.dirname(manifest)}/`),
+  };
+}
+
+function checkSpecifier(file: string, specifier: string, agpl: AgplPackages): string | undefined {
   if (specifier.startsWith(".")) {
     const target = `${posix.normalize(posix.join(posix.dirname(file), specifier))}/`;
     const hit = agpl.dirs.some((dir) => target.startsWith(dir));
@@ -70,11 +65,6 @@ function checkSpecifier(
   return agpl.names.has(packageOf(specifier))
     ? `${file}: imports AGPL package "${packageOf(specifier)}"`
     : undefined;
-}
-
-interface AgplPackages {
-  names: Set<string>;
-  dirs: string[];
 }
 
 async function manifestFindings(
