@@ -4,3 +4,7 @@ TestResults/
 *.user
 .vs/
 node_modules/
+
+# Node
+coverage/
+dist/

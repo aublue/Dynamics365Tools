@@ -19,14 +19,14 @@ A toolkit for professional development with **Dynamics 365 / Microsoft Dataverse
 
 ## What's included
 
-| Building block | Purpose |
-|---|---|
-| **MCP server** | Efficient wrapper around `IOrganizationService` for AI agents: read, write, metadata and developer tools, with safeguards |
-| **Dataverse testing library** | Fakes for `IOrganizationService`, the plug-in execution context, the `Xrm` client API and the PCF context. Built on top of MSTest, NSubstitute and Vitest |
-| **Code generators** | Early-bound types for .NET and TypeScript from a versioned metadata snapshot, including form types, Custom APIs, environment variables and translation keys |
-| **CLI** | Linux-capable companion to the Power Platform CLI: configuration data in CMT format, plug-in registration as code, merging developer solutions, fast push to Dev, plug-in trace logs |
-| **Runtime libraries** | Plug-in base with fluent context checks, form-script runtime with dependency injection, typed Web API client, translations, unified validation |
-| **Project template** | Starting point for new Dataverse projects: plug-ins, Custom APIs, form scripts, web resources, PCF, pipelines, infrastructure as code |
+| Building block                | Purpose                                                                                                                                                                              |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **MCP server**                | Efficient wrapper around `IOrganizationService` for AI agents: read, write, metadata and developer tools, with safeguards                                                            |
+| **Dataverse testing library** | Fakes for `IOrganizationService`, the plug-in execution context, the `Xrm` client API and the PCF context. Built on top of MSTest, NSubstitute and Vitest                            |
+| **Code generators**           | Early-bound types for .NET and TypeScript from a versioned metadata snapshot, including form types, Custom APIs, environment variables and translation keys                          |
+| **CLI**                       | Linux-capable companion to the Power Platform CLI: configuration data in CMT format, plug-in registration as code, merging developer solutions, fast push to Dev, plug-in trace logs |
+| **Runtime libraries**         | Plug-in base with fluent context checks, form-script runtime with dependency injection, typed Web API client, translations, unified validation                                       |
+| **Project template**          | Starting point for new Dataverse projects: plug-ins, Custom APIs, form scripts, web resources, PCF, pipelines, infrastructure as code                                                |
 
 ## Guiding principles
 
@@ -82,13 +82,16 @@ export const onLoad = createFormEntry<AccountMainFormContext>({
 ```ts
 export class AddressScript implements IFormScript<AccountMainFormContext> {
   static inject = [Tokens.Logger, Tokens.AccountService] as const;
-  constructor(readonly logger: ILogger, private readonly accounts: IAccountService) {}
+  constructor(
+    readonly logger: ILogger,
+    private readonly accounts: IAccountService,
+  ) {}
 
-  onChange = [
-    on([Account.Fields.Name, Account.Fields.Address1_Line1], this.updateDescription),
-  ];
+  onChange = [on([Account.Fields.Name, Account.Fields.Address1_Line1], this.updateDescription)];
 
-  private updateDescription(ctx: FieldEventContext<AccountMainFormContext>): void { /* … */ }
+  private updateDescription(ctx: FieldEventContext<AccountMainFormContext>): void {
+    /* … */
+  }
 }
 ```
 
@@ -130,13 +133,13 @@ Shared Dev environment                  Repository                         Targe
 
 ## Prerequisites
 
-| Tool | Purpose |
-|---|---|
-| .NET SDK 11 | Tools, generators, tests |
-| Node.js (LTS) | TypeScript, webpack, Vitest |
+| Tool                       | Purpose                              |
+| -------------------------- | ------------------------------------ |
+| .NET SDK 11                | Tools, generators, tests             |
+| Node.js (LTS)              | TypeScript, webpack, Vitest          |
 | Power Platform CLI (`pac`) | Packing and unpacking solutions, PCF |
-| Terraform or OpenTofu | Infrastructure (optional) |
-| podman or Docker | Development container (optional) |
+| Terraform or OpenTofu      | Infrastructure (optional)            |
+| podman or Docker           | Development container (optional)     |
 
 Plug-ins target .NET Framework 4.6.2 and are built on Linux using reference assemblies. No Windows machine is required.
 
@@ -156,20 +159,20 @@ container/     Development container
 
 ## Roadmap
 
-| Phase | Scope |
-|---|---|
-| 0 | Foundation: build configuration, analyzers, CI skeleton, license and security checks |
-| 1 | Feasibility spikes: Jint in the plug-in sandbox, mutation testing, multi-targeting on Linux, `pac` on Linux, merging solutions |
-| 2 | Test foundation, error and i18n core, minimal generator |
-| 3 | Dataverse testing library, part 1 |
-| 4 | Authentication and MCP server (read-only) |
-| 5 | `IOrganizationService` fake and write tools for the MCP server |
-| 6 | Code generators |
-| 7 | Project template backend and ALM pipelines |
-| 8 | Frontend and translations |
-| 9 | Unified validation |
-| 10 | Azure components and hosted MCP server |
-| 11 | Template distribution and documentation |
+| Phase | Scope                                                                                                                          |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 0     | Foundation: build configuration, analyzers, CI skeleton, license and security checks                                           |
+| 1     | Feasibility spikes: Jint in the plug-in sandbox, mutation testing, multi-targeting on Linux, `pac` on Linux, merging solutions |
+| 2     | Test foundation, error and i18n core, minimal generator                                                                        |
+| 3     | Dataverse testing library, part 1                                                                                              |
+| 4     | Authentication and MCP server (read-only)                                                                                      |
+| 5     | `IOrganizationService` fake and write tools for the MCP server                                                                 |
+| 6     | Code generators                                                                                                                |
+| 7     | Project template backend and ALM pipelines                                                                                     |
+| 8     | Frontend and translations                                                                                                      |
+| 9     | Unified validation                                                                                                             |
+| 10    | Azure components and hosted MCP server                                                                                         |
+| 11    | Template distribution and documentation                                                                                        |
 
 ## Contributing
 
@@ -183,10 +186,10 @@ container/     Development container
 
 This repository uses a split license:
 
-| Part | License |
-|---|---|
+| Part                                                                             | License                                   |
+| -------------------------------------------------------------------------------- | ----------------------------------------- |
 | `src/runtime/`, `src/testing/`, `templates/` and code produced by the generators | [MIT](https://opensource.org/license/mit) |
-| Everything else, in particular `src/tools/` (MCP server, CLI, generators) | [AGPL-3.0](LICENSE) |
+| Everything else, in particular `src/tools/` (MCP server, CLI, generators)        | [AGPL-3.0](LICENSE)                       |
 
 Projects built on the template, using the runtime libraries or containing generated code can therefore be licensed freely. Generator output is not covered by the AGPL.
 

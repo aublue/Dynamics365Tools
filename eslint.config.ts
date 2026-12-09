@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import js from "@eslint/js";
+import { defineConfig } from "eslint/config";
+import powerApps from "@microsoft/eslint-plugin-power-apps";
+import tseslint from "typescript-eslint";
+
+const powerAppsRules = Object.fromEntries(
+  Object.keys(powerApps.configs.paCheckerHosted.rules).map((name) => [name, "error" as const]),
+);
+
+export default defineConfig(
+  { ignores: ["**/node_modules/**", "**/coverage/**", "**/dist/**", "**/generated/**"] },
+  js.configs.recommended,
+  tseslint.configs.strictTypeChecked,
+  tseslint.configs.stylisticTypeChecked,
+  {
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    linterOptions: { reportUnusedDisableDirectives: "error" },
+    rules: {
+      complexity: ["error", 8],
+      "no-console": "error",
+      "no-restricted-syntax": [
+        "error",
+        { selector: "TSEnumDeclaration[const=true]", message: "Do not use const enum." },
+      ],
+    },
+  },
+  {
+    // Client-side code (form scripts, web resources, PCF) must pass the Power Apps checker rules.
+    files: ["src/runtime/ts/**/*.ts", "templates/**/frontend/**/*.ts"],
+    ignores: ["**/test/**"],
+    plugins: { "@microsoft/power-apps": powerApps },
+    settings: { isPowerAppsCheckerHosted: false },
+    rules: powerAppsRules,
+  },
+);
