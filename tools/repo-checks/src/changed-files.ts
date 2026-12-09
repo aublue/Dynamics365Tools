@@ -6,17 +6,19 @@ export type GitRunner = (args: readonly string[]) => Promise<string>;
 
 export type Env = Readonly<Record<string, string | undefined>>;
 
+const MAX_OUTPUT_BYTES = 64_000_000;
+
 export const MUTATE_BASE_ENV = "MUTATE_BASE";
 
 /** Creates a {@link GitRunner} that executes the real `git` binary in `cwd`. */
 export function gitRunner(cwd: string): GitRunner {
   return (args) =>
     new Promise<string>((resolve, reject) => {
-      execFile("git", [...args], { cwd, maxBuffer: 64 * 1024 * 1024 }, (error, stdout, stderr) => {
+      execFile("git", [...args], { cwd, maxBuffer: MAX_OUTPUT_BYTES }, (error, stdout) => {
         if (error === null) {
           resolve(stdout);
         } else {
-          reject(new Error(`git ${args.join(" ")}: ${stderr.trim() || error.message}`));
+          reject(new Error(`git ${args.join(" ")}: ${error.message}`));
         }
       });
     });
@@ -30,7 +32,7 @@ export function parseNameList(output: string): string[] {
     .filter((line) => line !== "");
 }
 
-async function refExists(git: GitRunner, ref: string): Promise<boolean> {
+export async function refExists(git: GitRunner, ref: string): Promise<boolean> {
   try {
     await git(["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]);
     return true;

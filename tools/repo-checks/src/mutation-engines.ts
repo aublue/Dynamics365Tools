@@ -20,7 +20,22 @@ export interface MutateChangedOptions {
   readonly engines?: readonly MutationEngine[];
   readonly git?: GitRunner;
   readonly env?: Env;
+  /** Monotonic clock in milliseconds. */
+  readonly now?: () => number;
   readonly write: (text: string) => void;
+}
+
+async function runEngine(
+  engine: MutationEngine,
+  root: string,
+  changed: readonly string[],
+  now: () => number,
+): Promise<{ ok: boolean; line: string }> {
+  const start = now();
+  const outcome = await engine.run(root, changed);
+  const seconds = ((now() - start) / 1000).toFixed(1);
+  const status = outcome.ok ? "OK" : "FAILED";
+  return { ok: outcome.ok, line: `${status} ${engine.name} (${seconds} s): ${outcome.message}` };
 }
 
 /** Runs all engines on the changed files. Returns the process exit code. */
@@ -29,6 +44,7 @@ export async function runMutateChanged(
   options: MutateChangedOptions,
 ): Promise<number> {
   const engines = options.engines ?? mutationEngines;
+  const now = options.now ?? (() => performance.now());
   const git = options.git ?? gitRunner(root);
   const changed = await listChangedFiles(git, options.env ?? {});
   if (changed.length === 0) {
@@ -37,13 +53,9 @@ export async function runMutateChanged(
   }
   let exit = 0;
   for (const engine of engines) {
-    const start = performance.now();
-    const outcome = await engine.run(root, changed);
-    const seconds = ((performance.now() - start) / 1000).toFixed(1);
-    options.write(
-      `${outcome.ok ? "OK" : "FAILED"} ${engine.name} (${seconds} s): ${outcome.message}`,
-    );
-    exit = outcome.ok ? exit : 1;
+    const result = await runEngine(engine, root, changed, now);
+    options.write(result.line);
+    exit = result.ok ? exit : 1;
   }
   return exit;
 }

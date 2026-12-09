@@ -10,6 +10,7 @@ import {
   isMutableTypeScript,
   listChangedFiles,
   parseNameList,
+  refExists,
   resolveBase,
   type GitRunner,
 } from "../src/changed-files.ts";
@@ -32,6 +33,13 @@ function fakeGit(options: { originMain: boolean; outputs?: Record<string, string
 describe("parseNameList", () => {
   it("trims lines and drops empty ones", () => {
     expect(parseNameList(" a.ts\n\nb.ts \n")).toEqual(["a.ts", "b.ts"]);
+  });
+});
+
+describe("refExists", () => {
+  it("returns exactly true or false", async () => {
+    expect(await refExists(fakeGit({ originMain: true }).git, "x")).toBe(true);
+    expect(await refExists(fakeGit({ originMain: false }).git, "x")).toBe(false);
   });
 });
 
@@ -111,7 +119,9 @@ describe("gitRunner", () => {
       await writeFile(join(dir, "a.txt"), "x");
       const git = gitRunner(dir);
       expect(await git(["ls-files", "--others"])).toBe("a.txt\n");
-      await expect(git(["rev-parse", "--verify", "nope"])).rejects.toThrow(/^git rev-parse/);
+      await expect(git(["rev-parse", "--verify", "nope"])).rejects.toThrow(
+        /^git rev-parse --verify nope: Command failed/,
+      );
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

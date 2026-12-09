@@ -56,15 +56,15 @@ export function formatFailures(failures: readonly MutantFailure[]): string {
   return [`${String(failures.length)} mutant(s) not killed:`, ...lines].join("\n");
 }
 
-const DISABLE = /\/\/\s*Stryker\s+disable\b(.*)$/;
-const JUSTIFIED = /^\s+(?:next-line\s+)?[A-Za-z]+(?:\s*,\s*[A-Za-z]+)*\s*:\s*\S/;
+const DISABLE = /\/\/\s*Stryker\s+disable\b/;
+const JUSTIFIED =
+  /\/\/\s*Stryker\s+disable\s+(?:next-line\s+)?[A-Za-z]+(?:\s*,\s*[A-Za-z]+)*\s*:\s*\S/;
 
 /** Lines (1-based) carrying a `Stryker disable` comment that lacks a mutator list or a reason. */
 export function findUnjustifiedDisables(source: string): number[] {
   const bad: number[] = [];
   source.split("\n").forEach((line, index) => {
-    const match = DISABLE.exec(line);
-    if (match !== null && !JUSTIFIED.test(match[1] ?? "")) {
+    if (DISABLE.test(line) && !JUSTIFIED.test(line)) {
       bad.push(index + 1);
     }
   });
@@ -82,7 +82,7 @@ export async function scanDisableComments(
     files.map(async (file) =>
       findUnjustifiedDisables(await read(file)).map(
         (line) =>
-          `  ${file}:${String(line)} needs mutators and a reason: "// Stryker disable next-line <mutator>: <reason>"`,
+          `  ${file}:${String(line)} needs mutators and a reason: a comment like "Stryker disable next-line <mutator>: <reason>"`,
       ),
     ),
   );
@@ -104,7 +104,7 @@ export type CommandExec = (
 export const execCapture: CommandExec = (command, args, cwd) =>
   new Promise((resolve) => {
     const chunks: Buffer[] = [];
-    const child = spawn(command, args, { cwd, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(command, args, { cwd });
     child.stdout.on("data", (chunk: Buffer) => chunks.push(chunk));
     child.stderr.on("data", (chunk: Buffer) => chunks.push(chunk));
     child.on("error", (error) => {

@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { mkdtemp, rm } from "node:fs/promises";
-import { readFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   buildStrykerArgs,
+  defaultStrykerJsDeps,
+  JS_REPORT_PATH,
   execCapture,
   findFailures,
   findUnjustifiedDisables,
@@ -100,10 +101,23 @@ describe("execCapture", () => {
     expect(result.output).toContain("err");
   });
 
+  it("runs in the given working directory", async () => {
+    const dir = await realpath(tmpdir());
+    const result = await execCapture(process.execPath, ["-p", "process.cwd()"], dir);
+    expect(result.output.trim()).toBe(dir);
+  });
+
   it("reports a missing command with code 127", async () => {
     const result = await execCapture("definitely-not-a-command", [], process.cwd());
     expect(result.code).toBe(127);
     expect(result.output).not.toBe("");
+  });
+});
+
+describe("defaultStrykerJsDeps", () => {
+  it("reads files as text", async () => {
+    const path = new URL("./fixtures/mutation-report.json", import.meta.url);
+    expect(await defaultStrykerJsDeps.read(path.pathname)).toContain('"schemaVersion"');
   });
 });
 
@@ -145,7 +159,9 @@ describe("runStrykerJs", () => {
       const { value, calls } = deps(undefined, { "a.ts": "// Stryker disable all" });
       const outcome = await runStrykerJs(root, ["src/a.ts"], value);
       expect(outcome.ok).toBe(false);
-      expect(outcome.message).toContain("src/a.ts:1");
+      expect(outcome.message).toMatch(
+        /^Unjustified Stryker disable comments:\n {2}.*src\/a\.ts:1 needs mutators and a reason/,
+      );
       expect(calls).toEqual([]);
     });
   });
@@ -185,6 +201,21 @@ describe("runStrykerJs", () => {
         ok: true,
         message: "1 file(s) tested, no surviving mutants",
       });
+    });
+  });
+
+  it("removes a stale report from an earlier run", async () => {
+    await withRoot(async (root) => {
+      const reportPath = join(root, JS_REPORT_PATH);
+      await mkdir(dirname(reportPath), { recursive: true });
+      await writeFile(reportPath, '{"files":{}}');
+      const exec: CommandExec = () => Promise.resolve({ code: 1, output: "crashed" });
+      const outcome = await runStrykerJs(root, ["src/a.ts"], {
+        exec,
+        read: (path) => (path.endsWith(".json") ? readFile(path, "utf8") : Promise.resolve("")),
+      });
+      expect(outcome.ok).toBe(false);
+      expect(outcome.message).toContain("crashed");
     });
   });
 

@@ -62,6 +62,18 @@ describe("runMutateChanged", () => {
     expect(lines[1]).toMatch(/^OK B \(\d+\.\d s\): B message$/);
   });
 
+  it("reports the elapsed time in seconds", async () => {
+    const lines: string[] = [];
+    const ticks = [1000, 3500];
+    await runMutateChanged("/r", {
+      engines: [engine("A", true)],
+      git: gitWith("src/a.ts"),
+      now: () => ticks.shift() ?? 0,
+      write: (t) => lines.push(t),
+    });
+    expect(lines).toEqual(["OK A (2.5 s): A message"]);
+  });
+
   it("returns 0 when all engines pass", async () => {
     const code = await runMutateChanged("/r", {
       engines: [engine("A", true)],
