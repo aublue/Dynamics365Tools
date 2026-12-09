@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>S4.Plugin.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="MSTest" />
+    <PackageReference Include="NSubstitute" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Resolves to the net11.0 build of the multi-targeted plug-in (Dataverse.Client flavour of Xrm.Sdk). -->
+    <ProjectReference Include="../../src/Plugin/Plugin.csproj" />
+  </ItemGroup>
+</Project>

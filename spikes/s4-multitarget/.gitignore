@@ -1,0 +1,4 @@
+bin/
+obj/
+# throwaway strong-name key, regenerate with tools/KeyGen (see RESULT.md)
+*.snk

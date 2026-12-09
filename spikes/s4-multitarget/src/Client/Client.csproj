@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>S4.Client</RootNamespace>
+    <AssemblyName>S4.Client</AssemblyName>
+  </PropertyGroup>
+  <Import Project="../EarlyBound/EarlyBound.projitems" Label="Shared" />
+  <ItemGroup>
+    <PackageReference Include="Microsoft.PowerPlatform.Dataverse.Client" />
+  </ItemGroup>
+</Project>

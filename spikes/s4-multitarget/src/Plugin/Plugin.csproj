@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net462;net11.0</TargetFrameworks>
+    <RootNamespace>S4.Plugin</RootNamespace>
+    <PackageId>S4.Plugin</PackageId>
+    <Version>0.0.1</Version>
+    <Authors>spike</Authors>
+    <Description>Spike plug-in package</Description>
+    <AssemblyName>S4.Plugin</AssemblyName>
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)../../throwaway.snk</AssemblyOriginatorKeyFile>
+    <!-- Experiment switch: which Xrm SDK package net11.0 uses: CoreAssemblies | DataverseClient -->
+    <Net11Sdk Condition="'$(Net11Sdk)' == ''">DataverseClient</Net11Sdk>
+  </PropertyGroup>
+  <Import Project="../EarlyBound/EarlyBound.projitems" Label="Shared" />
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462' Or '$(Net11Sdk)' == 'CoreAssemblies'">
+    <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != 'net462' And '$(Net11Sdk)' == 'DataverseClient'">
+    <PackageReference Include="Microsoft.PowerPlatform.Dataverse.Client" />
+  </ItemGroup>
+</Project>
