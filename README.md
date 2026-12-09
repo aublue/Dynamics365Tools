@@ -1,0 +1,195 @@
+# Dynamics365Tools
+
+A toolkit for professional development with **Dynamics 365 / Microsoft Dataverse**. It runs entirely on **Linux**, follows a strict **repo-first** approach, and gives AI agents efficient access to Dataverse through an MCP server.
+
+> **Status: planning.** This repository does not contain working code yet. This README describes the target picture. Scope and order of implementation are listed in the [Roadmap](#roadmap).
+
+## Contents
+
+- [What's included](#whats-included)
+- [Guiding principles](#guiding-principles)
+- [Building blocks](#building-blocks)
+- [ALM workflow](#alm-workflow)
+- [Prerequisites](#prerequisites)
+- [Repository layout](#repository-layout)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [License](#license)
+- [Trademarks](#trademarks)
+
+## What's included
+
+| Building block | Purpose |
+|---|---|
+| **MCP server** | Efficient wrapper around `IOrganizationService` for AI agents: read, write, metadata and developer tools, with safeguards |
+| **Dataverse testing library** | Fakes for `IOrganizationService`, the plug-in execution context, the `Xrm` client API and the PCF context. Built on top of MSTest, NSubstitute and Vitest |
+| **Code generators** | Early-bound types for .NET and TypeScript from a versioned metadata snapshot, including form types, Custom APIs, environment variables and translation keys |
+| **CLI** | Linux-capable companion to the Power Platform CLI: configuration data in CMT format, plug-in registration as code, merging developer solutions, fast push to Dev, plug-in trace logs |
+| **Runtime libraries** | Plug-in base with fluent context checks, form-script runtime with dependency injection, typed Web API client, translations, unified validation |
+| **Project template** | Starting point for new Dataverse projects: plug-ins, Custom APIs, form scripts, web resources, PCF, pipelines, infrastructure as code |
+
+## Guiding principles
+
+- **Repo-first:** The repository is the single source of truth. Every environment can be built from it. Target environments only receive build artifacts that trace back to a commit.
+- **Linux first:** Development, build, tests and pipelines run without Windows.
+- **Microsoft best practices:** Plug-ins, client API, PCF, ALM and Azure follow the official guidance. Where possible this is checked automatically (Solution Checker, Power Apps ESLint rules, Roslyn analyzers).
+- **Early-bound only:** No schema names as strings, neither in the backend nor in the frontend.
+- **Managed solutions only** outside Dev, **no patch solutions**.
+- **Translatable:** All texts and error messages go through keys from i18n files.
+- **High quality, checked by machines:** at least 90 % coverage, mutation testing without unjustified survivors, cyclomatic complexity of at most 8.
+- **Efficient:** few round trips, lean responses, paging, metadata cache.
+
+## Building blocks
+
+### MCP server
+
+- Exposes `Create`, `Retrieve`, `RetrieveMultiple`, `Update`, `Delete`, `Associate`/`Disassociate` and selected `Execute` requests.
+- Metadata tools (`describe_entity`, `search_metadata`) and pre-validated queries with correction suggestions.
+- **Read-only by default.** Writing has to be enabled explicitly. Allow/deny lists, row limits, two-step confirmation for destructive operations, protection for production environments.
+- Authentication via OAuth (client secret, certificate, federated credentials, managed identity), username/password, browser login or device code.
+
+### Plug-ins
+
+```csharp
+context.Expect()
+    .Message(PluginMessage.Update)
+    .Stage(PluginStage.PreOperation)
+    .Mode(PluginMode.Synchronous)
+    .Entity<Account>()
+    .NotReentrant()
+    .HasPreImage(AccountImages.PreImage)
+    .Validate();
+
+Account target = context.GetTarget<Account>();
+Account pre    = context.GetPreImage<Account>();
+```
+
+- Compiled for `net462` (Dataverse) and `net11.0` (tests on Linux).
+- Registration as code. Deployment exclusively through the managed solution.
+
+### Form scripts
+
+Each form has exactly **one entry point**. It is the only handler registered in the form editor:
+
+```ts
+// AccountMainForm.entry.ts
+export const onLoad = createFormEntry<AccountMainFormContext>({
+  scripts: [AddressScript, CreditCheckScript],
+  services: [AccountService],
+});
+```
+
+```ts
+export class AddressScript implements IFormScript<AccountMainFormContext> {
+  static inject = [Tokens.Logger, Tokens.AccountService] as const;
+  constructor(readonly logger: ILogger, private readonly accounts: IAccountService) {}
+
+  onChange = [
+    on([Account.Fields.Name, Account.Fields.Address1_Line1], this.updateDescription),
+  ];
+
+  private updateDescription(ctx: FieldEventContext<AccountMainFormContext>): void { /* … */ }
+}
+```
+
+- A DI container resolves dependencies between scripts and runs the handlers in the correct order.
+- All form events (`onLoad`, `onSave`, `onPostSave`, `onChange`, `onPreSearch`, tabs, subgrids, business process flow) are available as optional handlers.
+- Built with **webpack**. Entry points are discovered automatically and the output is deterministic.
+
+### Unified validation
+
+Validation logic is written **once in TypeScript**. It runs directly in the browser and on the backend through the JavaScript engine [Jint](https://github.com/sebastienros/jint), behind a generated, typed C# facade. Shared test vectors make sure both sides validate identically.
+
+### Translations
+
+- i18n files are compiled **into the bundles and as embedded resources into the DLLs** at build time.
+- A **Custom API for translation** serves Power Automate and canvas apps.
+- Keys are generated as typed constants. The build checks completeness and placeholders.
+
+## ALM workflow
+
+```
+Shared Dev environment                  Repository                         Target environments
+(developer solutions)                   (single source of truth)
+
+  build + deploy      ◄────────────  code components
+  export              ────────────►  unpacked solutions  ──► pull request
+                                     merge into the
+                                     main solution
+                                            │
+                                            ▼
+                                     build managed solution ──► Test ──► Prod
+                                     (+ configuration data)      backup, smoke tests
+```
+
+- **Developer solutions:** Every developer works in their own solution within a shared Dev environment. The pipeline merges them into the main solution.
+- **Build first, then export:** Before every export, all code components are built from the repository state and deployed to Dev.
+- **Parallel hotfixes:** `main` for ongoing development, `release/<major>.<minor>` for hotfixes. Every hotfix is automatically forward-ported to `main`.
+- **Configuration data** in CMT format, versioned and sorted in the repository.
+- **Infrastructure as code** for Azure components (Functions, Service Bus, Key Vault, Application Insights, Storage).
+
+## Prerequisites
+
+| Tool | Purpose |
+|---|---|
+| .NET SDK 11 | Tools, generators, tests |
+| Node.js (LTS) | TypeScript, webpack, Vitest |
+| Power Platform CLI (`pac`) | Packing and unpacking solutions, PCF |
+| Terraform or OpenTofu | Infrastructure (optional) |
+| podman or Docker | Development container (optional) |
+
+Plug-ins target .NET Framework 4.6.2 and are built on Linux using reference assemblies. No Windows machine is required.
+
+## Repository layout
+
+```
+src/
+  runtime/     Runtime libraries for consuming projects        (MIT)
+  testing/     Dataverse testing library                        (MIT)
+  tools/       MCP server, CLI, generators, analyzers           (AGPL-3.0)
+templates/     Project template for new Dataverse projects      (MIT)
+tests/         Tests, shared validation vectors, integration tests
+infra/         Infrastructure as code
+docs/adr/      Architecture decision records
+container/     Development container
+```
+
+## Roadmap
+
+| Phase | Scope |
+|---|---|
+| 0 | Foundation: build configuration, analyzers, CI skeleton, license and security checks |
+| 1 | Feasibility spikes: Jint in the plug-in sandbox, mutation testing, multi-targeting on Linux, `pac` on Linux, merging solutions |
+| 2 | Test foundation, error and i18n core, minimal generator |
+| 3 | Dataverse testing library, part 1 |
+| 4 | Authentication and MCP server (read-only) |
+| 5 | `IOrganizationService` fake and write tools for the MCP server |
+| 6 | Code generators |
+| 7 | Project template backend and ALM pipelines |
+| 8 | Frontend and translations |
+| 9 | Unified validation |
+| 10 | Azure components and hosted MCP server |
+| 11 | Template distribution and documentation |
+
+## Contributing
+
+- Changes only via pull request. `main` and `release/*` are protected.
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
+- Every source file carries an SPDX license header matching its folder.
+- Third-party code is not copied into the repository. New dependencies must pass the automated license check.
+- Significant decisions are recorded as ADRs in `docs/adr/`.
+
+## License
+
+This repository uses a split license:
+
+| Part | License |
+|---|---|
+| `src/runtime/`, `src/testing/`, `templates/` and code produced by the generators | [MIT](https://opensource.org/license/mit) |
+| Everything else, in particular `src/tools/` (MCP server, CLI, generators) | [AGPL-3.0](LICENSE) |
+
+Projects built on the template, using the runtime libraries or containing generated code can therefore be licensed freely. Generator output is not covered by the AGPL.
+
+## Trademarks
+
+Microsoft, Dynamics 365, Dataverse, Power Platform, Power Apps and Power Automate are trademarks of the Microsoft group of companies. This is an independent community project. It is not affiliated with, endorsed by or sponsored by Microsoft.
