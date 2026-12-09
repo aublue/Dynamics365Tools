@@ -22,5 +22,5 @@ public static class Counter
     /// <summary>Doubles a value; deliberately untested.</summary>
     /// <param name="value">The value.</param>
     /// <returns>Twice the value.</returns>
-    public static int Double(int value) => value * 2;
+    public static int Twice(int value) => value * 2;
 }
