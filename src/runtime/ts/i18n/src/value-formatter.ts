@@ -6,14 +6,11 @@ export type TranslationValue = string | number | bigint | boolean | null | undef
 /** Placeholder values by name. */
 export type TranslationParams = Readonly<Record<string, TranslationValue>>;
 
-/** Formats a number like .NET with the invariant culture: `NaN`, `Infinity`, and `E+21` / `E-07` exponents. */
+/**
+ * Formats a number like .NET with the invariant culture. `NaN`, `Infinity` and `-Infinity` already match;
+ * only exponents differ (`E+21`, `E-07`).
+ */
 function formatNumber(value: number): string {
-  if (Number.isNaN(value)) {
-    return "NaN";
-  }
-  if (!Number.isFinite(value)) {
-    return value > 0 ? "Infinity" : "-Infinity";
-  }
   return String(value)
     .replace("e", "E")
     .replace(/E([+-])(\d)$/, (_match, sign: string, digit: string) => `E${sign}0${digit}`);

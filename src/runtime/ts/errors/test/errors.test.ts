@@ -37,7 +37,7 @@ describe("D365Error", () => {
     const error = new D365Error(required, params);
     params.field = "Other";
 
-    expect(error.params.field).toBe("Name");
+    expect(error.params["field"]).toBe("Name");
     expect(Object.isFrozen(error.params)).toBe(true);
     expect(new D365Error(required).params).toEqual({});
   });
