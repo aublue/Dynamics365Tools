@@ -11,7 +11,7 @@ export const STRYKER_NET_TARGET_FRAMEWORK = "net11.0";
 
 /** Exclusions repeated on the command line, because `--mutate` replaces the configured list. */
 const MUTATE_EXCLUSIONS = ["!**/*.g.cs", "!**/Generated/**", "!**/obj/**", "!**/bin/**"];
-const IGNORED_DIRECTORIES = new Set(["bin", "obj", "node_modules", ".git", ".claude"]);
+const IGNORED_DIRECTORIES = new Set(["bin", "obj", "node_modules", ".git"]);
 
 /** A project file with the project files it references, all repository-relative with `/` separators. */
 export interface ProjectInfo {
@@ -93,24 +93,30 @@ export function planMutationJobs(
   }));
 }
 
-/** The exact `dotnet stryker` arguments for a job. */
-export function strykerArgs(job: MutationJob): string[] {
+/**
+ * Stryker switches to solution mode when it finds a solution in the working directory, which forbids
+ * `--test-project`. Runs therefore start in the directory of the first test project.
+ */
+export function strykerCwd(job: MutationJob, repoRoot: string): string {
+  return join(repoRoot, dirname(job.testProjects[0] ?? job.project));
+}
+
+/** The exact `dotnet stryker` arguments for a job (paths are absolute because of the working directory). */
+export function strykerArgs(job: MutationJob, repoRoot: string): string[] {
   const name = basename(job.project, ".csproj");
+  const globs = [...job.files.map((file) => `**/${file}`), ...MUTATE_EXCLUSIONS];
   return [
     "dotnet-stryker",
     "-f",
-    STRYKER_NET_CONFIG,
+    join(repoRoot, STRYKER_NET_CONFIG),
     "--project",
     basename(job.project),
-    ...job.testProjects.flatMap((test) => ["--test-project", test]),
+    ...job.testProjects.slice(1).flatMap((test) => ["--test-project", join(repoRoot, test)]),
     "--target-framework",
     STRYKER_NET_TARGET_FRAMEWORK,
     "-O",
-    `${STRYKER_NET_OUTPUT}/${name}`,
-    ...[...job.files.map((file) => `**/${file}`), ...MUTATE_EXCLUSIONS].flatMap((glob) => [
-      "--mutate",
-      glob,
-    ]),
+    join(repoRoot, STRYKER_NET_OUTPUT, name),
+    ...globs.flatMap((glob) => ["--mutate", glob]),
   ];
 }
 
@@ -195,7 +201,7 @@ export async function loadProjects(repoRoot: string): Promise<ProjectInfo[]> {
   for (const top of ["src", "tests"]) {
     const entries = await readdir(join(repoRoot, top), { withFileTypes: true, recursive: true });
     for (const entry of entries) {
-      const directory = entry.parentPath.split(/[\\/]/);
+      const directory = entry.parentPath.slice(repoRoot.length).split(/[\\/]/);
       if (
         entry.isFile() &&
         entry.name.endsWith(".csproj") &&
@@ -213,14 +219,11 @@ export async function loadProjects(repoRoot: string): Promise<ProjectInfo[]> {
   return projects;
 }
 
-async function readLatestReport(outputDirectory: string): Promise<unknown> {
-  const runs = (await readdir(outputDirectory).catch(() => [])).sort();
-  const latest = runs.at(-1);
-  if (latest === undefined) {
-    return undefined;
-  }
-  const reportPath = join(outputDirectory, latest, "reports", "mutation-report.json");
-  return JSON.parse(await readFile(reportPath, "utf8").catch(() => "null")) as unknown;
+/** With an explicit `-O`, Stryker writes `<output>/reports/mutation-report.json` (no timestamp folder). */
+async function readReport(outputDirectory: string): Promise<unknown> {
+  const reportPath = join(outputDirectory, "reports", "mutation-report.json");
+  const text = await readFile(reportPath, "utf8").catch(() => undefined);
+  return text === undefined ? undefined : (JSON.parse(text) as unknown);
 }
 
 function describeProblems(project: string, problems: readonly ReportProblem[]): string {
@@ -249,9 +252,9 @@ export function mutationStep(job: MutationJob, repoRoot: string, exec: Exec = ex
       }
       const outputDirectory = join(repoRoot, STRYKER_NET_OUTPUT, name);
       await rm(outputDirectory, { recursive: true, force: true });
-      const result = await exec("dotnet", strykerArgs(job), repoRoot);
-      const report = await readLatestReport(outputDirectory);
-      const problems = report === undefined || report === null ? [] : findReportProblems(report);
+      const result = await exec("dotnet", strykerArgs(job, repoRoot), strykerCwd(job, repoRoot));
+      const report = await readReport(outputDirectory);
+      const problems = report === undefined ? [] : findReportProblems(report);
       if (problems.length > 0) {
         throw new Error(describeProblems(job.project, problems));
       }

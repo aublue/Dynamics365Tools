@@ -17,6 +17,7 @@ import {
   parseProjectReferences,
   planMutationJobs,
   strykerArgs,
+  strykerCwd,
   strykerNetSteps,
   type Exec,
   type MutationJob,
@@ -97,25 +98,32 @@ describe("planMutationJobs", () => {
 });
 
 describe("strykerArgs", () => {
+  const job: MutationJob = {
+    project: "src/runtime/dotnet/A/A.csproj",
+    testProjects: ["tests/A.Tests/A.Tests.csproj", "tests/B.Tests/B.Tests.csproj"],
+    files: ["Key.cs"],
+  };
+
   it("builds the command line with exclusions and fixed output", () => {
-    const args = strykerArgs({
-      project: "src/runtime/dotnet/A/A.csproj",
-      testProjects: ["tests/A.Tests/A.Tests.csproj"],
-      files: ["Key.cs"],
-    });
-    expect(args.slice(0, 6)).toEqual([
+    const args = strykerArgs(job, "/r");
+    expect(args.slice(0, 5)).toEqual([
       "dotnet-stryker",
       "-f",
-      "stryker-config.json",
+      "/r/stryker-config.json",
       "--project",
       "A.csproj",
-      "--test-project",
     ]);
     expect(args).toContain("net11.0");
-    expect(args).toContain("reports/mutation/net/A");
+    expect(args).toContain("/r/reports/mutation/net/A");
     expect(args.filter((a) => a === "--mutate")).toHaveLength(5);
     expect(args).toContain("**/Key.cs");
     expect(args).toContain("!**/Generated/**");
+  });
+
+  it("runs in the first test project and passes the others explicitly", () => {
+    expect(strykerCwd(job, "/r")).toBe("/r/tests/A.Tests");
+    expect(strykerArgs(job, "/r")).toContain("/r/tests/B.Tests/B.Tests.csproj");
+    expect(strykerCwd({ ...job, testProjects: [] }, "/r")).toBe("/r/src/runtime/dotnet/A");
   });
 });
 
@@ -200,7 +208,7 @@ describe("with a repository on disk", () => {
   };
 
   async function writeReport(statuses: string[]): Promise<void> {
-    const dir = join(root, "reports", "mutation", "net", "A", "2026-01-01.00-00-00", "reports");
+    const dir = join(root, "reports", "mutation", "net", "A", "reports");
     await mkdir(dir, { recursive: true });
     const mutants = statuses.map((status) => ({
       status,
