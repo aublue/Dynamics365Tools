@@ -11,6 +11,9 @@
   <Folder Name="/src/runtime/">
     <Project Path="src/runtime/dotnet/D365Tools.Runtime.Errors/D365Tools.Runtime.Errors.csproj" />
   </Folder>
+  <Folder Name="/tests/architecture/">
+    <Project Path="tests/architecture/D365Tools.Architecture.Tests/D365Tools.Architecture.Tests.csproj" />
+  </Folder>
   <Folder Name="/tests/runtime/">
     <Project Path="tests/runtime/D365Tools.Runtime.Errors.Tests/D365Tools.Runtime.Errors.Tests.csproj" />
   </Folder>
