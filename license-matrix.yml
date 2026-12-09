@@ -1,0 +1,120 @@
+# License matrix. Rule: a third-party dependency is allowed if its license is compatible with the
+# part of the repository where it is used and its conditions can be met. A license that is not
+# listed here fails the check. Evaluated by tools/repo-checks (license-matrix.ts).
+#
+# Areas:
+#   mit-parts   src/runtime, src/testing, templates and generated output (shipped to consumers)
+#   agpl-parts  src/tools, tools (shipped under AGPL-3.0-only)
+#   dev-only    build, test and check tooling that is not shipped
+#
+# Conditions (how we meet them):
+#   attribution       listed with copyright and license in THIRD-PARTY-NOTICES.md (generated)
+#   license-text      license text is passed on with the notices
+#   notice-file       upstream NOTICE content is passed on with the notices
+#   source-offer      source of AGPL parts is public in this repository
+#   unmodified-only   MPL-2.0 files are used unmodified; modifications would have to be published
+#   not-redistributed proprietary terms accepted by using the package; never copied into our source
+version: 1
+
+licenses:
+  MIT:
+    areas: [mit-parts, agpl-parts, dev-only]
+    conditions: [attribution, license-text]
+  ISC:
+    areas: [mit-parts, agpl-parts, dev-only]
+    conditions: [attribution, license-text]
+  0BSD:
+    areas: [mit-parts, agpl-parts, dev-only]
+    conditions: []
+  BSD-2-Clause:
+    areas: [mit-parts, agpl-parts, dev-only]
+    conditions: [attribution, license-text]
+  BSD-3-Clause:
+    areas: [mit-parts, agpl-parts, dev-only]
+    conditions: [attribution, license-text]
+  Apache-2.0:
+    areas: [mit-parts, agpl-parts, dev-only]
+    conditions: [attribution, license-text, notice-file]
+  BlueOak-1.0.0:
+    areas: [mit-parts, agpl-parts, dev-only]
+    conditions: [attribution, license-text]
+  CC0-1.0:
+    areas: [mit-parts, agpl-parts, dev-only]
+    conditions: []
+  Unlicense:
+    areas: [mit-parts, agpl-parts, dev-only]
+    conditions: []
+  Zlib:
+    areas: [mit-parts, agpl-parts, dev-only]
+    conditions: [attribution]
+  MPL-2.0:
+    # File-level copyleft: fine while the files are used unmodified (as binaries or packages).
+    areas: [mit-parts, agpl-parts, dev-only]
+    conditions: [attribution, license-text, unmodified-only]
+  CC-BY-3.0:
+    # Data licenses (for example SPDX license lists); not suitable for shipped code.
+    areas: [dev-only]
+    conditions: [attribution]
+  CC-BY-4.0:
+    areas: [dev-only]
+    conditions: [attribution]
+  AGPL-3.0-only:
+    # Only our own tools; MIT parts must never depend on it.
+    areas: [agpl-parts, dev-only]
+    conditions: [source-offer, license-text]
+  AGPL-3.0-or-later:
+    areas: [agpl-parts, dev-only]
+    conditions: [source-offer, license-text]
+  GPL-3.0-only:
+    areas: [agpl-parts, dev-only]
+    conditions: [source-offer, license-text]
+  GPL-3.0-or-later:
+    areas: [agpl-parts, dev-only]
+    conditions: [source-offer, license-text]
+  LGPL-3.0-only:
+    areas: [agpl-parts, dev-only]
+    conditions: [source-offer, license-text]
+  LGPL-3.0-or-later:
+    areas: [agpl-parts, dev-only]
+    conditions: [source-offer, license-text]
+  LicenseRef-MS-NET-Library:
+    # Microsoft proprietary .NET library license (Dataverse and CRM SDK packages). Allowed as a
+    # dependency; the packages are referenced, never copied into our source.
+    areas: [mit-parts, agpl-parts, dev-only]
+    conditions: [attribution, not-redistributed]
+  LicenseRef-MS-PAC:
+    # Power Platform CLI (pac): proprietary Microsoft tool, used for development only.
+    areas: [dev-only]
+    conditions: [not-redistributed]
+
+# Package-level overrides, used when a package declares no usable license expression.
+# `license` is the resolved SPDX expression (or LicenseRef) and replaces the declared one.
+exceptions:
+  - ecosystem: nuget
+    package: Microsoft.NETFramework.ReferenceAssemblies
+    license: MIT
+    justification: Declares only a license URL; the linked repository license is MIT. Build-time reference assemblies, never shipped.
+  - ecosystem: nuget
+    package: Microsoft.NETFramework.ReferenceAssemblies.net462
+    license: MIT
+    justification: Declares only a license URL; the linked repository license is MIT. Build-time reference assemblies, never shipped.
+  - ecosystem: nuget
+    package: dotnet-stryker
+    license: Apache-2.0
+    justification: Declares a license file instead of an expression; the file is the Apache License 2.0. Dev tool only.
+  - ecosystem: nuget
+    package: CycloneDX
+    license: Apache-2.0
+    justification: Declares a license file instead of an expression; the file is the Apache License 2.0. Dev tool only.
+  - ecosystem: nuget
+    package: Microsoft.CrmSdk.CoreAssemblies
+    license: LicenseRef-MS-NET-Library
+    justification: Microsoft .NET library license (license URL only). Referenced by plugin projects; not redistributed in our source.
+  - ecosystem: nuget
+    package: Microsoft.PowerPlatform.Dataverse.Client
+    license: LicenseRef-MS-NET-Library
+    justification: Microsoft .NET library license (license URL only). Referenced by client projects; not redistributed in our source.
+  - ecosystem: nuget
+    package: Microsoft.PowerApps.CLI.Tool
+    license: LicenseRef-MS-PAC
+    justification: Proprietary Microsoft tool (pac), used for development only and never shipped.

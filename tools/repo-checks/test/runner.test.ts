@@ -143,6 +143,9 @@ describe("pipelines", () => {
         "ts tests",
         "dotnet build",
         "dotnet test",
+        "license check",
+        "spdx check",
+        "ts boundary check",
       ]);
       expect(full).toEqual([
         "format:check",
@@ -154,6 +157,9 @@ describe("pipelines", () => {
         "dotnet coverage A.Tests",
         "dotnet coverage gate",
         "mutate:changed",
+        "license check",
+        "spdx check",
+        "ts boundary check",
       ]);
       expect((await findTestProjects(root)).map((p) => p.name)).toEqual(["A.Tests"]);
     } finally {

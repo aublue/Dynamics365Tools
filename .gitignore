@@ -8,5 +8,7 @@ node_modules/
 # Node
 coverage/
 dist/
-reports/
 .stryker-tmp/
+
+# Generated reports (SBOM, third-party notices, mutation)
+reports/

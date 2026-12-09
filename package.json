@@ -18,11 +18,13 @@
     "test": "npm run test --workspaces --if-present",
     "check:fast": "node scripts/check.ts fast",
     "check:full": "node scripts/check.ts full",
+    "sbom": "node scripts/sbom.ts",
     "gen": "node scripts/placeholder.ts gen",
     "gen:check": "node scripts/placeholder.ts gen:check",
     "mutate:changed": "node scripts/mutate-changed.ts"
   },
   "devDependencies": {
+    "@cyclonedx/cyclonedx-npm": "7.0.1",
     "@eslint/js": "10.0.1",
     "@microsoft/eslint-plugin-power-apps": "0.6.0",
     "@stryker-mutator/core": "10.1.1",
