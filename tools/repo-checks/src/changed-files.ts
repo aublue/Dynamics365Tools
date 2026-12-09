@@ -41,7 +41,15 @@ export async function refExists(git: GitRunner, ref: string): Promise<boolean> {
   }
 }
 
-/** Base ref to compare against: `MUTATE_BASE`, else `origin/main` when it exists, else `main`. */
+/** True when `MUTATE_BASE` is set but empty, which requests a full run over all files. */
+export function isFullRun(env: Env): boolean {
+  return env[MUTATE_BASE_ENV] === "";
+}
+
+/**
+ * Base ref to compare against: a non-empty `MUTATE_BASE`, else `origin/main` when it exists, else
+ * `main`. An empty `MUTATE_BASE` means a full run, see {@link isFullRun}.
+ */
 export async function resolveBase(git: GitRunner, env: Env): Promise<string> {
   const override = env[MUTATE_BASE_ENV];
   if (override !== undefined && override !== "") {
@@ -53,8 +61,12 @@ export async function resolveBase(git: GitRunner, env: Env): Promise<string> {
 /**
  * All files added, copied, modified or renamed since the merge base with the base ref, plus
  * uncommitted tracked changes and untracked (not ignored) files. Paths are repo-relative and sorted.
+ * With an empty `MUTATE_BASE` every tracked and untracked (not ignored) file is returned.
  */
 export async function listChangedFiles(git: GitRunner, env: Env): Promise<string[]> {
+  if (isFullRun(env)) {
+    return listAllFiles(git);
+  }
   const base = await resolveBase(git, env);
   const [committed, uncommitted, untracked] = await Promise.all([
     git(["diff", "--name-only", "--diff-filter=ACMR", `${base}...HEAD`]),
@@ -63,6 +75,14 @@ export async function listChangedFiles(git: GitRunner, env: Env): Promise<string
   ]);
   const all = new Set([committed, uncommitted, untracked].flatMap(parseNameList));
   return [...all].sort();
+}
+
+async function listAllFiles(git: GitRunner): Promise<string[]> {
+  const [tracked, untracked] = await Promise.all([
+    git(["ls-files"]),
+    git(["ls-files", "--others", "--exclude-standard"]),
+  ]);
+  return [...new Set([tracked, untracked].flatMap(parseNameList))].sort();
 }
 
 const MUTABLE_TS = /^(?:src|tools|templates)\/.+\.ts$/;

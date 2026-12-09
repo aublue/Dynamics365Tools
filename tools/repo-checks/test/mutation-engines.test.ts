@@ -5,6 +5,7 @@ import {
   mutationEngines,
   runMutateChanged,
   strykerJsEngine,
+  strykerNetEngine,
   type MutationEngine,
 } from "../src/mutation-engines.ts";
 
@@ -26,9 +27,10 @@ function engine(name: string, ok: boolean, seen: string[][] = []): MutationEngin
 }
 
 describe("runMutateChanged", () => {
-  it("registers the StrykerJS engine", () => {
-    expect(mutationEngines).toEqual([strykerJsEngine]);
+  it("registers the StrykerJS and Stryker.NET engines", () => {
+    expect(mutationEngines).toEqual([strykerJsEngine, strykerNetEngine]);
     expect(strykerJsEngine.name).toBe("StrykerJS");
+    expect(strykerNetEngine.name).toBe("Stryker.NET");
   });
 
   it("succeeds with one line when nothing changed", async () => {
@@ -42,6 +44,19 @@ describe("runMutateChanged", () => {
     expect(code).toBe(0);
     expect(lines).toEqual(["mutate:changed: no changed files, nothing to mutate."]);
     expect(seen).toEqual([]);
+  });
+
+  it("mutates all files when MUTATE_BASE is set but empty", async () => {
+    const seen: string[][] = [];
+    const git: GitRunner = (args) => Promise.resolve(args[0] === "ls-files" ? "src/a.ts\n" : "");
+    const code = await runMutateChanged("/r", {
+      engines: [engine("A", true, seen)],
+      git,
+      env: { MUTATE_BASE: "" },
+      write: () => undefined,
+    });
+    expect(code).toBe(0);
+    expect(seen).toEqual([["src/a.ts"]]);
   });
 
   it("runs every engine with all changed files and fails if any fails", async () => {

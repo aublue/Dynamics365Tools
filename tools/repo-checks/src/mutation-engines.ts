@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { gitRunner, listChangedFiles, type Env, type GitRunner } from "./changed-files.ts";
+import { runStrykerNet } from "./stryker-net.ts";
 import { runStrykerJs, type EngineOutcome } from "./stryker-js.ts";
 
 /** A mutation testing engine for one language. It receives all changed files and picks its own. */
@@ -13,8 +14,13 @@ export const strykerJsEngine: MutationEngine = {
   run: (root, changed) => runStrykerJs(root, changed),
 };
 
-/** Registered engines, run in order. Register the .NET engine here. */
-export const mutationEngines: readonly MutationEngine[] = [strykerJsEngine];
+export const strykerNetEngine: MutationEngine = {
+  name: "Stryker.NET",
+  run: (root, changed) => runStrykerNet(root, changed),
+};
+
+/** Registered engines, run in order. */
+export const mutationEngines: readonly MutationEngine[] = [strykerJsEngine, strykerNetEngine];
 
 export interface MutateChangedOptions {
   readonly engines?: readonly MutationEngine[];

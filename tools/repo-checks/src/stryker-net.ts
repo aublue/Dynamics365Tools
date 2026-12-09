@@ -2,7 +2,8 @@
 import { spawn } from "node:child_process";
 import { access, readdir, readFile, rm } from "node:fs/promises";
 import { basename, dirname, join, posix } from "node:path";
-import type { Step } from "./runner.ts";
+import { exitCode, formatText, runSteps, type Step } from "./runner.ts";
+import type { EngineOutcome } from "./stryker-js.ts";
 
 /** Root of the per-project Stryker.NET output, relative to the repository root. */
 export const STRYKER_NET_OUTPUT = "reports/mutation/net";
@@ -63,9 +64,11 @@ export function ownerProject(file: string, projectPaths: readonly string[]): str
 /** Repository-relative paths of the `ProjectReference` items of a project file. */
 export function parseProjectReferences(xml: string, projectPath: string): string[] {
   const matches = xml.matchAll(/<ProjectReference\s[^>]*?Include="([^"]+)"/g);
-  return [...matches].map((match) =>
-    posix.normalize(posix.join(posix.dirname(projectPath), (match[1] ?? "").replaceAll("\\", "/"))),
-  );
+  return [...matches]
+    .flatMap((match) => match.slice(1))
+    .map((include) =>
+      posix.normalize(posix.join(posix.dirname(projectPath), include.replaceAll("\\", "/"))),
+    );
 }
 
 /** Groups changed files by owning project and attaches the test projects that reference it. */
@@ -73,14 +76,11 @@ export function planMutationJobs(
   files: readonly string[],
   projects: readonly ProjectInfo[],
 ): MutationJob[] {
-  const sources = projects.filter((project) => project.path.startsWith("src/"));
+  const sourcePaths = projects.map((project) => project.path);
   const tests = projects.filter((project) => project.path.startsWith("tests/"));
   const grouped = new Map<string, string[]>();
   for (const file of files.filter(isMutableCsFile)) {
-    const owner = ownerProject(
-      file,
-      sources.map((project) => project.path),
-    );
+    const owner = ownerProject(file, sourcePaths);
     if (owner !== undefined) {
       const relative = posix.relative(posix.dirname(owner), file);
       grouped.set(owner, [...(grouped.get(owner) ?? []), relative]);
@@ -120,35 +120,36 @@ export function strykerArgs(job: MutationJob, repoRoot: string): string[] {
   ];
 }
 
+/** The parts of a mutation-testing-elements mutant that are used here. */
 interface RawMutant {
-  readonly status?: string;
-  readonly mutatorName?: string;
-  readonly location?: { readonly start?: { readonly line?: number } };
+  readonly status: string;
+  readonly mutatorName: string;
+  readonly location: { readonly start: { readonly line: number } };
 }
 
 /** Survived and NoCoverage mutants of a mutation-testing-elements report. */
 export function findReportProblems(report: unknown): ReportProblem[] {
-  const files = (report as { files?: Record<string, { mutants?: RawMutant[] }> }).files ?? {};
+  const files = (report as { files?: Record<string, { mutants: RawMutant[] }> }).files ?? {};
   return Object.entries(files).flatMap(([file, data]) =>
-    (data.mutants ?? [])
+    data.mutants
       .filter((mutant) => mutant.status === "Survived" || mutant.status === "NoCoverage")
       .map((mutant) => ({
         file,
-        line: mutant.location?.start?.line ?? 0,
-        mutator: mutant.mutatorName ?? "unknown",
-        status: mutant.status ?? "unknown",
+        line: mutant.location.start.line,
+        mutator: mutant.mutatorName,
+        status: mutant.status,
       })),
   );
 }
 
-const DISABLE_COMMENT = /\/\/\s*Stryker\s+disable\b(?<rest>.*)$/;
+const DISABLE_COMMENT = /\/\/\s*Stryker\s+disable\b(.*)$/;
 const REASON = /:\s*\S/;
 
-/** Lines with a `// Stryker disable ...` comment that carries no `: reason`. */
-export function findUnjustifiedDisables(file: string, content: string): string[] {
+/** Lines with a Stryker disable comment that carries no reason after a colon. */
+export function findUnjustifiedNetDisables(file: string, content: string): string[] {
   return content.split("\n").flatMap((line, index) => {
-    const rest = DISABLE_COMMENT.exec(line)?.groups?.["rest"];
-    return rest !== undefined && !REASON.test(rest)
+    const comment = DISABLE_COMMENT.exec(line);
+    return comment !== null && !REASON.test(String(comment[1]))
       ? [`${file}:${String(index + 1)}: "Stryker disable" needs a reason after a colon`]
       : [];
   });
@@ -160,7 +161,6 @@ export interface ExecResult {
 }
 
 export type Exec = (command: string, args: readonly string[], cwd: string) => Promise<ExecResult>;
-export type Git = (args: readonly string[]) => Promise<string>;
 
 export const execProcess: Exec = (command, args, cwd) =>
   new Promise((resolve, reject) => {
@@ -174,41 +174,20 @@ export const execProcess: Exec = (command, args, cwd) =>
     });
   });
 
-export function gitIn(repoRoot: string, exec: Exec = execProcess): Git {
-  return async (args) => {
-    const result = await exec("git", args, repoRoot);
-    if (result.code !== 0) {
-      throw new Error(`git ${args.join(" ")} failed:\n${result.output}`);
-    }
-    return result.output;
-  };
-}
-
-/** Changed, staged and untracked `*.cs` files relative to `base`, repository-relative. */
-export async function changedCsFiles(git: Git, base = "main"): Promise<string[]> {
-  const outputs = await Promise.all([
-    git(["diff", "--name-only", `${base}...HEAD`, "--", "*.cs"]),
-    git(["diff", "--name-only", "HEAD", "--", "*.cs"]),
-    git(["ls-files", "--others", "--exclude-standard", "--", "*.cs"]),
-  ]);
-  const files = outputs.flatMap((output) => output.split("\n")).filter((line) => line !== "");
-  return [...new Set(files)].sort();
-}
-
 /** Reads every project file below `src/` and `tests/`. */
 export async function loadProjects(repoRoot: string): Promise<ProjectInfo[]> {
   const projects: ProjectInfo[] = [];
   for (const top of ["src", "tests"]) {
     const entries = await readdir(join(repoRoot, top), { withFileTypes: true, recursive: true });
     for (const entry of entries) {
-      const directory = entry.parentPath.slice(repoRoot.length).split(/[\\/]/);
+      const directory = entry.parentPath.slice(repoRoot.length).split("/");
       if (
         entry.isFile() &&
         entry.name.endsWith(".csproj") &&
         !directory.some((part) => IGNORED_DIRECTORIES.has(part))
       ) {
         const absolute = join(entry.parentPath, entry.name);
-        const path = absolute.slice(repoRoot.length + 1).replaceAll("\\", "/");
+        const path = absolute.slice(repoRoot.length + 1);
         projects.push({
           path,
           references: parseProjectReferences(await readFile(absolute, "utf8"), path),
@@ -222,8 +201,10 @@ export async function loadProjects(repoRoot: string): Promise<ProjectInfo[]> {
 /** With an explicit `-O`, Stryker writes `<output>/reports/mutation-report.json` (no timestamp folder). */
 async function readReport(outputDirectory: string): Promise<unknown> {
   const reportPath = join(outputDirectory, "reports", "mutation-report.json");
-  const text = await readFile(reportPath, "utf8").catch(() => undefined);
-  return text === undefined ? undefined : (JSON.parse(text) as unknown);
+  return readFile(reportPath).then(
+    (buffer) => JSON.parse(buffer.toString()) as unknown,
+    () => undefined,
+  );
 }
 
 function describeProblems(project: string, problems: readonly ReportProblem[]): string {
@@ -241,12 +222,15 @@ export function mutationStep(job: MutationJob, repoRoot: string, exec: Exec = ex
         throw new Error(`${job.project}: no test project under tests/ references it.`);
       }
       const sourceDirectory = join(repoRoot, dirname(job.project));
-      const contents = await Promise.all(
-        job.files.map(async (file) => readFile(join(sourceDirectory, file), "utf8")),
+      const checked = await Promise.all(
+        job.files.map(async (file) =>
+          findUnjustifiedNetDisables(
+            posix.join(dirname(job.project), file),
+            await readFile(join(sourceDirectory, file), "utf8"),
+          ),
+        ),
       );
-      const unjustified = job.files.flatMap((file, i) =>
-        findUnjustifiedDisables(posix.join(dirname(job.project), file), contents[i] ?? ""),
-      );
+      const unjustified = checked.flat();
       if (unjustified.length > 0) {
         throw new Error(unjustified.join("\n"));
       }
@@ -269,10 +253,12 @@ export function mutationStep(job: MutationJob, repoRoot: string, exec: Exec = ex
 }
 
 async function exists(path: string): Promise<boolean> {
-  return access(path).then(
-    () => true,
-    () => false,
-  );
+  try {
+    await access(path);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Steps that mutation-test the given changed files; empty when nothing mutable changed. */
@@ -281,23 +267,22 @@ export async function strykerNetSteps(
   changedFiles: readonly string[],
   exec: Exec = execProcess,
 ): Promise<Step[]> {
-  const present: string[] = [];
-  for (const file of changedFiles.filter(isMutableCsFile)) {
-    if (await exists(join(repoRoot, file))) {
-      present.push(file);
-    }
-  }
+  const found = await Promise.all(changedFiles.map((file) => exists(join(repoRoot, file))));
+  const present = changedFiles.filter((_, index) => found[index] !== false);
   const jobs = planMutationJobs(present, await loadProjects(repoRoot));
   return jobs.map((job) => mutationStep(job, repoRoot, exec));
 }
 
-/**
- * Registration entry for the `mutate:changed` runner: `matches` selects the files this engine owns,
- * `steps` builds the work for them.
- */
-export const dotnetMutationEngine = {
-  name: "stryker-net",
-  matches: isMutableCsFile,
-  steps: (repoRoot: string, files: readonly string[]): Promise<Step[]> =>
-    strykerNetSteps(repoRoot, files),
-};
+/** Runs Stryker.NET for the changed files and summarizes the result as an engine outcome. */
+export async function runStrykerNet(
+  repoRoot: string,
+  changed: readonly string[],
+  exec: Exec = execProcess,
+): Promise<EngineOutcome> {
+  const steps = await strykerNetSteps(repoRoot, changed, exec);
+  if (steps.length === 0) {
+    return { ok: true, message: "no changed production C# files" };
+  }
+  const result = await runSteps(steps);
+  return { ok: exitCode(result) === 0, message: formatText(result, "mutate:net") };
+}

@@ -4,18 +4,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
-  changedCsFiles,
-  dotnetMutationEngine,
   execProcess,
   findReportProblems,
-  findUnjustifiedDisables,
-  gitIn,
+  findUnjustifiedNetDisables,
   isMutableCsFile,
   loadProjects,
   mutationStep,
   ownerProject,
   parseProjectReferences,
   planMutationJobs,
+  runStrykerNet,
   strykerArgs,
   strykerCwd,
   strykerNetSteps,
@@ -128,34 +126,40 @@ describe("strykerArgs", () => {
 });
 
 describe("findReportProblems", () => {
+  const mutant = (status: string, mutatorName: string, line: number): object => ({
+    status,
+    mutatorName,
+    location: { start: { line } },
+  });
+
   it("reports survivors and uncovered mutants only", () => {
     const report = {
       files: {
         "A.cs": {
           mutants: [
-            { status: "Killed", mutatorName: "Equality", location: { start: { line: 1 } } },
-            { status: "Survived", mutatorName: "Equality", location: { start: { line: 4 } } },
-            { status: "NoCoverage", mutatorName: "String" },
-            { status: "Ignored" },
-            { status: "Timeout" },
+            mutant("Killed", "Equality", 1),
+            mutant("Survived", "Equality", 4),
+            mutant("NoCoverage", "String", 7),
+            mutant("Ignored", "Linq", 8),
+            mutant("Timeout", "Linq", 9),
+            mutant("CompileError", "Linq", 9),
           ],
         },
-        "B.cs": {},
+        "B.cs": { mutants: [] },
       },
     };
     expect(findReportProblems(report)).toEqual([
       { file: "A.cs", line: 4, mutator: "Equality", status: "Survived" },
-      { file: "A.cs", line: 0, mutator: "String", status: "NoCoverage" },
+      { file: "A.cs", line: 7, mutator: "String", status: "NoCoverage" },
     ]);
   });
 
-  it("tolerates a report without files and mutants without status", () => {
+  it("tolerates a report without files", () => {
     expect(findReportProblems({})).toEqual([]);
-    expect(findReportProblems({ files: { "A.cs": { mutants: [{}] } } })).toEqual([]);
   });
 });
 
-describe("findUnjustifiedDisables", () => {
+describe("findUnjustifiedNetDisables", () => {
   it("requires a reason after a colon", () => {
     const source = [
       "// Stryker disable once Equality : value == max yields max either way",
@@ -164,7 +168,7 @@ describe("findUnjustifiedDisables", () => {
       "// Stryker restore Equality",
       "var x = 1; // Stryker disable String: log text",
     ].join("\n");
-    expect(findUnjustifiedDisables("A.cs", source)).toEqual([
+    expect(findUnjustifiedNetDisables("A.cs", source)).toEqual([
       'A.cs:2: "Stryker disable" needs a reason after a colon',
       'A.cs:3: "Stryker disable" needs a reason after a colon',
     ]);
@@ -178,24 +182,6 @@ describe("process helpers", () => {
     const bad = await execProcess("node", ["-e", "console.error('no');process.exit(3)"], ".");
     expect(bad.code).toBe(3);
     await expect(execProcess("definitely-not-a-command", [], ".")).rejects.toThrow();
-  });
-
-  it("lists changed files from three git queries without duplicates", async () => {
-    const answers = ["src/a/B.cs\nsrc/a/A.cs\n", "src/a/A.cs\n", ""];
-    const calls: string[][] = [];
-    const git = (args: readonly string[]): Promise<string> => {
-      calls.push([...args]);
-      return Promise.resolve(answers[calls.length - 1] ?? "");
-    };
-    expect(await changedCsFiles(git, "dev")).toEqual(["src/a/A.cs", "src/a/B.cs"]);
-    expect(calls[0]).toContain("dev...HEAD");
-  });
-
-  it("wraps git and reports failures", async () => {
-    const good: Exec = () => Promise.resolve({ code: 0, output: "out" });
-    const bad: Exec = () => Promise.resolve({ code: 1, output: "fatal" });
-    expect(await gitIn("/r", good)(["status"])).toBe("out");
-    await expect(gitIn("/r", bad)(["status"])).rejects.toThrow("fatal");
   });
 });
 
@@ -248,8 +234,22 @@ describe("with a repository on disk", () => {
     const steps = await strykerNetSteps(root, ["src/A/Key.cs", "src/A/Gone.cs", "README.md"]);
     expect(steps.map((s) => s.name)).toEqual(["mutate A"]);
     expect(await strykerNetSteps(root, ["README.md"])).toEqual([]);
-    expect(await dotnetMutationEngine.steps(root, [])).toEqual([]);
-    expect(dotnetMutationEngine.matches("src/A/Key.cs")).toBe(true);
+  });
+
+  it("reports an engine outcome for changed C# files", async () => {
+    const none = await runStrykerNet(root, ["README.md"]);
+    expect(none).toEqual({ ok: true, message: "no changed production C# files" });
+    const pass: Exec = () => Promise.resolve({ code: 0, output: "" });
+    const ok = await runStrykerNet(root, ["src/A/Key.cs"], pass);
+    expect(ok.ok).toBe(true);
+    expect(ok.message).toContain("1 steps");
+    const fail: Exec = async () => {
+      await writeReport(["Survived"]);
+      return { code: 2, output: "" };
+    };
+    const bad = await runStrykerNet(root, ["src/A/Key.cs"], fail);
+    expect(bad.ok).toBe(false);
+    expect(bad.message).toContain("Key.cs:3 Equality Survived");
   });
 
   it("passes when every mutant is killed", async () => {

@@ -71,12 +71,12 @@ export function findUnjustifiedDisables(source: string): number[] {
   return bad;
 }
 
-export type ReadText = (path: string) => Promise<string>;
+export type ReadSource = (path: string) => Promise<string>;
 
 /** Scans files for unjustified disable comments; returns one message per offending line. */
 export async function scanDisableComments(
   files: readonly string[],
-  read: ReadText,
+  read: ReadSource,
 ): Promise<string[]> {
   const found = await Promise.all(
     files.map(async (file) =>
@@ -122,7 +122,7 @@ export interface EngineOutcome {
 
 export interface StrykerJsDeps {
   readonly exec: CommandExec;
-  readonly read: ReadText;
+  readonly read: ReadSource;
 }
 
 export const defaultStrykerJsDeps: StrykerJsDeps = {

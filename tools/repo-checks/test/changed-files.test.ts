@@ -8,6 +8,7 @@ import {
   filterMutableTypeScript,
   gitRunner,
   isMutableTypeScript,
+  isFullRun,
   listChangedFiles,
   parseNameList,
   refExists,
@@ -50,9 +51,14 @@ describe("resolveBase", () => {
     expect(calls).toEqual([]);
   });
 
-  it("ignores an empty override", async () => {
+  it("uses the default for an empty override; callers treat that as a full run", async () => {
     const { git } = fakeGit({ originMain: true });
     expect(await resolveBase(git, { MUTATE_BASE: "" })).toBe("origin/main");
+  });
+
+  it("falls back to the default when unset", async () => {
+    const { git } = fakeGit({ originMain: true });
+    expect(await resolveBase(git, { MUTATE_BASE: undefined })).toBe("origin/main");
   });
 
   it("uses origin/main when it exists", async () => {
@@ -77,6 +83,26 @@ describe("listChangedFiles", () => {
     expect(calls).toContainEqual(["diff", "--name-only", "--diff-filter=ACMR", "main...HEAD"]);
     expect(calls).toContainEqual(["diff", "--name-only", "--diff-filter=ACMR", "HEAD"]);
     expect(calls).toContainEqual(["ls-files", "--others", "--exclude-standard"]);
+  });
+});
+
+describe("isFullRun", () => {
+  it("is true only for a present but empty MUTATE_BASE", () => {
+    expect(isFullRun({ MUTATE_BASE: "" })).toBe(true);
+    expect(isFullRun({})).toBe(false);
+    expect(isFullRun({ MUTATE_BASE: undefined })).toBe(false);
+    expect(isFullRun({ MUTATE_BASE: "main" })).toBe(false);
+  });
+
+  it("lists every tracked and untracked file instead of a diff", async () => {
+    const { git, calls } = fakeGit({
+      originMain: true,
+      outputs: { "ls-files": "src/b.ts\nsrc/a.ts\n", diff: "src/ignored.ts\n" },
+    });
+    expect(await listChangedFiles(git, { MUTATE_BASE: "" })).toEqual(["src/a.ts", "src/b.ts"]);
+    expect(calls).toContainEqual(["ls-files"]);
+    expect(calls).toContainEqual(["ls-files", "--others", "--exclude-standard"]);
+    expect(calls.some((c) => c[0] === "diff")).toBe(false);
   });
 });
 
