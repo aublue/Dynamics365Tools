@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT
-/* eslint-disable @typescript-eslint/unbound-method -- handler lists name script methods; the loader calls them with the script as `this` */
 import { D365Error, D365Exception } from "@d365tools/errors";
 import { translationKey } from "@d365tools/i18n";
 import { SaveMode } from "@d365tools/xrm-fake";
@@ -19,6 +18,7 @@ import {
 } from "../src/index.ts";
 import {
   Account,
+  CORRELATION_ID,
   Trace,
   TracingScript,
   account_creditLimitTooHigh,
@@ -216,12 +216,22 @@ describe("error isolation", () => {
       {
         level: "error",
         message: LogKeys.handlerFailed,
-        context: { script: "Failing", event: "onLoad", error: new Error("load failed") },
+        context: {
+          correlationId: CORRELATION_ID,
+          script: "Failing",
+          event: "onLoad",
+          error: new Error("load failed"),
+        },
       },
       {
         level: "error",
         message: LogKeys.handlerFailed,
-        context: { script: "Failing", event: "onChange", error: new Error("change failed") },
+        context: {
+          correlationId: CORRELATION_ID,
+          script: "Failing",
+          event: "onChange",
+          error: new Error("change failed"),
+        },
       },
     ]);
   });
@@ -242,7 +252,7 @@ describe("error isolation", () => {
       {
         level: "warn",
         message: LogKeys.handlerSkipped,
-        context: { script: "DependsOnSilent", event: "onLoad" },
+        context: { correlationId: CORRELATION_ID, script: "DependsOnSilent", event: "onLoad" },
       },
     ]);
   });
@@ -311,7 +321,11 @@ describe("onSave", () => {
       {
         level: "info",
         message: LogKeys.saveCanceled,
-        context: { script: "Check", key: "account.creditLimitTooHigh" },
+        context: {
+          correlationId: CORRELATION_ID,
+          script: "Check",
+          key: "account.creditLimitTooHigh",
+        },
       },
     ]);
   });
@@ -340,7 +354,7 @@ describe("onSave", () => {
     expect(logger.entries[1]).toEqual({
       level: "info",
       message: LogKeys.saveCanceled,
-      context: { script: "Check", key: undefined },
+      context: { correlationId: CORRELATION_ID, script: "Check", key: undefined },
     });
 
     const third = await form.triggerSave();
@@ -369,6 +383,7 @@ describe("onSave", () => {
       `info ${LogKeys.saveCanceled} Broken`,
     ]);
     expect(logger.entries[0]?.context).toEqual({
+      correlationId: CORRELATION_ID,
       script: "Broken",
       event: "onSave",
       error: new Error("boom"),

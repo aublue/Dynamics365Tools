@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import type { Class } from "@d365tools/di";
 import { defineEntry, translationKey } from "@d365tools/i18n";
 import { BufferingLogger, type ILogger } from "@d365tools/logging";
 import { createFormContext, type FakeFormContext, type FormSpec } from "@d365tools/xrm-fake";
@@ -9,6 +10,7 @@ import {
   type FormEntry,
   type FormEntryConfig,
   type FormScriptClass,
+  type IFormScript,
   type FormTypeBase,
 } from "../src/index.ts";
 
@@ -27,6 +29,9 @@ export const Account = {
   Controls: { HeaderName: "header_name", Contacts: "contacts" },
   Tabs: { General: "general", Details: "details" },
 } as const;
+
+/** Correlation id of every form load started through the harness. */
+export const CORRELATION_ID = "correlation-1";
 
 export const ACCOUNT_ID = "7d2b9f4e-1c3a-4e5f-9a8b-0c1d2e3f4a5b";
 
@@ -88,6 +93,24 @@ export class TestLogger extends BufferingLogger {
   }
 }
 
+/** A script class as tests write it, without the `scriptName` the entry types require. */
+export type TestScriptClass = Class<IFormScript<AccountMainFormContext>>;
+
+/**
+ * Gives test scripts their class name as `scriptName` (unless they declare their own), as every
+ * production script must. Returns the same classes.
+ */
+export function named(
+  scripts: readonly TestScriptClass[],
+): FormScriptClass<AccountMainFormContext>[] {
+  return scripts.map((script) => {
+    if (!Object.hasOwn(script, "scriptName")) {
+      Object.defineProperty(script, "scriptName", { value: script.name });
+    }
+    return script as FormScriptClass<AccountMainFormContext>;
+  });
+}
+
 export interface Harness {
   readonly form: FakeFormContext;
   readonly logger: TestLogger;
@@ -99,7 +122,7 @@ export interface Harness {
 
 /** Builds a form with an entry for the given scripts, a buffering logger and a shared trace. */
 export function harness(
-  scripts: readonly FormScriptClass<AccountMainFormContext>[],
+  scripts: readonly TestScriptClass[],
   options: Partial<FormEntryConfig<AccountMainFormContext>> = {},
   spec: Partial<FormSpec> = {},
 ): Harness {
@@ -107,8 +130,9 @@ export function harness(
   const logger = new TestLogger();
   const trace = new Trace();
   const onLoad = createFormEntry<AccountMainFormContext>({
-    scripts,
+    scripts: named(scripts),
     logger,
+    createCorrelationId: () => CORRELATION_ID,
     translations: [account_creditLimitTooHigh],
     ...options,
     services: [bindValue(Trace, trace), ...(options.services ?? [])],

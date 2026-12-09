@@ -11,7 +11,7 @@ import {
   type ConsoleSink,
   type IOnLoad,
 } from "../src/index.ts";
-import { accountForm, type AccountMainFormContext } from "./fixtures.ts";
+import { accountForm, named, type AccountMainFormContext } from "./fixtures.ts";
 
 function recordingSink(): { sink: ConsoleSink; lines: unknown[][] } {
   const lines: unknown[][] = [];
@@ -141,10 +141,15 @@ describe("ConsoleLogger", () => {
     }
     const debug = vi.spyOn(console, "debug").mockImplementation(() => undefined);
     vi.stubGlobal("location", { search: "?d365tools.log=debug" });
-    const onLoad = createFormEntry<AccountMainFormContext>({ scripts: [Noisy] });
+    const onLoad = createFormEntry<AccountMainFormContext>({
+      scripts: named([Noisy]),
+      createCorrelationId: () => "load-7",
+    });
 
     void accountForm().triggerLoad({ handlers: [onLoad] });
 
-    expect(debug.mock.calls).toEqual([["[d365tools] formRuntime.order", { scripts: ["Noisy"] }]]);
+    expect(debug.mock.calls).toEqual([
+      ["[d365tools] formRuntime.order", { correlationId: "load-7", scripts: ["Noisy"] }],
+    ]);
   });
 });

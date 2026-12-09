@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-/* eslint-disable @typescript-eslint/unbound-method -- handler lists name script methods; the loader calls them with the script as `this` */
+import type { FakeProcessFlow } from "@d365tools/xrm-fake";
 import { describe, expect, it } from "vitest";
 import {
   LogKeys,
@@ -8,6 +8,7 @@ import {
   type FieldHandlers,
   type FormEventContext,
   type FormScriptHandlers,
+  type StageChangeEventContext,
   type IOnChange,
   type IOnLookupTagClick,
   type IOnOutputChange,
@@ -29,6 +30,7 @@ import {
   Account,
   TracingScript,
   harness,
+  CORRELATION_ID,
   later,
   settle,
   type AccountMainFormContext,
@@ -133,7 +135,7 @@ describe("field handler lists", () => {
       {
         level: "warn",
         message: LogKeys.elementMissing,
-        context: { event: "onChange", name: "creditlimit" },
+        context: { correlationId: CORRELATION_ID, event: "onChange", name: "creditlimit" },
       },
     ]);
   });
@@ -224,10 +226,26 @@ describe("control, tab and subgrid handler lists", () => {
     await load();
 
     expect(logger.entries.map((entry) => [entry.level, entry.message, entry.context])).toEqual([
-      ["warn", LogKeys.elementMissing, { event: "onOutputChange", name: "header_name" }],
-      ["warn", LogKeys.elementMissing, { event: "onSubgridLoad", name: "contacts" }],
-      ["warn", LogKeys.elementMissing, { event: "onTabStateChange", name: "details" }],
-      ["warn", LogKeys.elementMissing, { event: "onTabStateChange", name: "general" }],
+      [
+        "warn",
+        LogKeys.elementMissing,
+        { correlationId: CORRELATION_ID, event: "onOutputChange", name: "header_name" },
+      ],
+      [
+        "warn",
+        LogKeys.elementMissing,
+        { correlationId: CORRELATION_ID, event: "onSubgridLoad", name: "contacts" },
+      ],
+      [
+        "warn",
+        LogKeys.elementMissing,
+        { correlationId: CORRELATION_ID, event: "onTabStateChange", name: "details" },
+      ],
+      [
+        "warn",
+        LogKeys.elementMissing,
+        { correlationId: CORRELATION_ID, event: "onTabStateChange", name: "general" },
+      ],
     ]);
   });
 
@@ -260,31 +278,35 @@ describe("control, tab and subgrid handler lists", () => {
 });
 
 describe("business process events", () => {
-  type ProcessHandler = (context: Xrm.Events.EventContext) => unknown;
+  const PROCESS = {
+    id: "qualify",
+    name: "Qualify",
+    stages: [
+      { id: "lead", name: "Lead" },
+      { id: "propose", name: "Propose" },
+    ],
+  };
   const PROCESS_EVENTS = {
-    onPreStageChange: "addOnPreStageChange",
-    onStageChange: "addOnStageChange",
-    onStageSelected: "addOnStageSelected",
-    onPreProcessStatusChange: "addOnPreProcessStatusChange",
-    onProcessStatusChange: "addOnProcessStatusChange",
+    onPreStageChange: (process: FakeProcessFlow) => process.triggerPreStageChange(),
+    onStageChange: (process: FakeProcessFlow) => {
+      process.triggerStageChange();
+    },
+    onStageSelected: (process: FakeProcessFlow) => {
+      process.triggerStageSelected("propose");
+    },
+    onPreProcessStatusChange: (process: FakeProcessFlow) => process.triggerPreProcessStatusChange(),
+    onProcessStatusChange: (process: FakeProcessFlow) => {
+      process.triggerProcessStatusChange();
+    },
   } as const;
   type ProcessEvent = keyof typeof PROCESS_EVENTS;
-
-  /**
-   * The fake has no business process API yet, so the registration methods are recorded on its
-   * `data.process` placeholder here.
-   */
-  function recordProcessHandlers(process: object): Map<string, ProcessHandler[]> {
-    const registered = new Map<string, ProcessHandler[]>();
-    for (const method of Object.values(PROCESS_EVENTS)) {
-      Object.assign(process, {
-        [method]: (handler: ProcessHandler) => {
-          registered.set(method, [...(registered.get(method) ?? []), handler]);
-        },
-      });
-    }
-    return registered;
-  }
+  const REGISTRATIONS = {
+    onPreStageChange: "preStageChangeHandlers",
+    onStageChange: "stageChangeHandlers",
+    onStageSelected: "stageSelectedHandlers",
+    onPreProcessStatusChange: "preStatusChangeHandlers",
+    onProcessStatusChange: "statusChangeHandlers",
+  } as const;
 
   function processScript(
     event: ProcessEvent,
@@ -301,32 +323,48 @@ describe("business process events", () => {
     return ProcessScript;
   }
 
-  it.each(Object.entries(PROCESS_EVENTS) as [ProcessEvent, string][])(
-    "registers %s through %s only",
-    async (event, method) => {
+  it.each(Object.keys(PROCESS_EVENTS) as ProcessEvent[])(
+    "registers %s for its own platform event only",
+    async (event) => {
       const seen: FormEventContext<Form>[] = [];
-      const { form, load, trace } = harness([processScript(event, seen)]);
-      const registered = recordProcessHandlers(form.data.process);
-      const executionContext = form.data.process as unknown as Xrm.Events.EventContext;
+      const { form, load, trace } = harness([processScript(event, seen)], {}, { process: PROCESS });
 
       await load();
-      expect([...registered.keys()]).toEqual([method]);
-      registered.get(method)?.[0]?.(executionContext);
+      const { process } = form.data;
+      const registered = Object.entries(REGISTRATIONS).filter(
+        ([, list]) => process[list].snapshot().length > 0,
+      );
+      expect(registered.map(([name]) => name)).toEqual([event]);
+      PROCESS_EVENTS[event](process);
 
       expect(trace.events).toEqual([event]);
       expect(seen).toHaveLength(1);
       expect(seen[0]?.formContext).toBe(form);
-      expect(seen[0]?.executionContext).toBe(executionContext);
+      expect(seen[0]?.executionContext.getFormContext()).toBe(form);
     },
   );
 
-  it("does not touch the business process when no script handles its events", async () => {
-    const { form, load, logger } = harness([TracingScript as never]);
-    const registered = recordProcessHandlers(form.data.process);
+  it("lets a pre-event handler prevent the stage change", async () => {
+    class Guard extends TracingScript {
+      onPreStageChange(context: StageChangeEventContext<Form>): void {
+        context.executionContext.getEventArgs().preventDefault();
+      }
+    }
+    const { form, load } = harness([Guard], {}, { process: PROCESS });
 
     await load();
 
-    expect(registered.size).toBe(0);
+    expect(form.data.process.triggerPreStageChange().defaultPrevented).toBe(true);
+  });
+
+  it("does not touch the business process when no script handles its events", async () => {
+    const { form, load, logger } = harness([TracingScript as never]);
+
+    await load();
+
+    for (const list of Object.values(REGISTRATIONS)) {
+      expect(form.data.process[list].snapshot()).toEqual([]);
+    }
     expect(logger.entries).toEqual([]);
   });
 });

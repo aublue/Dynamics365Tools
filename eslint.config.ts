@@ -3,6 +3,7 @@ import js from "@eslint/js";
 import { defineConfig } from "eslint/config";
 import powerApps from "@microsoft/eslint-plugin-power-apps";
 import tseslint from "typescript-eslint";
+import { formScriptLintConfig } from "./src/runtime/ts/form-runtime/src/eslint.ts";
 
 const powerAppsRules = Object.fromEntries(
   Object.keys(powerApps.configs.paCheckerHosted.rules).map((name) => [name, "error" as const]),
@@ -46,6 +47,8 @@ export default defineConfig(
       ],
     },
   },
+  // Handler lists name unbound script methods; the runtime tests declare such lists too.
+  formScriptLintConfig(["src/runtime/ts/form-runtime/test/**/*.ts"]),
   {
     // Client-side code (form scripts, web resources, PCF) must pass the Power Apps checker rules.
     files: ["src/runtime/ts/**/*.ts", "templates/**/frontend/**/*.ts"],

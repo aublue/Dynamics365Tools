@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import type { Class } from "@d365tools/di";
 import type { ILogger } from "@d365tools/logging";
 import type {
   DataLoadEventContext,
@@ -26,6 +27,22 @@ export interface HandlerEntry<TName extends string, TContext> {
   readonly fields: readonly TName[];
   readonly handler: (context: TContext, ...params: never[]) => unknown;
   readonly params?: readonly unknown[];
+  /**
+   * Runs the handler once per field during the form's `onLoad`, right after the `onLoad` of its
+   * script. Honored for `onChange` entries only. Set it with {@link runOnLoad}.
+   */
+  readonly runOnLoad?: boolean;
+}
+
+/**
+ * Marks a handler list entry to run once during the form's `onLoad` in addition to its event, for
+ * example to show or hide fields depending on their current value:
+ * `runOnLoad(on([Account.Fields.Name], this.updateDescription))`.
+ */
+export function runOnLoad<TName extends string, TContext>(
+  entry: HandlerEntry<TName, TContext>,
+): HandlerEntry<TName, TContext> {
+  return { ...entry, runOnLoad: true };
 }
 
 /**
@@ -137,6 +154,16 @@ export type FormScriptHandlers<TForm extends FormTypeBase> = Partial<
     IOnPreProcessStatusChange<TForm> &
     IOnProcessStatusChange<TForm>
 >;
+
+/**
+ * The class side of a form script. `scriptName` is required: bundlers minify class names, and the
+ * name appears in every log entry of the script. The runtime falls back to the class name when a
+ * script without `scriptName` is passed anyway (for example from untyped code). Every script
+ * declares its own `scriptName`; a subclass that does not would inherit the name of its parent.
+ */
+export type FormScriptClass<TForm extends FormTypeBase> = Class<IFormScript<TForm>> & {
+  readonly scriptName: string;
+};
 
 /**
  * A form script: a small class with one task that implements only the handlers it needs. The loader

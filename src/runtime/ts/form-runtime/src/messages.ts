@@ -25,4 +25,6 @@ export const LogKeys = {
   loadFailed: "formRuntime.loadFailed",
   saveCanceled: "formRuntime.saveCanceled",
   commandFailed: "formRuntime.commandFailed",
+  saveSlow: "formRuntime.saveSlow",
+  notificationFailed: "formRuntime.notificationFailed",
 } as const;

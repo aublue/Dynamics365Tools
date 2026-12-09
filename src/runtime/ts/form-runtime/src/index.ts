@@ -20,6 +20,7 @@ export type {
 } from "./form-types.ts";
 export type {
   FieldHandlers,
+  FormScriptClass,
   FormScriptHandlers,
   HandlerEntry,
   IFormScript,
@@ -44,11 +45,14 @@ export type {
   SubgridHandlers,
   TabHandlers,
 } from "./form-script.ts";
-export { on } from "./form-script.ts";
+export { on, runOnLoad } from "./form-script.ts";
+export type { IFieldWriter } from "./field-writer.ts";
+export { FieldWriter } from "./field-writer.ts";
 export { Tokens } from "./tokens.ts";
 export type { RuntimeOptions, ServiceBinding, ServiceRegistration } from "./services.ts";
 export { bindClass, bindFactory, bindValue } from "./services.ts";
-export type { FormEntry, FormEntryConfig, FormScriptClass } from "./form-entry.ts";
+export type { FormEntry, FormEntryConfig } from "./form-entry.ts";
+export { DEFAULT_SAVE_WARNING_MS } from "./form-entry.ts";
 export { LOAD_NOTIFICATION_ID, createFormEntry } from "./form-entry.ts";
 export { SAVE_NOTIFICATION_ID } from "./lifecycle.ts";
 export type { CommandConfig, CommandContext, ICommand } from "./command.ts";

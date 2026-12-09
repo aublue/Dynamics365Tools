@@ -22,6 +22,15 @@ export function guard(run: () => unknown, onError: (error: unknown) => void): un
   }
 }
 
+/** Calls `then` once `value` is done: at once, or after the promise settles. Returns `value` or the chained promise. */
+export function afterwards(value: unknown, then: () => void): unknown {
+  if (isThenable(value)) {
+    return Promise.resolve(value).then(then);
+  }
+  then();
+  return value;
+}
+
 /**
  * Runs the steps one after another. A step that returns a promise is awaited before the next one
  * starts. As long as no step is asynchronous everything happens synchronously, which events such

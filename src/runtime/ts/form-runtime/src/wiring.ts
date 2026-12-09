@@ -112,19 +112,72 @@ function registerFormEvent(session: FormSession, event: FormEventName): void {
   }
 }
 
-type Binding = Pick<Call, "script"> & { readonly entry: AnyEntry };
+/** A handler list entry bound to its script. */
+interface Binding {
+  readonly script: ScriptRef;
+  /** Calls the handler with the script as `this`, the context and the entry's `params`. */
+  readonly invoke: (context: object) => unknown;
+}
+
+/**
+ * Binds the handler of a list entry to its script explicitly. Lists name unbound methods
+ * (`this.updateDescription`), so the loader, not the list, decides what `this` is.
+ */
+function bindEntry(script: ScriptRef, entry: AnyEntry): Binding {
+  const handler = (entry.handler as Method).bind(script.instance);
+  const params = entry.params ?? [];
+  return { script, invoke: (context) => handler(context, ...params) };
+}
 
 /** Handler list entries of all scripts per part name, in run order, then list order. */
 function bindingsByName(session: FormSession, event: ElementEventName): Map<string, Binding[]> {
   const byName = new Map<string, Binding[]>();
   for (const script of session.scripts) {
     for (const entry of (script.instance[event] ?? []) as readonly AnyEntry[]) {
+      const binding = bindEntry(script, entry);
       for (const name of entry.fields) {
-        byName.set(name, [...(byName.get(name) ?? []), { script, entry }]);
+        byName.set(name, [...(byName.get(name) ?? []), binding]);
       }
     }
   }
   return byName;
+}
+
+function elementContext(
+  session: FormSession,
+  executionContext: Xrm.Events.EventContext,
+  name: string,
+  element: unknown,
+): object {
+  return { formContext: session.formContext, executionContext, name, element };
+}
+
+/**
+ * Calls of the `onChange` entries of a script that are flagged `runOnLoad`: one per column that
+ * exists on the form, in list order. Missing columns were already reported at registration.
+ */
+export function runOnLoadCalls(
+  session: FormSession,
+  script: ScriptRef,
+  executionContext: Xrm.Events.EventContext,
+): Call[] {
+  const { find } = ELEMENT_EVENTS.onChange;
+  return ((script.instance.onChange ?? []) as readonly AnyEntry[])
+    .filter((entry) => entry.runOnLoad === true)
+    .flatMap((entry) => {
+      const binding = bindEntry(script, entry);
+      return entry.fields.flatMap((name) => {
+        const element = find(session.formContext, name);
+        return element === null
+          ? []
+          : [
+              {
+                script,
+                run: () => binding.invoke(elementContext(session, executionContext, name, element)),
+              },
+            ];
+      });
+    });
 }
 
 function registerElementEvent(session: FormSession, event: ElementEventName): void {
@@ -138,14 +191,9 @@ function registerElementEvent(session: FormSession, event: ElementEventName): vo
     add(element, (executionContext) =>
       runIsolated(
         event,
-        bindings.map(({ script, entry }) => ({
+        bindings.map(({ script, invoke }) => ({
           script,
-          run: () =>
-            (entry.handler as Method).call(
-              script.instance,
-              { formContext: session.formContext, executionContext, name, element },
-              ...(entry.params ?? []),
-            ),
+          run: () => invoke(elementContext(session, executionContext, name, element)),
         })),
       ),
     );

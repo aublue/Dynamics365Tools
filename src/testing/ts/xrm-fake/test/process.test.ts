@@ -52,11 +52,15 @@ describe("process data", () => {
 
     expect(() => process.getActiveProcess()).toThrow(XrmFakeError);
     expect(() => process.getActiveStage()).toThrow(/stage ''/);
-    expect(() => process.setActiveStage("x")).toThrow(/not supported/);
+    expect(() => {
+      process.setActiveStage("x");
+    }).toThrow(/not supported/);
   });
 
   it("rejects an unknown stage", () => {
-    expect(() => processForm().data.process.triggerStageSelected("nope")).toThrow(/stage 'nope'/);
+    expect(() => {
+      processForm().data.process.triggerStageSelected("nope");
+    }).toThrow(/stage 'nope'/);
   });
 });
 

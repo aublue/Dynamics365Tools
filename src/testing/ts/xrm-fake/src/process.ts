@@ -40,7 +40,7 @@ class FakeStage implements Xrm.ProcessFlow.Stage {
   ) {}
 
   public getCategory(): { getValue(): XrmEnum.StageCategory } {
-    return { getValue: () => (this.spec.category ?? 0) as XrmEnum.StageCategory };
+    return { getValue: () => this.spec.category ?? 0 };
   }
 
   public getEntityName(): string {
@@ -115,17 +115,19 @@ export class FakeProcessManager {
     spec: ProcessSpec | undefined,
     entityName: string,
   ) {
-    this.activeId = spec?.activeStage ?? spec?.stages[0]?.id;
+    const stages = spec?.stages ?? [];
+    this.activeId = spec?.activeStage ?? stages[0]?.id;
     this.selectedId = this.activeId;
     this.status = spec?.status ?? "active";
     this.stages = new FakeItemCollection<Xrm.ProcessFlow.Stage>(
       byId,
-      (spec?.stages ?? []).map(
-        (stage) => new FakeStage(stage, entityName, () => stage.id === this.activeId),
-      ),
+      stages.map((stage) => new FakeStage(stage, entityName, () => stage.id === this.activeId)),
     );
-    this.process =
-      spec === undefined ? undefined : new FakeProcess(spec, this.stages, () => this.status);
+    this.process = this.createProcess(spec);
+  }
+
+  private createProcess(spec: ProcessSpec | undefined): FakeProcess | undefined {
+    return spec === undefined ? undefined : new FakeProcess(spec, this.stages, () => this.status);
   }
 
   public getActiveProcess(): Xrm.ProcessFlow.Process {
@@ -157,7 +159,7 @@ export class FakeProcessManager {
   }
 
   public addOnStageSelected(handler: Xrm.Events.ContextSensitiveHandler): void {
-    this.stageSelectedHandlers.add(handler as Xrm.Events.StageSelectedEventHandler);
+    this.stageSelectedHandlers.add(handler);
   }
 
   public removeOnStageSelected(handler: Xrm.Events.StageSelectedEventHandler): void {

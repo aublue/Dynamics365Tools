@@ -24,9 +24,13 @@ On the first OnLoad of a form instance the loader creates the scripts, registers
 runs `onLoad`, then `onDataLoad`. Further OnLoad events of the same form instance (the platform
 raises OnLoad again after a save or refresh) are ignored, so nothing is registered twice. Later data
 loads reach `onDataLoad` through the data OnLoad event with the state 2 (save) or 3 (refresh).
+`onDataLoad` runs at most once per data load: when the first OnLoad itself has the state 2 or 3,
+the entry runs `onDataLoad` for it, and the first data OnLoad event with that same state (the
+event of that load) is consumed instead of running it again; every later event runs it.
 
 A failure while starting (dependency cycle, missing registration, failing constructor) is logged and
-shown as a form notification; the form stays usable. `verifyFormEntry(config)` checks a
+shown as a form notification; the form stays usable. Reporting never throws: if the translator
+fails, the notification shows the plain message key, and a failing notification is only logged. `verifyFormEntry(config)` checks a
 configuration for cycles and missing registrations without a form; call it in a unit test per entry.
 
 ## Form scripts
@@ -37,6 +41,7 @@ never call `addOnChange`, `addOnSave` and so on themselves, and never touch the 
 
 ```ts
 export class AddressScript implements IOnLoad<Form>, IOnSave<Form>, IOnChange<Form> {
+  static readonly scriptName = "AddressScript";
   static readonly inject = [Tokens.Logger, AccountServiceToken] as const;
   constructor(
     readonly logger: ILogger,
@@ -46,6 +51,7 @@ export class AddressScript implements IOnLoad<Form>, IOnSave<Form>, IOnChange<Fo
   readonly onChange: FieldHandlers<Form> = [
     on([Account.Fields.Name, Account.Fields.Address1_Line1], this.updateDescription),
     on([Account.Fields.ParentAccountId], this.loadParentData, true),
+    runOnLoad(on([Account.Fields.CreditLimit], this.updateLimitVisibility)),
   ];
 
   onLoad(context: LoadEventContext<Form>): Promise<void> { ... }
@@ -68,12 +74,33 @@ export class AddressScript implements IOnLoad<Form>, IOnSave<Form>, IOnChange<Fo
 | Subgrids         | `onSubgridLoad` (list)                                                                                      |
 | Business process | `onPreStageChange`, `onStageChange`, `onStageSelected`, `onPreProcessStatusChange`, `onProcessStatusChange` |
 
+Every script declares `static scriptName`. The name appears in all log entries of the script, and
+bundlers minify class names; the entry types therefore require it (`FormScriptClass`). Without one
+the runtime falls back to the class name. A subclass declares its own.
+
 List handlers are entries `{ fields, handler, params }` created with `on(fields, handler, ...params)`.
 `fields` accepts only names of the form type, `params` is checked against the handler signature, and
-the loader calls the handler with the script as `this`. A part that is missing on the form is logged
+the loader binds the handler to its script before calling it, so `this` is the script. A part that is missing on the form is logged
 as a warning and skipped.
 
-`setValue` does not raise OnChange on the platform, and the loader does not change that.
+`runOnLoad(on(...))` additionally runs an `onChange` entry once per column while the form loads,
+right after the `onLoad` of its script (skipped when that `onLoad` failed), for example to show or
+hide fields depending on the current value.
+
+Handler lists name methods without calling them (`this.updateDescription`). That is the project
+style, and the loader binds every handler to its script, so the TypeScript ESLint rule
+`@typescript-eslint/unbound-method` is a false positive there. The shareable config turns it off
+only for form-script files and keeps it on elsewhere:
+
+```ts
+// eslint.config.ts
+import { formScriptLintConfig } from "@d365tools/form-runtime/eslint";
+export default [...other, formScriptLintConfig()]; // **/*.script.ts and **/form-scripts/**
+```
+
+`setValue` does not raise OnChange on the platform, and the loader does not change that. Inject
+`Tokens.FieldWriter` (`IFieldWriter<Form>`) and call `setAndNotify(name, value)` to set a value and
+raise OnChange, so dependent handlers run without ordering tricks.
 
 ## Order and errors
 
@@ -107,6 +134,7 @@ Every form instance and every command call gets its own container. Built-in toke
 | `Tokens.Translator`                             | `ITranslator` in the language of the user                  |
 | `Tokens.WebApi`                                 | the platform `Xrm.WebApi`                                  |
 | `Tokens.UserSettings`                           | `Xrm.UserSettings`                                         |
+| `Tokens.FieldWriter`                            | `IFieldWriter`: `setAndNotify` (form scripts only)         |
 | `Tokens.PrimaryControl`                         | primary control of a command (commands only)               |
 
 `services` lists classes (registered as their own key) and bindings created with `bindClass`,
@@ -118,6 +146,15 @@ Scripts log through the injected `ILogger`. `ConsoleLogger` is the only code tha
 console. Its level defaults to `warn` and is raised with the query string parameter
 `d365tools.log=debug` or the local storage item `d365tools.log`. At `debug` the loader logs the run
 order of the scripts. Log messages are keys (`LogKeys`); details are in the context object.
+
+Every form load gets a correlation id (a random UUID, or `createCorrelationId` of the entry
+configuration). It is added as `correlationId` to the context of every log entry that goes through
+the injected logger, so the entries of one load can be followed in the console and in telemetry.
+
+The time of every `onSave` handler is measured. When all handlers together take longer than
+`saveWarningMs` of the entry configuration (default 2000 ms), a warning `formRuntime.saveSlow` with
+the total and the time per script is logged, because the platform limits asynchronous save handlers
+to 10 seconds. The `clock` option replaces `performance.now()` in tests.
 
 ## Commands
 

@@ -23,7 +23,9 @@ import {
   TracingScript,
   accountForm,
   account_creditLimitTooHigh,
+  CORRELATION_ID,
   harness,
+  named,
   later,
   logLines,
   type AccountMainFormContext,
@@ -207,7 +209,10 @@ describe("createFormEntry: loading", () => {
     await load();
 
     expect(logger.debugEntries).toEqual([
-      { message: LogKeys.order, context: { scripts: ["SecondScript", "FirstScript"] } },
+      {
+        message: LogKeys.order,
+        context: { correlationId: CORRELATION_ID, scripts: ["SecondScript", "FirstScript"] },
+      },
     ]);
   });
 });
@@ -353,7 +358,10 @@ describe("createFormEntry: start failures", () => {
 
   it("needs no application translations for its own messages", async () => {
     const form = accountForm();
-    const onLoad = createFormEntry<Form>({ scripts: [CycleA, CycleB], logger: new TestLogger() });
+    const onLoad = createFormEntry<Form>({
+      scripts: named([CycleA, CycleB]),
+      logger: new TestLogger(),
+    });
 
     await form.triggerLoad({ handlers: [onLoad] });
 

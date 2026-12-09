@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT
-/* eslint-disable @typescript-eslint/unbound-method -- handler lists name script methods; the loader calls them with the script as `this` */
 import { DiError, createToken } from "@d365tools/di";
 import type { ILogger } from "@d365tools/logging";
 import { describe, expect, it } from "vitest";
@@ -18,7 +17,7 @@ import {
   type IOnChange,
   type IOnLoad,
 } from "../src/index.ts";
-import { Account, Trace, TracingScript, type AccountMainFormContext } from "./fixtures.ts";
+import { Account, Trace, TracingScript, named, type AccountMainFormContext } from "./fixtures.ts";
 
 type Form = AccountMainFormContext;
 
@@ -86,7 +85,7 @@ describe("verifyFormEntry", () => {
     ];
 
     expect(() => {
-      verifyFormEntry<Form>({ scripts: [OwnerScript, AddressScript], services });
+      verifyFormEntry<Form>({ scripts: named([OwnerScript, AddressScript]), services });
     }).not.toThrow();
     expect(created).toBe(false);
   });
@@ -101,7 +100,7 @@ describe("verifyFormEntry", () => {
     (A as { runsAfter: readonly unknown[] }).runsAfter = [B];
 
     const error = failure(() => {
-      verifyFormEntry<Form>({ scripts: [A, B], services: [Trace] });
+      verifyFormEntry<Form>({ scripts: named([A, B]), services: [Trace] });
     });
 
     expect(error.key).toBe("di.cycle");
@@ -109,7 +108,7 @@ describe("verifyFormEntry", () => {
 
   it("reports a dependency of a script that is not registered", () => {
     const error = failure(() => {
-      verifyFormEntry<Form>({ scripts: [AddressScript] });
+      verifyFormEntry<Form>({ scripts: named([AddressScript]) });
     });
 
     expect(error.key).toBe("di.missingRegistration");
@@ -120,7 +119,7 @@ describe("verifyFormEntry", () => {
   it("reports a script class that is injected but not part of the form", () => {
     const error = failure(() => {
       verifyFormEntry<Form>({
-        scripts: [OwnerScript],
+        scripts: named([OwnerScript]),
         services: [bindValue(Trace, new Trace())],
       });
     });
@@ -131,12 +130,12 @@ describe("verifyFormEntry", () => {
   it("reports a missing dependency of a service class", () => {
     const viaBinding = failure(() => {
       verifyFormEntry<Form>({
-        scripts: [],
+        scripts: named([]),
         services: [bindClass(AccountService, WebApiAccountService)],
       });
     });
     const viaClass = failure(() => {
-      verifyFormEntry<Form>({ scripts: [], services: [WebApiAccountService] });
+      verifyFormEntry<Form>({ scripts: named([]), services: [WebApiAccountService] });
     });
 
     expect(viaBinding.params).toEqual({ token: "Clock", path: ["WebApiAccountService"] });
@@ -194,7 +193,7 @@ describe("types", () => {
 
     expect(() => {
       // @ts-expect-error -- a script of another form is rejected
-      verifyFormEntry<Form>({ scripts: [ContactScript] });
+      verifyFormEntry<Form>({ scripts: named([ContactScript]) });
     }).not.toThrow();
   });
 });
