@@ -86,7 +86,8 @@ async function listAllFiles(git: GitRunner): Promise<string[]> {
 }
 
 const MUTABLE_TS = /^(?:src|tools|templates)\/.+\.ts$/;
-const EXCLUDED_TS = /(?:\.d\.ts|\.test\.ts)$|(?:^|\/)(?:tests?|generated|node_modules)\//;
+const EXCLUDED_TS =
+  /(?:\.d\.ts|\.test\.ts)$|(?:^|\/)vitest\.config\.ts$|(?:^|\/)(?:tests?|generated|node_modules)\//;
 
 /** Whether a repo-relative path is hand-written TypeScript production code subject to mutation. */
 export function isMutableTypeScript(path: string): boolean {

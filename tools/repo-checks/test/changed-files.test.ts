@@ -111,6 +111,7 @@ describe("isMutableTypeScript", () => {
     "src/runtime/ts/logging/src/logger.ts",
     "tools/repo-checks/src/runner.ts",
     "templates/plugin/src/main.ts",
+    "src/x/my-vitest.config.ts",
   ])("accepts %s", (path) => {
     expect(isMutableTypeScript(path)).toBe(true);
   });
@@ -121,6 +122,8 @@ describe("isMutableTypeScript", () => {
     "tools/repo-checks/test/fixtures/a.ts",
     "tests/x/a.ts",
     "src/x/types.d.ts",
+    "src/runtime/ts/i18n/vitest.config.ts",
+    "tools/repo-checks/vitest.config.ts",
     "src/x/generated/model.ts",
     "src/x/node_modules/p/a.ts",
     "scripts/check.ts",
