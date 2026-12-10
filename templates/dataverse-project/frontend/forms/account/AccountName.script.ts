@@ -21,7 +21,9 @@ export class AccountNameScript implements IOnLoad<AccountMainForm>, IOnChange<Ac
   readonly onChange: FieldHandlers<AccountMainForm> = [on([AccountFields.Name], this.trim)];
 
   onLoad(context: LoadEventContext<AccountMainForm>): void {
-    const attribute = context.formContext.getAttribute<Xrm.Attributes.StringAttribute>("name");
+    const attribute = context.formContext.getAttribute<Xrm.Attributes.StringAttribute>(
+      AccountFields.Name,
+    );
     if (attribute !== null) {
       this.trimAttribute(attribute);
     }
