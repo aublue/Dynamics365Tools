@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net462;net11.0</TargetFrameworks>
+    <RootNamespace>D365Tools.Testing</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageId>D365Tools.Testing</PackageId>
+    <Description>Test doubles for Dataverse plug-ins: execution context builder, service provider, tracing recorder.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="D365Tools.Testing.Tests" />
+  </ItemGroup>
+
+  <!-- The Xrm SDK flavour follows the target framework; never both in one graph. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
+    <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != 'net462'">
+    <PackageReference Include="Microsoft.PowerPlatform.Dataverse.Client" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\runtime\dotnet\D365Tools.Runtime.Errors\D365Tools.Runtime.Errors.csproj" />
+  </ItemGroup>
+
+</Project>

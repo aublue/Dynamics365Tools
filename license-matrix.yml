@@ -126,3 +126,15 @@ exceptions:
     package: Microsoft.PowerApps.CLI.Tool
     license: LicenseRef-MS-PAC
     justification: Proprietary Microsoft tool (pac), used for development only and never shipped.
+  - ecosystem: nuget
+    package: System.Buffers
+    license: MIT
+    justification: Declares only a license URL (dotnet/corefx LICENSE.TXT, MIT; the package ships that file). Transitive dependency of Microsoft.CrmSdk.CoreAssemblies on net462.
+  - ecosystem: nuget
+    package: System.Memory
+    license: MIT
+    justification: Declares only a license URL (dotnet/corefx LICENSE.TXT, MIT; the package ships that file). Transitive dependency of Microsoft.CrmSdk.CoreAssemblies on net462.
+  - ecosystem: nuget
+    package: System.Numerics.Vectors
+    license: MIT
+    justification: Declares only a license URL (dotnet/corefx LICENSE.TXT, MIT; the package ships that file). Transitive dependency of Microsoft.CrmSdk.CoreAssemblies on net462.
