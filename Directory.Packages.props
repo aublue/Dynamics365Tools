@@ -26,6 +26,10 @@
     <!-- Transitive pins: patched versions of packages that Dataverse.Client pulls in. -->
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
     <PackageVersion Include="System.Security.Cryptography.Xml" Version="11.0.1" />
+    <!-- Transitive pins: the plug-in SDK pulls in old versions without a license expression on net462. -->
+    <PackageVersion Include="System.Buffers" Version="4.6.1" />
+    <PackageVersion Include="System.Memory" Version="4.6.3" />
+    <PackageVersion Include="System.Numerics.Vectors" Version="4.6.1" />
   </ItemGroup>
 
 </Project>

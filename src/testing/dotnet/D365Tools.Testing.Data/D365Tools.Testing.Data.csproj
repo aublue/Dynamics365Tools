@@ -9,8 +9,9 @@
     <RootNamespace>D365Tools.Testing.Data</RootNamespace>
   </PropertyGroup>
 
+  <!-- Plug-in test projects reference the plug-in SDK themselves; it is not passed on (same as plug-in projects). -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
-    <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" />
+    <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" PrivateAssets="all" />
     <Reference Include="System.ServiceModel" />
   </ItemGroup>
 
