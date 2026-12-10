@@ -31,6 +31,7 @@ public sealed class EarlyBoundAnalyzer : DiagnosticAnalyzer
     {
         var entity = context.Compilation.GetTypeByMetadataName(XrmTypeNames.Entity);
         if (entity == null)
+        // Stryker disable once Block : without the type the checker cannot match anything, so reporting stays silent either way.
         {
             // Stryker disable once Statement : without the type the checker cannot match anything, so reporting stays silent either way.
             return;

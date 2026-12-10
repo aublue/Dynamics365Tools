@@ -30,6 +30,7 @@ public sealed class PluginContextAnalyzer : DiagnosticAnalyzer
         var images = context.Compilation.GetTypeByMetadataName(XrmTypeNames.EntityImageCollection);
         // Stryker disable once Logical : both types come from the same assembly, so they are present or missing together.
         if (parameters == null || images == null)
+        // Stryker disable once Block : without the type the checker cannot match anything, so reporting stays silent either way.
         {
             // Stryker disable once Statement : without the type the checker cannot match anything, so reporting stays silent either way.
             return;

@@ -28,6 +28,7 @@ public sealed class ColumnSetAnalyzer : DiagnosticAnalyzer
     {
         var columnSet = context.Compilation.GetTypeByMetadataName(XrmTypeNames.ColumnSet);
         if (columnSet == null)
+        // Stryker disable once Block : without the type the checker cannot match anything, so reporting stays silent either way.
         {
             // Stryker disable once Statement : without the type the checker cannot match anything, so reporting stays silent either way.
             return;

@@ -22,7 +22,7 @@ export const noStringAttributeAccess: Rule.RuleModule = {
           return;
         }
         const method = propertyName(callee);
-        if (METHODS.has(method) && isStringLiteral(node.arguments[0])) {
+        if (method !== undefined && METHODS.has(method) && isStringLiteral(node.arguments[0])) {
           context.report({ node, messageId: "literal", data: { method } });
         }
       },

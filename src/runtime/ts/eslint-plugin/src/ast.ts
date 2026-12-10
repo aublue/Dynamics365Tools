@@ -8,16 +8,16 @@ import type {
   SpreadElement,
 } from "estree";
 
-/**
- * Name of the accessed property for `a.b` and `a["b"]`. Any other access, such as `a[b]`, yields an empty
- * string, which never equals a name the rules look for.
- */
-export function propertyName(node: MemberExpression): string {
+/** Name of the accessed property for `a.b` and `a["b"]`; undefined for any other access, such as `a[b]`. */
+export function propertyName(node: MemberExpression): string | undefined {
   const property = node.property;
   if (property.type === "Identifier") {
-    return node.computed ? "" : property.name;
+    return node.computed ? undefined : property.name;
   }
-  return property.type === "Literal" ? String(property.value) : "";
+  // Stryker disable next-line ConditionalExpression,LogicalOperator: only literals carry a value, so the type test is redundant at runtime and exists for the type checker.
+  return property.type === "Literal" && typeof property.value === "string"
+    ? property.value
+    : undefined;
 }
 
 /** True for `"text"` and for a template literal without placeholders. */

@@ -23,10 +23,11 @@ export const noParentDom: Rule.RuleModule = {
     return {
       MemberExpression(node) {
         const object = node.object;
-        if (object.type !== "Identifier") {
+        const member = propertyName(node);
+        // Stryker disable next-line ConditionalExpression: other objects have no name, which the lookup rejects as well.
+        if (object.type !== "Identifier" || member === undefined) {
           return;
         }
-        const member = propertyName(node);
         if (
           FORBIDDEN.get(object.name)?.has(member) === true &&
           isGlobalReference(context, object)

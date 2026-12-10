@@ -28,6 +28,7 @@ public sealed class PluginForbiddenApiAnalyzer : DiagnosticAnalyzer
     {
         var plugin = context.Compilation.GetTypeByMetadataName(XrmTypeNames.Plugin);
         if (plugin == null)
+        // Stryker disable once Block : without the type the checker cannot match anything, so reporting stays silent either way.
         {
             // Stryker disable once Statement : without the type the checker cannot match anything, so reporting stays silent either way.
             return;
