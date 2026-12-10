@@ -16,6 +16,7 @@
     "**/node_modules/**",
     "**/generated/**",
     "!templates/*/frontend/generated/**",
+    "!templates/*/pcf/*/generated/**",
     "**/coverage/**",
     "**/dist/**",
     "reports",
