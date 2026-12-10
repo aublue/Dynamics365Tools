@@ -22,7 +22,7 @@ internal sealed class FormRule : ISnapshotRule
     private static IEnumerable<(string Code, string Message)> Check(TableMetadata table, FormMetadata form)
     {
         var columns = table.Attributes.Select(attribute => attribute.LogicalName).ToHashSet(StringComparer.Ordinal);
-        var id = Guid.TryParseExact(form.Id, "D", out var parsed) && parsed.ToString("D") == form.Id
+        var id = Guid.TryParseExact(form.Id, "D", out var parsed) && parsed.ToString() == form.Id
             ? []
             : new[] { (DiagnosticCodes.MetadataInvalid, $"The form \"{form.Name}\" has the id \"{form.Id}\", which is not a lower-case GUID.") };
         var unnamed = form.Tabs.Select(tab => (What: "tab", Name: tab.Name))

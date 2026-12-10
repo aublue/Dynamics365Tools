@@ -15,6 +15,7 @@
   "ignorePatterns": [
     "**/node_modules/**",
     "**/generated/**",
+    "!templates/*/frontend/generated/**",
     "**/coverage/**",
     "**/dist/**",
     "reports",

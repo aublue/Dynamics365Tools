@@ -1,4 +1,4 @@
-d365tools.config.json: 56 error(s)
+d365tools.config.json: 57 error(s)
   metadata/tables/account.json: error generator.metadata.invalidName: The table schema name "1Account" is not a valid schema name.
   metadata/tables/account.json: error generator.metadata.invalidName: The entity set name "account set" is not a valid schema name.
   metadata/tables/account.json: error generator.metadata.invalidName: The attribute "Name" is not a valid logical name.
@@ -10,6 +10,7 @@ d365tools.config.json: 56 error(s)
   metadata/tables/account.json: error generator.metadata.invalidName: The relationship "bad many-one" is not a valid schema name.
   metadata/tables/account.json: error generator.metadata.invalidName: The relationship "bad many-many" is not a valid schema name.
   metadata/tables/account.json: error generator.metadata.invalidName: The navigation property of relationship "one_many" "bad nav" is not a valid schema name.
+  metadata/tables/account.json: error generator.metadata.invalidName: The navigation property of relationship "many_one" "bad.nav" is not a valid schema name.
   metadata/tables/account.json: error generator.metadata.invalidName: The navigation property of relationship "many_many" "bad-nav" is not a valid schema name.
   metadata/optionsets.json: error generator.metadata.invalidName: The option set "9bad" is not a valid schema name.
   metadata/customapis.json: error generator.metadata.invalidName: The request parameter of "acme_Broken" "bad name" is not a valid schema name.

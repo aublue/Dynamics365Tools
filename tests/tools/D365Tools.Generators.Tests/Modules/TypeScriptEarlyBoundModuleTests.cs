@@ -199,6 +199,7 @@ public sealed class TypeScriptEarlyBoundModuleTests
     [DataRow("Quick Create", FormType.QuickCreate, "AccountQuickCreateForm")]
     [DataRow("Account", FormType.QuickCreate, "AccountQuickCreateForm")]
     [DataRow("Sales Insights", FormType.Main, "AccountSalesInsightsMainForm")]
+    [DataRow("Main Info", FormType.Main, "AccountMainInfoMainForm")]
     [DataRow("Main", FormType.Main, "AccountMainForm")]
     [DataRow("Main", FormType.QuickCreate, "AccountMainQuickCreateForm")]
     [DataRow("account details", FormType.Main, "AccountDetailsMainForm")]
@@ -240,7 +241,11 @@ public sealed class TypeScriptEarlyBoundModuleTests
         var table = Snapshots.Table("thing", Snapshots.Attribute("parentid", AttributeType.Lookup) with { Targets = ["thing"] }) with
         {
             FormatVersion = 2,
-            ManyToOne = [new ManyToOneMetadata { SchemaName = "thing_parent", ReferencedTable = "thing", ReferencingAttribute = "parentid" }],
+            ManyToOne =
+            [
+                new ManyToOneMetadata { SchemaName = "thing_parent", ReferencedTable = "thing", ReferencingAttribute = "parentid" },
+                new ManyToOneMetadata { SchemaName = "thing_other", ReferencedTable = "thing", ReferencingAttribute = "parentid", NavigationProperty = "parentid_thing" },
+            ],
             OneToMany = [new OneToManyMetadata { SchemaName = "thing_parent", ReferencingTable = "thing", ReferencingAttribute = "parentid", NavigationProperty = "children" }],
             ManyToMany = [new ManyToManyMetadata { SchemaName = "thing_peer", IntersectTable = "thing_peers", OtherTable = "thing", NavigationProperty = "peers" }],
         };
@@ -251,6 +256,8 @@ public sealed class TypeScriptEarlyBoundModuleTests
             content,
             "  NavigationProperties: {\n" +
             "    /** Many-to-one: parentid references thing. */\n" +
+            "    Thing_other: \"parentid_thing\",\n" +
+            "    /** Many-to-one: parentid references thing. */\n" +
             "    Thing_parent: \"parentid\",\n" +
             "    /** One-to-many: rows of thing reference this table through parentid. */\n" +
             "    Thing_parent_2: \"children\",\n" +
@@ -258,6 +265,22 @@ public sealed class TypeScriptEarlyBoundModuleTests
             "    Thing_peer: \"peers\",\n" +
             "  },\n" +
             "} as const;\n");
+    }
+
+    [TestMethod]
+    public void Generate_ColumnsSharingAGlobalChoice_ImportItOnce()
+    {
+        var choice = new OptionSetMetadata { Name = "size", DisplayName = Snapshots.Labels(), Options = [Snapshots.Option(1, "Small")] };
+        var table = Snapshots.Table(
+            "thing",
+            Snapshots.Attribute("a", AttributeType.Picklist) with { OptionSet = "size" },
+            Snapshots.Attribute("b", AttributeType.MultiSelect) with { OptionSet = "size" });
+
+        var files = Generate(new MetadataSnapshot("metadata", [table], [choice], []));
+
+        Assert.AreEqual(1, files["tables/Thing.ts"].Split("import type").Length - 1);
+        AssertContains(files["tables/Thing.ts"], "import type { Size } from \"../optionsets/Size.ts\";\n\n");
+        AssertContains(files["optionsets/Size.ts"], "/** size (global choice size). */\n");
     }
 
     [TestMethod]

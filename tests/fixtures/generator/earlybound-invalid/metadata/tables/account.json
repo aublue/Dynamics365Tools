@@ -270,7 +270,7 @@
       "schemaName": "many_one",
       "referencedTable": "contact",
       "referencingAttribute": "ghost2",
-      "navigationProperty": "ok_nav"
+      "navigationProperty": "bad.nav"
     },
     {
       "schemaName": "many_one",
