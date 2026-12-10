@@ -98,6 +98,6 @@ current rules. The vectors cover every combinator and every regular expression f
 
 - The sandbox smoke test fails or the cold start becomes a problem (cache the engine per thread, or plan B).
 - The generator emits table descriptors (shared with the Web API client) and a typed C# facade per rule set; the
-  hand-written descriptors in the template and the generic `RecordValidator.Validate(Entity)` call are then replaced.
+  hand-written column kinds in the template descriptor (column names already come from the generated `Account.Fields`) and the generic `RecordValidator.Validate(Entity)` call are then replaced.
 - Server messages need the column's display label, which requires translated column labels.
 - A `Validate` Custom API is added.
