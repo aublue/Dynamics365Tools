@@ -34,6 +34,9 @@ export interface ReportProblem {
   readonly status: string;
 }
 
+/** Test project file name convention; other projects below `tests/` (for example sample plug-ins) are fixtures. */
+export const TEST_PROJECT_SUFFIX = ".Tests.csproj";
+
 /** Changed `*.cs` file below `src/` that is hand-written production code. */
 export function isMutableCsFile(file: string): boolean {
   const segments = file.split("/");
@@ -77,7 +80,9 @@ export function planMutationJobs(
   projects: readonly ProjectInfo[],
 ): MutationJob[] {
   const sourcePaths = projects.map((project) => project.path);
-  const tests = projects.filter((project) => project.path.startsWith("tests/"));
+  const tests = projects.filter(
+    (project) => project.path.startsWith("tests/") && project.path.endsWith(TEST_PROJECT_SUFFIX),
+  );
   const grouped = new Map<string, string[]>();
   for (const file of files.filter(isMutableCsFile)) {
     const owner = ownerProject(file, sourcePaths);

@@ -221,6 +221,7 @@
         "dependencies": {
           "D365Tools.Connection": "[1.0.0, )",
           "D365Tools.Generators": "[1.0.0, )",
+          "D365Tools.Registration": "[1.0.0, )",
           "D365Tools.Solutions": "[1.0.0, )",
           "Microsoft.Extensions.DependencyInjection": "[11.0.1, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
@@ -238,6 +239,13 @@
       },
       "d365tools.generators": {
         "type": "Project"
+      },
+      "d365tools.registration": {
+        "type": "Project",
+        "dependencies": {
+          "D365Tools.Runtime.Errors": "[1.0.0, )",
+          "System.Reflection.MetadataLoadContext": "[11.0.1, )"
+        }
       },
       "d365tools.runtime.errors": {
         "type": "Project",
@@ -313,6 +321,12 @@
         "requested": "[3.0.1, )",
         "resolved": "3.0.1",
         "contentHash": "lkqtQZGPFAeKvizrKh+j8VXebU3eKAPLx/Va1mgWuljZ5960DzoaqSoX6rSLxANFAboA0J2Le0Y0We1gXh1Lyw=="
+      },
+      "System.Reflection.MetadataLoadContext": {
+        "type": "CentralTransitive",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "BUl9K6j/c8XeqxwLhvwAKRcU7QyfQe1MJZa34qPP4+glyOGSj7b1WQOM1GIffx6AC9apoLvlpmFhZm+yvzqqRw=="
       },
       "System.Security.Cryptography.Pkcs": {
         "type": "CentralTransitive",

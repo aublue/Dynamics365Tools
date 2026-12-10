@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Reads the registration attributes of a compiled plug-in assembly (without running its code) and writes the
+    deterministic registration manifest. See docs/adr/0041.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>D365Tools.Registration</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="D365Tools.Registration.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Reflection.MetadataLoadContext" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\runtime\dotnet\D365Tools.Runtime.Errors\D365Tools.Runtime.Errors.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="i18n\en.json" LogicalName="D365Tools.Registration.i18n.en.json" />
+  </ItemGroup>
+
+</Project>

@@ -14,5 +14,6 @@ Options:
 Commands:
   auth      Connection profiles and sign-in.
   gen       Run the code generators.
+  plugin    Plug-in registration.
   solution  Work on unpacked solution source and solution zips.
 

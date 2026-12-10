@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Sample plug-in assembly for the registration manifest tests (docs/adr/0041). It is built the way a customer
+    plug-in is built for the sandbox (net462, runtime compiled in from the shared items, registration attributes,
+    analyzers on) and is not a test project. D365Tools.Registration.Tests builds it and reads the output with
+    `dvt plugin manifest`; the expected result is registration.json next to this file.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net462</TargetFramework>
+    <RootNamespace>D365Tools.Samples.Plugins</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>false</IsTestProject>
+    <!-- The assembly version stays fixed; only the file version changes between builds. -->
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\src\runtime\dotnet\D365Tools.Runtime.Errors\D365Tools.Runtime.Errors.csproj" />
+    <ProjectReference Include="..\..\..\..\src\runtime\dotnet\D365Tools.Analyzers\D365Tools.Analyzers.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false"
+                      SetTargetFramework="TargetFramework=netstandard2.0" />
+  </ItemGroup>
+
+  <Import Project="..\..\..\..\src\runtime\dotnet\D365Tools.Runtime.Plugins\D365Tools.Runtime.Plugins.projitems" Label="Shared" />
+  <Import Project="..\..\..\tools\D365Tools.Generators.Tests\Expected\earlybound\generated\earlybound\EarlyBound.projitems" Label="Shared" />
+
+</Project>

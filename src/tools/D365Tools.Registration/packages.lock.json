@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net11.0": {
+      "System.Reflection.MetadataLoadContext": {
+        "type": "Direct",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "BUl9K6j/c8XeqxwLhvwAKRcU7QyfQe1MJZa34qPP4+glyOGSj7b1WQOM1GIffx6AC9apoLvlpmFhZm+yvzqqRw=="
+      },
+      "d365tools.runtime.errors": {
+        "type": "Project",
+        "dependencies": {
+          "D365Tools.Runtime.I18n": "[1.0.0, )"
+        }
+      },
+      "d365tools.runtime.i18n": {
+        "type": "Project"
+      }
+    }
+  }
+}

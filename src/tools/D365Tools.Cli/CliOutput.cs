@@ -46,6 +46,13 @@ internal sealed class CliOutput
         }
     }
 
+    /// <summary>Translates a text, for example the text form of a result.</summary>
+    /// <param name="key">The text key.</param>
+    /// <param name="arguments">The placeholder values.</param>
+    /// <returns>The text.</returns>
+    public string Text(TranslationKey key, params TranslationArgument[] arguments) =>
+        _translator.Translate(key, TranslationArguments.Create(arguments));
+
     /// <summary>Writes a diagnostic line to standard error when <c>--verbose</c> is set.</summary>
     /// <param name="key">The text key.</param>
     /// <param name="arguments">The placeholder values.</param>

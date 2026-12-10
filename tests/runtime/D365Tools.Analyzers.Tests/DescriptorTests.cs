@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using D365Tools.Analyzers.Registration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -20,6 +21,14 @@ public sealed class DescriptorTests
         new ServiceCallInLoopAnalyzer(),
         new StatelessPluginAnalyzer(),
         new PluginForbiddenApiAnalyzer(),
+        new AsyncStepStageAnalyzer(),
+        new FilteringAttributesAnalyzer(),
+        new ImageAvailabilityAnalyzer(),
+        new StepTableAnalyzer(),
+        new DuplicateStepAnalyzer(),
+        new StepOptionsAnalyzer(),
+        new ImageDeclarationAnalyzer(),
+        new RegistrationTargetAnalyzer(),
     ];
 
     private static IEnumerable<DiagnosticDescriptor> All => Analyzers.SelectMany(a => a.SupportedDiagnostics);
@@ -29,7 +38,7 @@ public sealed class DescriptorTests
     {
         var ids = Analyzers.Select(a => a.SupportedDiagnostics.Single().Id).ToArray();
 
-        CollectionAssert.AreEqual(new[] { "D365T001", "D365T002", "D365T003", "D365T004", "D365T005", "D365T006" }, ids);
+        CollectionAssert.AreEqual(new[] { "D365T001", "D365T002", "D365T003", "D365T004", "D365T005", "D365T006", "D365T007", "D365T008", "D365T009", "D365T010", "D365T011", "D365T012", "D365T013", "D365T014" }, ids);
     }
 
     [TestMethod]
@@ -60,6 +69,14 @@ public sealed class DescriptorTests
     [DataRow("D365T004", "one query")]
     [DataRow("D365T005", "readonly")]
     [DataRow("D365T006", "Custom API")]
+    [DataRow("D365T007", "PluginStage.PostOperation")]
+    [DataRow("D365T008", "Remove FilteringAttributes")]
+    [DataRow("D365T009", "Change the image type")]
+    [DataRow("D365T010", "EntityLogicalName")]
+    [DataRow("D365T011", "Remove the duplicate")]
+    [DataRow("D365T012", "{1}")]
+    [DataRow("D365T013", "{1}")]
+    [DataRow("D365T014", "PluginBase")]
     public void Messages_NameTheFix(string id, string fragment)
     {
         var message = All.Single(d => d.Id == id).MessageFormat.ToString(CultureInfo.InvariantCulture);

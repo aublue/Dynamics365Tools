@@ -35,6 +35,8 @@ public sealed class CommandLineTests
     [DataRow("solution-version", new[] { "solution", "version" })]
     [DataRow("solution-mapping", new[] { "solution", "mapping" })]
     [DataRow("solution-normalize-zip", new[] { "solution", "normalize-zip" })]
+    [DataRow("plugin", new[] { "plugin" })]
+    [DataRow("plugin-manifest", new[] { "plugin", "manifest" })]
     public async Task Help_MatchesSnapshot(string snapshot, string[] command)
     {
         using var harness = new CliHarness();

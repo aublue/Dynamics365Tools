@@ -4,6 +4,7 @@ import { basename, join } from "node:path";
 import { complianceSteps } from "./compliance.ts";
 import { assertDotnetCoverage } from "./coverage-gate.ts";
 import { commandStep, type Step } from "./runner.ts";
+import { TEST_PROJECT_SUFFIX } from "./stryker-net.ts";
 
 export const DOTNET_COVERAGE_MINIMUM = 90;
 const SOLUTION = "Dynamics365Tools.slnx";
@@ -18,11 +19,11 @@ export interface TestProject {
   readonly path: string;
 }
 
-/** Finds test projects (`*.csproj`) below `tests/`. */
+/** Finds test projects (`*.Tests.csproj`) below `tests/`; other projects there are fixtures. */
 export async function findTestProjects(repoRoot: string): Promise<TestProject[]> {
   const entries = await readdir(join(repoRoot, "tests"), { withFileTypes: true, recursive: true });
   return entries
-    .filter((entry) => entry.isFile() && entry.name.endsWith(".csproj"))
+    .filter((entry) => entry.isFile() && entry.name.endsWith(TEST_PROJECT_SUFFIX))
     .map((entry) => ({
       name: basename(entry.name, ".csproj"),
       path: join(entry.parentPath, entry.name),

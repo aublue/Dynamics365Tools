@@ -1,0 +1,17 @@
+{
+  "registration": {
+    "assembly": {
+      "invalid": "{path} is not a readable .NET assembly: {reason}",
+      "notFound": "The assembly {path} does not exist. Build the plug-in project first."
+    },
+    "attribute": {
+      "valueUnknown": "{type}: {name} has the unknown value {value}. Use the enum members of the plug-in runtime."
+    },
+    "image": {
+      "stepUnknown": "{type}: the image {image} names the step {step}, which the type does not declare. Use the Name of one of its steps."
+    },
+    "step": {
+      "duplicate": "{type}: the step {step} is declared more than once. Remove the duplicate."
+    }
+  }
+}

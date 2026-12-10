@@ -7,11 +7,18 @@
     "login": {
       "signedIn": "Signed in with profile {name}; the token expires {expiresOn}."
     },
+    "plugin": {
+      "manifest": {
+        "outdated": "{path} differs from the registration attributes; run dvt plugin manifest with --out {path} and commit the result.",
+        "upToDate": "{path} is up to date: {pluginTypes} plug-in type(s), {steps} step(s), {customApis} custom API(s)."
+      }
+    },
     "profile": {
       "exists": "The profile {name} already exists; use --force to replace it."
     },
     "unexpected": "Unexpected error: {reason}",
     "usage": {
+      "checkNeedsOut": "--check compares with a manifest file; pass it with --out.",
       "invalid": "Invalid command line: {reason}",
       "secretReference": "The secret reference is not valid; use env:NAME or keyring:NAME. Secrets are never stored in profiles."
     },

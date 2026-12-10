@@ -24,3 +24,5 @@ tests/fixtures/generator/invalid-files
 **/AnalyzerReleases.*.md
 # Hand-made and pac-written solution fixtures keep their exact bytes (BOM, CRLF).
 tests/fixtures/solutions
+# Registration manifests are written by dvt plugin manifest and compared byte for byte.
+**/registration.json

@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>D365Tools.Registration.Tests</RootNamespace>
+    <RunSettingsFilePath>$(MSBuildProjectDirectory)/coverage.runsettings</RunSettingsFilePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="MSTest.TestFramework" />
+    <PackageReference Include="MSTest.TestAdapter" />
+    <PackageReference Include="coverlet.collector" PrivateAssets="all" />
+    <!-- Compiles small assemblies with unusual registrations that the sample plug-in cannot contain. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\tools\D365Tools.Registration\D365Tools.Registration.csproj" />
+    <!-- Built for net462 as a plug-in is; only its output is used, it is not referenced. -->
+    <ProjectReference Include="..\..\fixtures\plugins\D365Tools.Samples.Plugins\D365Tools.Samples.Plugins.csproj"
+                      ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true"
+                      SetTargetFramework="TargetFramework=net462" OutputItemType="SamplePluginAssembly" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\fixtures\plugins\D365Tools.Samples.Plugins\registration.json" Link="sample-plugins\registration.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\schemas\plugin-registration.schema.json" Link="plugin-registration.schema.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The real attribute sources, compiled into the test assemblies of RegistrationCompiler. -->
+    <None Include="..\..\..\src\runtime\dotnet\D365Tools.Runtime.Plugins\PluginStage.cs;..\..\..\src\runtime\dotnet\D365Tools.Runtime.Plugins\PluginMode.cs;..\..\..\src\runtime\dotnet\D365Tools.Runtime.Plugins\PluginMessage.cs;..\..\..\src\runtime\dotnet\D365Tools.Runtime.Plugins\PluginImages.cs;..\..\..\src\runtime\dotnet\D365Tools.Runtime.Plugins\PluginStepAttribute.cs;..\..\..\src\runtime\dotnet\D365Tools.Runtime.Plugins\PluginImageAttribute.cs;..\..\..\src\runtime\dotnet\D365Tools.Runtime.Plugins\PluginRegistrationTypes.cs;..\..\..\src\runtime\dotnet\D365Tools.Runtime.Plugins\CustomApiAttributes.cs"
+          Link="attribute-sources\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Copies the sample plug-in and the assemblies next to it into the test output. -->
+  <Target Name="CopySamplePlugin" AfterTargets="Build">
+    <PropertyGroup>
+      <_SamplePluginDirectory>@(SamplePluginAssembly->'%(RootDir)%(Directory)')</_SamplePluginDirectory>
+    </PropertyGroup>
+    <ItemGroup>
+      <_SamplePluginFiles Include="$(_SamplePluginDirectory)*.dll" />
+    </ItemGroup>
+    <Error Condition="'@(_SamplePluginFiles)' == ''" Text="The sample plug-in was not built." />
+    <Copy SourceFiles="@(_SamplePluginFiles)" DestinationFolder="$(OutDir)sample-plugins/" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

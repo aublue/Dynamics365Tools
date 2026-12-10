@@ -74,6 +74,49 @@ internal static class Harness
                 public bool AllColumns { get; set; }
             }
         }
+
+        namespace D365Tools.Runtime.Plugins
+        {
+            public enum PluginStage { PreValidation = 10, PreOperation = 20, MainOperation = 30, PostOperation = 40 }
+            public enum PluginMode { Synchronous = 0, Asynchronous = 1 }
+            public enum PluginImageType { Pre = 0, Post = 1, Both = 2 }
+            public enum PluginRunAs { CallingUser = 0, System = 1, User = 2 }
+
+            public static class PluginMessage
+            {
+                public const string Create = "Create";
+                public const string Update = "Update";
+                public const string Delete = "Delete";
+                public const string Associate = "Associate";
+                public const string SetState = "SetState";
+            }
+
+            [AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
+            public sealed class PluginStepAttribute : Attribute
+            {
+                public PluginStepAttribute(string message, string table, PluginStage stage, PluginMode mode = PluginMode.Synchronous) { }
+                public PluginStepAttribute(string message, PluginStage stage, PluginMode mode = PluginMode.Synchronous) { }
+                public int ExecutionOrder { get; set; }
+                public string[] FilteringAttributes { get; set; }
+                public string Name { get; set; }
+                public bool AsyncAutoDelete { get; set; }
+                public PluginRunAs RunAs { get; set; }
+                public string RunAsUserKey { get; set; }
+            }
+
+            [AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
+            public sealed class PluginImageAttribute : Attribute
+            {
+                public PluginImageAttribute(string name, PluginImageType type, params string[] attributes) { }
+                public string Step { get; set; }
+            }
+
+            [AttributeUsage(AttributeTargets.Class)]
+            public sealed class CustomApiAttribute : Attribute
+            {
+                public CustomApiAttribute(string uniqueName) { }
+            }
+        }
         """;
 
     /// <summary>Verifies the marked diagnostics of <typeparamref name="TAnalyzer"/> in a file named Test0.cs.</summary>

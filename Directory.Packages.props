@@ -23,6 +23,7 @@
     <PackageVersion Include="Microsoft.Identity.Client" Version="4.93.0" />
     <PackageVersion Include="Microsoft.Identity.Client.Extensions.Msal" Version="4.93.0" />
     <PackageVersion Include="ModelContextProtocol.Core" Version="2.4.1" />
+    <PackageVersion Include="System.Reflection.MetadataLoadContext" Version="11.0.1" />
     <!-- Transitive pins: patched versions of packages that Dataverse.Client pulls in. -->
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
     <PackageVersion Include="System.Security.Cryptography.Xml" Version="11.0.1" />

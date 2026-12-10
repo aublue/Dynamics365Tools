@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Plug-in registration manifest, format version 1",
+  "description": "Registration of one plug-in assembly, written by `dvt plugin manifest` from the registration attributes of the compiled assembly. Lists are sorted and ids are name-based UUIDs (version 5), so the same declarations always give the same file and registering it again updates the existing records. Properties without a value are left out.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formatVersion", "assembly", "pluginTypes", "customApis"],
+  "properties": {
+    "formatVersion": {
+      "description": "Version of the manifest format. Readers reject versions they do not know.",
+      "const": 1
+    },
+    "assembly": { "$ref": "#/$defs/assembly" },
+    "pluginTypes": {
+      "description": "Types with at least one step or a custom API, ordered by type name.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/pluginType" }
+    },
+    "customApis": {
+      "description": "Custom APIs, ordered by unique name.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/customApi" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "description": "Version 5 UUID in the project namespace, derived from the names given per entry.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "names": {
+      "description": "Logical names, distinct and sorted ordinally.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "assembly": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "version", "culture"],
+      "properties": {
+        "id": {
+          "description": "From `assembly:<name>`.",
+          "$ref": "#/$defs/id"
+        },
+        "name": { "description": "Simple assembly name.", "type": "string" },
+        "version": {
+          "description": "Assembly version. It stays fixed between releases; a new version is a new assembly identity.",
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "culture": { "description": "Culture name, `neutral` for none.", "type": "string" },
+        "publicKeyToken": {
+          "description": "Public key token in lower-case hex; absent for unsigned assemblies.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        }
+      }
+    },
+    "pluginType": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "typeName", "steps"],
+      "properties": {
+        "id": {
+          "description": "From `type:<assembly>/<type name>`.",
+          "$ref": "#/$defs/id"
+        },
+        "typeName": { "description": "Full type name.", "type": "string" },
+        "steps": {
+          "description": "Steps, ordered by message, table and stage.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/step" }
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "message",
+        "stage",
+        "mode",
+        "executionOrder",
+        "asyncAutoDelete",
+        "runAs",
+        "images"
+      ],
+      "properties": {
+        "id": {
+          "description": "From `step:<assembly>/<type name>/<message>/<table>/<stage number>`; the table is empty for message-only steps.",
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "description": "Declared name, or `<type name>: <message> of <table>` (`<type name>: <message>` without a table).",
+          "type": "string"
+        },
+        "description": { "type": "string" },
+        "message": {
+          "description": "Message name, or the unique name of a custom API.",
+          "type": "string"
+        },
+        "table": {
+          "description": "Logical table name; absent for message-only steps.",
+          "type": "string"
+        },
+        "stage": { "enum": ["preValidation", "preOperation", "mainOperation", "postOperation"] },
+        "mode": { "enum": ["synchronous", "asynchronous"] },
+        "executionOrder": {
+          "description": "Rank among the steps of the same message and stage.",
+          "type": "integer"
+        },
+        "filteringAttributes": {
+          "description": "Columns whose change triggers an Update step; absent when every change does.",
+          "$ref": "#/$defs/names"
+        },
+        "asyncAutoDelete": { "type": "boolean" },
+        "runAs": {
+          "description": "`callingUser`, `system`, or `user` with `runAsUserKey`.",
+          "enum": ["callingUser", "system", "user"]
+        },
+        "runAsUserKey": {
+          "description": "Key of the user for `user`; resolved to a user per environment at registration time. Never a user id.",
+          "type": "string"
+        },
+        "configurationKey": {
+          "description": "Key of the unsecure configuration; resolved per environment at registration time.",
+          "type": "string"
+        },
+        "images": {
+          "description": "Entity images, ordered by name.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/image" }
+        }
+      }
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "entityAlias", "type", "messagePropertyName", "attributes"],
+      "properties": {
+        "id": {
+          "description": "From `image:<step id>/<image name>`.",
+          "$ref": "#/$defs/id"
+        },
+        "name": { "type": "string" },
+        "entityAlias": {
+          "description": "Alias the plug-in reads the image with; equals the name.",
+          "type": "string"
+        },
+        "type": { "enum": ["pre", "post", "both"] },
+        "messagePropertyName": {
+          "description": "`Id` for Create, `EntityMoniker` for SetState, `Target` otherwise.",
+          "type": "string"
+        },
+        "attributes": { "$ref": "#/$defs/names" }
+      }
+    },
+    "customApi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "uniqueName",
+        "pluginTypeId",
+        "bindingType",
+        "isFunction",
+        "isPrivate",
+        "allowedStepType",
+        "requestParameters",
+        "responseProperties"
+      ],
+      "properties": {
+        "id": {
+          "description": "From `customapi:<unique name>`.",
+          "$ref": "#/$defs/id"
+        },
+        "uniqueName": { "type": "string" },
+        "pluginTypeId": {
+          "description": "Id of the implementing plug-in type.",
+          "$ref": "#/$defs/id"
+        },
+        "displayName": { "type": "string" },
+        "description": { "type": "string" },
+        "bindingType": { "enum": ["global", "entity", "entityCollection"] },
+        "boundTable": { "type": "string" },
+        "isFunction": { "type": "boolean" },
+        "isPrivate": { "type": "boolean" },
+        "allowedStepType": { "enum": ["none", "asyncOnly", "syncAndAsync"] },
+        "executePrivilegeName": { "type": "string" },
+        "requestParameters": {
+          "description": "Ordered by unique name; ids from `customapi-request:<api>/<name>`.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/customApiField" }
+        },
+        "responseProperties": {
+          "description": "Ordered by unique name; ids from `customapi-response:<api>/<name>`; no `isOptional`.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/customApiField" }
+        }
+      }
+    },
+    "customApiField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "uniqueName", "type"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "uniqueName": { "type": "string" },
+        "type": {
+          "enum": [
+            "boolean",
+            "dateTime",
+            "decimal",
+            "entity",
+            "entityCollection",
+            "entityReference",
+            "float",
+            "integer",
+            "money",
+            "picklist",
+            "string",
+            "stringArray",
+            "guid"
+          ]
+        },
+        "isOptional": { "description": "Request parameters only.", "type": "boolean" },
+        "table": { "description": "Table of row and row-reference values.", "type": "string" },
+        "displayName": { "type": "string" },
+        "description": { "type": "string" }
+      }
+    }
+  }
+}

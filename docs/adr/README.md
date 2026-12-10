@@ -54,5 +54,4 @@ Status values: Proposed (depends on a spike or review), Accepted, Superseded.
 | 0038   | [Solution source normalization, versioning, pack mapping and zip reproducibility](0038-solution-source-normalization-and-pack-mapping.md) | Accepted |
 | 0039   | [Early-bound TypeScript and form definitions](0039-early-bound-typescript-and-forms.md)                                                   | Accepted |
 | 0040   | [Typed Web API client over a transport interface](0040-typed-web-api-client.md)                                                           | Accepted |
-| Number | Title                                                                                                                                     | Status   |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| 0041   | [Plug-in registration attributes and registration manifest](0041-plugin-registration-attributes-and-manifest.md)                          | Accepted |

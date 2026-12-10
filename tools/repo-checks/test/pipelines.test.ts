@@ -104,6 +104,21 @@ describe("full pipeline commands", () => {
     expect(projects[0]?.path).toBe(join(root, "tests", "A.Tests", "A.Tests.csproj"));
   });
 
+  it("ignores projects below tests/ that are not test projects, such as sample plug-ins", async () => {
+    await mkdir(join(root, "tests", "fixtures", "Sample"), { recursive: true });
+    await writeFile(
+      join(root, "tests", "fixtures", "Sample", "Sample.Plugins.csproj"),
+      "<Project/>",
+    );
+    await writeFile(join(root, "tests", "fixtures", "Sample", "Tests.csproj"), "<Project/>");
+    expect((await findTestProjects(root)).map((p) => p.name)).toEqual([
+      "A.Tests",
+      "B.Tests",
+      "C.Tests",
+      "D.Tests",
+    ]);
+  });
+
   it("ignores directories and other file types when finding test projects", async () => {
     await mkdir(join(root, "tests", "Odd.csproj"), { recursive: true });
     await writeFile(join(root, "tests", "A.Tests", "A.Tests.csproj.bak"), "x");

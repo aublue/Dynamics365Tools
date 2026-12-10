@@ -1,0 +1,17 @@
+Description:
+  Write the registration manifest of a plug-in assembly from its registration attributes.
+
+Usage:
+  dvt plugin manifest <assembly> [options]
+
+Arguments:
+  <assembly>  The compiled plug-in assembly (.dll); it is read, never run.
+
+Options:
+  --out <out>     The manifest file, for example registration.json (default: standard output).
+  --check         Compare with the --out file instead of writing; exit code 1 when it differs.
+  -?, -h, --help  Show help and usage information
+  --json          Write machine-readable JSON instead of text.
+  --verbose       Write diagnostics to standard error.
+  --no-color      Do not use colors.
+

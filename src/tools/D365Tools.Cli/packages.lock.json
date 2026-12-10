@@ -131,6 +131,13 @@
       "d365tools.generators": {
         "type": "Project"
       },
+      "d365tools.registration": {
+        "type": "Project",
+        "dependencies": {
+          "D365Tools.Runtime.Errors": "[1.0.0, )",
+          "System.Reflection.MetadataLoadContext": "[11.0.1, )"
+        }
+      },
       "d365tools.runtime.errors": {
         "type": "Project",
         "dependencies": {
@@ -184,6 +191,12 @@
           "System.ServiceModel.Http": "8.1.2",
           "System.ServiceModel.Primitives": "8.1.2"
         }
+      },
+      "System.Reflection.MetadataLoadContext": {
+        "type": "CentralTransitive",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "BUl9K6j/c8XeqxwLhvwAKRcU7QyfQe1MJZa34qPP4+glyOGSj7b1WQOM1GIffx6AC9apoLvlpmFhZm+yvzqqRw=="
       },
       "System.Security.Cryptography.Pkcs": {
         "type": "CentralTransitive",

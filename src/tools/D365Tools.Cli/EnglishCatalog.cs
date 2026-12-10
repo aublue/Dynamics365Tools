@@ -6,11 +6,12 @@ using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 using D365Tools.Connection;
+using D365Tools.Registration;
 using D365Tools.Runtime.I18n;
 
 namespace D365Tools.Cli;
 
-/// <summary>The English texts of the CLI and the connection component, loaded from embedded resources.</summary>
+/// <summary>The English texts of the CLI, the connection component and the registration manifest, loaded from embedded resources.</summary>
 internal static class EnglishCatalog
 {
     private const string Language = "en";
@@ -26,6 +27,7 @@ internal static class EnglishCatalog
     [
         .. Read(typeof(EnglishCatalog).Assembly, "D365Tools.Cli.i18n.en.json"),
         .. Read(typeof(ConnectionErrorKeys).Assembly, "D365Tools.Connection.i18n.en.json"),
+        .. Read(typeof(RegistrationErrorKeys).Assembly, "D365Tools.Registration.i18n.en.json"),
     ];
 
     private static List<TranslationEntry> Read(Assembly assembly, string resource)

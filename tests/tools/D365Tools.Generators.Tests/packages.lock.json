@@ -122,12 +122,6 @@
       },
       "d365tools.generators": {
         "type": "Project"
-      },
-      "d365tools.generators.cli": {
-        "type": "Project",
-        "dependencies": {
-          "D365Tools.Generators": "[1.0.0, )"
-        }
       }
     }
   }

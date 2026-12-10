@@ -1,0 +1,15 @@
+Description:
+  Plug-in registration.
+
+Usage:
+  dvt plugin [command] [options]
+
+Options:
+  -?, -h, --help  Show help and usage information
+  --json          Write machine-readable JSON instead of text.
+  --verbose       Write diagnostics to standard error.
+  --no-color      Do not use colors.
+
+Commands:
+  manifest <assembly>  Write the registration manifest of a plug-in assembly from its registration attributes.
+

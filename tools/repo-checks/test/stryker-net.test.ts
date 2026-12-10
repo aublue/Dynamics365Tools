@@ -90,6 +90,21 @@ describe("planMutationJobs", () => {
     ]);
   });
 
+  it("does not treat fixture projects below tests/ as test projects", () => {
+    const jobs = planMutationJobs(
+      ["src/runtime/dotnet/A/Key.cs"],
+      [
+        ...PROJECTS,
+        {
+          path: "tests/fixtures/Sample/Sample.Plugins.csproj",
+          references: ["src/runtime/dotnet/A/A.csproj"],
+        },
+        { path: "src/other/Other.Tests.csproj", references: ["src/runtime/dotnet/A/A.csproj"] },
+      ],
+    );
+    expect(jobs.map((job) => job.testProjects)).toEqual([["tests/runtime/A.Tests/A.Tests.csproj"]]);
+  });
+
   it("returns no jobs when nothing mutable changed", () => {
     expect(planMutationJobs(["README.md"], PROJECTS)).toEqual([]);
   });

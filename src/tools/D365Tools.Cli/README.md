@@ -22,7 +22,14 @@ dvt solution normalize <folder> [--check]       preliminary, see D365Tools.Solut
 dvt solution version <folder> --set x.y.z.w | --bump major|minor|build|revision
 dvt solution mapping <out-file> --solution-folder <dir> [--plugin-assembly name=path]... [--webresources <dir>]
 dvt solution normalize-zip <zip> [--check]
+dvt plugin manifest <assembly> [--out <file>] [--check]
 ```
+
+`plugin manifest` reads the registration attributes (`[PluginStep]`, `[PluginImage]`, `[CustomApi]` and its
+parameters) of a compiled plug-in assembly through a metadata-only load context, so no plug-in code runs, and
+writes the registration manifest (`schemas/plugin-registration.schema.json`, ADR 0041). Without `--out` the
+manifest goes to standard output. With `--check` the `--out` file is compared instead of written: exit code 0 when
+it is up to date, 1 when it differs or is missing. Registering the manifest in Dataverse is not part of `dvt` yet.
 
 Global options: `--json`, `--verbose`, `--no-color` (also `NO_COLOR`). Profiles never contain secrets; a secret
 is only given as a reference.
@@ -35,13 +42,13 @@ Diagnostics (`--verbose`, warnings, the device code prompt) always go to standar
 
 ## Exit codes
 
-| Code | Meaning                                                                       |
-| ---- | ----------------------------------------------------------------------------- |
-| 0    | Success                                                                       |
-| 1    | Operational error (missing profile, connection failure, generator findings)   |
-| 2    | Usage error (invalid command line, plain secret instead of a reference)       |
-| 3    | Authentication error (sign-in, secret, certificate, token file, token cache)  |
-| 4    | Guard refused the operation (for example a write to a production environment) |
+| Code | Meaning                                                                                        |
+| ---- | ---------------------------------------------------------------------------------------------- |
+| 0    | Success                                                                                        |
+| 1    | Operational error (missing profile, connection failure, generator findings, outdated manifest) |
+| 2    | Usage error (invalid command line, plain secret instead of a reference)                        |
+| 3    | Authentication error (sign-in, secret, certificate, token file, token cache)                   |
+| 4    | Guard refused the operation (for example a write to a production environment)                  |
 
 Errors are printed as `error <key>: <English text>`; texts come from the embedded catalog and never contain
 tokens or secrets.

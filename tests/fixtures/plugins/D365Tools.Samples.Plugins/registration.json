@@ -1,0 +1,190 @@
+{
+  "formatVersion": 1,
+  "assembly": {
+    "id": "733cbc75-c77f-534f-990c-2c6736763045",
+    "name": "D365Tools.Samples.Plugins",
+    "version": "1.0.0.0",
+    "culture": "neutral"
+  },
+  "pluginTypes": [
+    {
+      "id": "59f3175a-5af3-51ac-846e-b9477ee89308",
+      "typeName": "D365Tools.Samples.Plugins.AccountFollowUpPlugin",
+      "steps": [
+        {
+          "id": "34114828-44a7-569c-9b16-8331e04fb647",
+          "name": "Account follow-up: create",
+          "message": "Create",
+          "table": "account",
+          "stage": "postOperation",
+          "mode": "asynchronous",
+          "executionOrder": 10,
+          "asyncAutoDelete": true,
+          "runAs": "user",
+          "runAsUserKey": "integration",
+          "configurationKey": "account-follow-up",
+          "images": [
+            {
+              "id": "1a126c23-2b4f-5472-91d6-a6b6649259f1",
+              "name": "PostImage",
+              "entityAlias": "PostImage",
+              "type": "post",
+              "messagePropertyName": "Id",
+              "attributes": [
+                "name"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a19d11b0-0941-55f7-870b-0b38c92edfc8",
+          "name": "Account follow-up: delete",
+          "message": "Delete",
+          "table": "account",
+          "stage": "preOperation",
+          "mode": "synchronous",
+          "executionOrder": 1,
+          "asyncAutoDelete": false,
+          "runAs": "system",
+          "images": [
+            {
+              "id": "a4eea42f-d512-5d69-8082-4c4199950eed",
+              "name": "PreImage",
+              "entityAlias": "PreImage",
+              "type": "pre",
+              "messagePropertyName": "Target",
+              "attributes": [
+                "name",
+                "ownerid"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3b9aa9f8-c886-53c2-8ae1-86bba421fe8d",
+      "typeName": "D365Tools.Samples.Plugins.AccountNumberPlugin",
+      "steps": [
+        {
+          "id": "8b81d646-9c18-55de-ba72-a676b1e0047c",
+          "name": "D365Tools.Samples.Plugins.AccountNumberPlugin: Update of account",
+          "description": "Checks the account number when the name changes.",
+          "message": "Update",
+          "table": "account",
+          "stage": "preOperation",
+          "mode": "synchronous",
+          "executionOrder": 1,
+          "filteringAttributes": [
+            "accountnumber",
+            "name"
+          ],
+          "asyncAutoDelete": false,
+          "runAs": "callingUser",
+          "images": [
+            {
+              "id": "474d4f60-08a8-56bd-81e5-8f0a8f623075",
+              "name": "PreImage",
+              "entityAlias": "PreImage",
+              "type": "pre",
+              "messagePropertyName": "Target",
+              "attributes": [
+                "accountnumber",
+                "name"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c0ac3642-498b-58b3-9a46-239b0a91a418",
+      "typeName": "D365Tools.Samples.Plugins.AssociationPlugin",
+      "steps": [
+        {
+          "id": "4f5976c9-4195-5745-add3-3aff37b26ec3",
+          "name": "D365Tools.Samples.Plugins.AssociationPlugin: Associate",
+          "message": "Associate",
+          "stage": "postOperation",
+          "mode": "synchronous",
+          "executionOrder": 1,
+          "asyncAutoDelete": false,
+          "runAs": "callingUser",
+          "images": []
+        }
+      ]
+    },
+    {
+      "id": "9aaff5f5-4dbc-5166-aab1-c525dbba3c4e",
+      "typeName": "D365Tools.Samples.Plugins.CalculateScorePlugin",
+      "steps": []
+    }
+  ],
+  "customApis": [
+    {
+      "id": "50b8688e-ded6-54a5-8eda-7e3c42d78dfb",
+      "uniqueName": "acme_CalculateScore",
+      "pluginTypeId": "9aaff5f5-4dbc-5166-aab1-c525dbba3c4e",
+      "displayName": "Calculate score",
+      "description": "Calculates the score of a project.",
+      "bindingType": "entity",
+      "boundTable": "acme_project",
+      "isFunction": false,
+      "isPrivate": false,
+      "allowedStepType": "asyncOnly",
+      "requestParameters": [
+        {
+          "id": "751b6eb0-4b21-5e8f-a49f-da8f78c4f454",
+          "uniqueName": "Account",
+          "type": "entityReference",
+          "isOptional": true,
+          "table": "account"
+        },
+        {
+          "id": "f5032193-74a8-50d9-9824-3e194c7883c5",
+          "uniqueName": "AsOf",
+          "type": "dateTime",
+          "isOptional": true
+        },
+        {
+          "id": "7ea092dd-65d4-5427-bac7-ce0d45c0f09e",
+          "uniqueName": "IncludeBudget",
+          "type": "boolean",
+          "isOptional": true
+        },
+        {
+          "id": "5c79293b-624b-566c-8889-fa0072f0fdc6",
+          "uniqueName": "Target",
+          "type": "entityReference",
+          "isOptional": false,
+          "table": "acme_project"
+        },
+        {
+          "id": "d67c2863-f72c-5648-953d-98c2218ae05c",
+          "uniqueName": "Weight",
+          "type": "decimal",
+          "isOptional": false,
+          "description": "Weight of the budget."
+        }
+      ],
+      "responseProperties": [
+        {
+          "id": "33fea3f0-ab8e-5bd7-858f-fe0d469812b3",
+          "uniqueName": "Rating",
+          "type": "picklist"
+        },
+        {
+          "id": "00c21066-9278-5cc3-bada-6e5b4a52e803",
+          "uniqueName": "Score",
+          "type": "decimal",
+          "displayName": "Score"
+        },
+        {
+          "id": "1fac824c-73fe-5921-b22c-bbcf66eeefa3",
+          "uniqueName": "Summary",
+          "type": "string"
+        }
+      ]
+    }
+  ]
+}
