@@ -56,3 +56,31 @@ Rules the pipelines enforce:
 1. Merge to `main` with a green `ci`.
 2. Tag `vX.Y.Z` (or start `release` manually with the version). The run builds, then waits for the reviewers of `test`.
 3. After the test deployment is verified, the reviewers of `production` approve the second job.
+
+## Configuration data
+
+Reference and configuration data live in `configdata/` in the format of the Configuration Migration tool (ADR 0026
+and 0050 of the tools): `data_schema.xml` lists the tables and fields, `data.xml` holds the records and
+`deletions.json` lists records to deactivate or delete. The sample transports the settings table `acme_setting` of
+`metadata/tables/acme_setting.json`; records match by id, then by the `updateCompare` field `acme_name`.
+
+- **Change the schema by hand or with the Configuration Migration tool**; `data.xml` is written by the export.
+  Review both like code. No secrets, personal data or environment-specific values belong there.
+- **Change data in Dev, then export:** `dotnet tool run dvt -- data export --profile dev` rewrites `data.xml`
+  deterministically.
+- **Check:** `dotnet tool run dvt -- data diff --profile dev` exits with 1 when Dev and the repository differ.
+- **Rebuild Dev:** `dotnet tool run dvt -- data import --profile dev` shows the plan; add `--apply` to run it (it holds
+  the deployment lock, set `DVT_LOCK_OWNER`). Records that only Dev has are listed and kept.
+- **Remove records:** add them to `deletions.json` (table, id, `deactivate` or `delete`, note) and remove them from
+  `data.xml`; keep the entry until every environment has imported it.
+- **Exchange with the Windows tool or `pac data`:** `dotnet tool run dvt -- data convert --data configdata --out
+data.zip` writes a CMT zip; `--data data.zip --out configdata` reads one back.
+- **Pipeline step:** in each deploy job of `release.yml`, import the data right after the solution, with the same
+  federated token, before the token file is removed (the application user needs create, read and write privileges on
+  the transported tables, and delete privileges for deletions):
+
+```bash
+dotnet tool run dvt -- data import --apply --data configdata \
+  --environment-url "$D365_ENVIRONMENT_URL" --tenant "$D365_TENANT_ID" --client-id "$D365_CLIENT_ID" \
+  --federated-token-file "$token_file"
+```

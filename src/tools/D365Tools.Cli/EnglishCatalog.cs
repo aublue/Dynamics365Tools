@@ -6,6 +6,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 using D365Tools.Alm;
+using D365Tools.ConfigData;
 using D365Tools.Connection;
 using D365Tools.Registration;
 using D365Tools.Runtime.I18n;
@@ -32,6 +33,7 @@ internal static class EnglishCatalog
         .. Read(typeof(RegistrationErrorKeys).Assembly, "D365Tools.Registration.i18n.en.json"),
         .. Read(typeof(AlmErrorKeys).Assembly, "D365Tools.Alm.i18n.en.json"),
         .. Read(typeof(ScaffoldErrorKeys).Assembly, "D365Tools.Scaffolding.i18n.en.json"),
+        .. Read(typeof(ConfigDataErrorKeys).Assembly, "D365Tools.ConfigData.i18n.en.json"),
     ];
 
     private static List<TranslationEntry> Read(Assembly assembly, string resource)

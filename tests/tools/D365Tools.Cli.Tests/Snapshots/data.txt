@@ -1,0 +1,18 @@
+Description:
+  Configuration and reference data in the Configuration Migration format.
+
+Usage:
+  dvt data [command] [options]
+
+Options:
+  -?, -h, --help  Show help and usage information
+  --json          Write machine-readable JSON instead of text.
+  --verbose       Write diagnostics to standard error.
+  --no-color      Do not use colors.
+
+Commands:
+  export   Export the records the schema selects from Dev into data.xml.
+  import   Import data.xml and the deletion list into Dev (dry run unless --apply); with --environment-url, import from a pipeline.
+  diff     Compare the data with the environment; exit code 1 on a difference.
+  convert  Write the data of a folder or zip, normalized, into another folder or zip.
+

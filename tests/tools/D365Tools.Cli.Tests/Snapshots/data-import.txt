@@ -1,0 +1,25 @@
+Description:
+  Import data.xml and the deletion list into Dev (dry run unless --apply); with --environment-url, import from a pipeline.
+
+Usage:
+  dvt data import [options]
+
+Options:
+  --data <data>                                  The folder with data_schema.xml and data.xml, or a Configuration Migration zip. [default: configdata]
+  --schema <schema>                              The schema file (default: data_schema.xml of the folder or zip).
+  --deletions <deletions>                        The deletion list (default: deletions.json of the folder, when it exists).
+  --profile <profile>                            The connection profile. [default: dev]
+  --apply                                        Execute the plan; without it the plan is only shown.
+  --batch-size <batch-size>                      Requests per ExecuteMultiple batch (1 to 1000). [default: 200]
+  --lock-owner <lock-owner>                      The owner name for the deployment lock (default: DVT_LOCK_OWNER).
+  --lock-minutes <lock-minutes>                  How long the deployment lock lives at most. [default: 15]
+  --lock-variable <lock-variable>                The environment variable that stores the deployment lock. [default: dvt_DeploymentLock]
+  --environment-url <environment-url>            Pipeline mode: the URL of the target environment.
+  --tenant <tenant>                              Pipeline mode: the tenant id of the app registration.
+  --client-id <client-id>                        Pipeline mode: the client id of the app registration.
+  --federated-token-file <federated-token-file>  Pipeline mode: the file with the federated (OIDC) token.
+  -?, -h, --help                                 Show help and usage information
+  --json                                         Write machine-readable JSON instead of text.
+  --verbose                                      Write diagnostics to standard error.
+  --no-color                                     Do not use colors.
+

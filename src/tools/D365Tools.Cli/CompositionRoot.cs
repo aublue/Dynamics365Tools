@@ -6,6 +6,7 @@ using D365Tools.Alm;
 using D365Tools.Alm.Deploy;
 using D365Tools.Alm.Locking;
 using D365Tools.Alm.Packaging;
+using D365Tools.ConfigData;
 using D365Tools.Connection.Authentication;
 using D365Tools.Connection.Dataverse;
 using D365Tools.Connection.Logging;
@@ -42,6 +43,8 @@ internal static class CompositionRoot
         services.AddSingleton<IWorkingDirectory, ProcessWorkingDirectory>();
         services.AddSingleton<NewCommand>();
         AddAlm(services);
+        services.AddSingleton<IConfigDataService, ConfigDataService>();
+        services.AddSingleton<DataCommands>();
         services.AddSingleton<CommandTree>();
         configure?.Invoke(services);
         return services.BuildServiceProvider();

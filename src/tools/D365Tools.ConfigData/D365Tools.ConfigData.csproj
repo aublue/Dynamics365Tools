@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Configuration and reference data in the Configuration Migration format: deterministic export into data.xml,
+    matching import (dry run by default) with a versioned deletion list, and the repository/environment diff.
+    See docs/adr/0026 and docs/adr/0050.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>D365Tools.ConfigData</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="D365Tools.ConfigData.Tests" />
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\D365Tools.Connection\D365Tools.Connection.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="i18n\en.json" LogicalName="D365Tools.ConfigData.i18n.en.json" />
+  </ItemGroup>
+
+</Project>

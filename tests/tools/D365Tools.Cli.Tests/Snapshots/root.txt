@@ -20,4 +20,5 @@ Commands:
   push      Upload build outputs to Dev.
   env       Compare the repository with an environment.
   lock      The Dev deployment lock.
+  data      Configuration and reference data in the Configuration Migration format.
 

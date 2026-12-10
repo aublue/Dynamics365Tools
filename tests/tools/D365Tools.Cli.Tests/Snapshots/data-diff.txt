@@ -1,0 +1,21 @@
+Description:
+  Compare the data with the environment; exit code 1 on a difference.
+
+Usage:
+  dvt data diff [options]
+
+Options:
+  --data <data>                                  The folder with data_schema.xml and data.xml, or a Configuration Migration zip. [default: configdata]
+  --schema <schema>                              The schema file (default: data_schema.xml of the folder or zip).
+  --deletions <deletions>                        The deletion list (default: deletions.json of the folder, when it exists).
+  --profile <profile>                            The connection profile. [default: dev]
+  --allow-non-dev                                Allow this read-only command against a non-Dev environment.
+  --environment-url <environment-url>            Pipeline mode: the URL of the target environment.
+  --tenant <tenant>                              Pipeline mode: the tenant id of the app registration.
+  --client-id <client-id>                        Pipeline mode: the client id of the app registration.
+  --federated-token-file <federated-token-file>  Pipeline mode: the file with the federated (OIDC) token.
+  -?, -h, --help                                 Show help and usage information
+  --json                                         Write machine-readable JSON instead of text.
+  --verbose                                      Write diagnostics to standard error.
+  --no-color                                     Do not use colors.
+

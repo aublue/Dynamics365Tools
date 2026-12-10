@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Configuration data deletion list, format version 1",
+  "description": "Records that `dvt data import` deactivates or deletes in the target environment. The list is versioned with the data; entries stay until every environment has processed them. A record must not be in the data file and in this list at the same time.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formatVersion", "deletions"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "formatVersion": {
+      "description": "Version of the format. Readers reject versions they do not know.",
+      "const": 1
+    },
+    "deletions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/deletion" }
+    }
+  },
+  "$defs": {
+    "deletion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["table", "id"],
+      "properties": {
+        "table": {
+          "description": "Logical name of a table of data_schema.xml.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "id": {
+          "description": "The record id.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "action": {
+          "description": "deactivate sets statecode to 1 (needs a state field in the schema); delete removes the record. Default: deactivate when the schema lists a state field for the table, else delete.",
+          "enum": ["deactivate", "delete"]
+        },
+        "note": {
+          "description": "Why the record goes; for reviewers only.",
+          "type": "string"
+        }
+      }
+    }
+  }
+}

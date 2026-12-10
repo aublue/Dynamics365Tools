@@ -29,6 +29,7 @@
     <Project Path="src/tools/D365Tools.Mcp.Http/D365Tools.Mcp.Http.csproj" />
     <Project Path="src/tools/D365Tools.Registration/D365Tools.Registration.csproj" />
     <Project Path="src/tools/D365Tools.Alm/D365Tools.Alm.csproj" />
+    <Project Path="src/tools/D365Tools.ConfigData/D365Tools.ConfigData.csproj" />
     <Project Path="src/tools/D365Tools.Scaffolding/D365Tools.Scaffolding.csproj" />
   </Folder>
   <Folder Name="/templates/backend/">
@@ -63,6 +64,7 @@
     <Project Path="tests/tools/D365Tools.Mcp.Http.Tests/D365Tools.Mcp.Http.Tests.csproj" />
     <Project Path="tests/tools/D365Tools.Registration.Tests/D365Tools.Registration.Tests.csproj" />
     <Project Path="tests/tools/D365Tools.Alm.Tests/D365Tools.Alm.Tests.csproj" />
+    <Project Path="tests/tools/D365Tools.ConfigData.Tests/D365Tools.ConfigData.Tests.csproj" />
     <Project Path="tests/tools/D365Tools.Scaffolding.Tests/D365Tools.Scaffolding.Tests.csproj" />
   </Folder>
 </Solution>

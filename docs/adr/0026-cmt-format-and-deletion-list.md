@@ -1,6 +1,7 @@
 # 26. Configuration data in CMT format with deletion list
 
 - Status: Accepted
+- Refined by: [ADR 50](0050-configuration-data-tool-cmt-compatible.md)
 - Date: 2026-12-09
 
 ## Context

@@ -1,0 +1,41 @@
+{
+  "configdata": {
+    "data": {
+      "columnUnknown": "The data file {path} contains {column} for {table}, which the schema does not list. Export again or extend the schema.",
+      "duplicateKey": "Two records of {table} have the updateCompare values {key}; they must identify one record.",
+      "duplicateRecord": "The record {row} appears more than once in {table}.",
+      "entryMissing": "The data package {path} does not contain {entry}.",
+      "fileMissing": "The data file {path} does not exist. Run dvt data export first.",
+      "invalid": "The data file {path} is not valid: {detail}",
+      "invalidValue": "The value of {column} in the record {row} of {table} does not fit the field type.",
+      "tableUnknown": "The data file {path} contains the table {table}, which the schema does not list.",
+      "unresolvedLookup": "The record {row} of {table} references in {column} a record that neither the data file nor the environment contains."
+    },
+    "deletions": {
+      "conflict": "The record {row} of {table} is in the data and in the deletion list; remove it from one of them.",
+      "invalid": "The deletion list {path} is not valid: {detail}",
+      "notDeactivatable": "Records of {table} cannot be deactivated: the schema lists no state field for the table. Use the action delete.",
+      "tableUnknown": "The deletion list names {table}, which the schema does not list."
+    },
+    "guard": {
+      "environmentNotAllowed": "The profile {name} points to a {type} environment; {operation} with a profile is only allowed against Dev. Test and production get data from the pipeline only."
+    },
+    "import": {
+      "batchSizeInvalid": "The batch size {size} is not allowed; use 1 to 1000.",
+      "requestFailed": "Request {index} of the import failed: {message}. The requests before it were applied; run the import again after fixing the cause."
+    },
+    "schema": {
+      "attributeMissing": "The {element} element of {table} in the schema needs the attribute {attribute}.",
+      "dependencyCycle": "The tables {tables} reference each other through updateCompare lookups; no import order exists. Remove updateCompare from one of the lookup fields.",
+      "fieldDuplicate": "The field {column} appears more than once in the table {table} of the schema.",
+      "fieldUnsupported": "The field {column} of {table} has the type {type}, which dvt data does not transport. Remove the field from the schema.",
+      "fileMissing": "The schema file {path} does not exist. Create data_schema.xml or pass --schema.",
+      "filterInvalid": "The filter of {table} cannot be used: {detail}. Supported are FetchXML and-filters with eq, ne, null, not-null, in, like, gt, ge, lt and le conditions on fields of the table.",
+      "invalid": "The schema file {path} is not valid: {detail}",
+      "lookupTargetMissing": "The lookup field {column} of {table} needs a lookupType with its target tables.",
+      "primaryKeyMissing": "The table {table} must list its primary id field {column} with the type guid.",
+      "relationshipInvalid": "The many-to-many relationship {relationship} of {table} needs relatedEntityName, m2mTargetEntity and m2mTargetEntityPrimaryKey and must not be reflexive.",
+      "tableDuplicate": "The table {table} appears more than once in the schema."
+    }
+  }
+}

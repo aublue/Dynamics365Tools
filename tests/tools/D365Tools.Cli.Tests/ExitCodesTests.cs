@@ -12,6 +12,7 @@ public sealed class ExitCodesTests
     [DataRow("cli.usage.invalid", 2)]
     [DataRow("cli.usage.secretReference", 2)]
     [DataRow("connection.guard.productionWriteNotAllowed", 4)]
+    [DataRow("configdata.guard.environmentNotAllowed", 4)]
     [DataRow("connection.authentication.failed", 3)]
     [DataRow("connection.authentication.kindUnsupported", 3)]
     [DataRow("connection.secret.notFound", 3)]

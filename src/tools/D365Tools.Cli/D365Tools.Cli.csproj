@@ -32,6 +32,7 @@
     <ProjectReference Include="..\D365Tools.Solutions\D365Tools.Solutions.csproj" />
     <ProjectReference Include="..\D365Tools.Registration\D365Tools.Registration.csproj" />
     <ProjectReference Include="..\D365Tools.Alm\D365Tools.Alm.csproj" />
+    <ProjectReference Include="..\D365Tools.ConfigData\D365Tools.ConfigData.csproj" />
     <ProjectReference Include="..\D365Tools.Scaffolding\D365Tools.Scaffolding.csproj" />
   </ItemGroup>
 

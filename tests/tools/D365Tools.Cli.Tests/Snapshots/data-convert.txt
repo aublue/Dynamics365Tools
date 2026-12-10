@@ -1,0 +1,15 @@
+Description:
+  Write the data of a folder or zip, normalized, into another folder or zip.
+
+Usage:
+  dvt data convert [options]
+
+Options:
+  --data <data>           The folder with data_schema.xml and data.xml, or a Configuration Migration zip. [default: configdata]
+  --schema <schema>       The schema file (default: data_schema.xml of the folder or zip).
+  --out <out> (REQUIRED)  The folder or zip to write.
+  -?, -h, --help          Show help and usage information
+  --json                  Write machine-readable JSON instead of text.
+  --verbose               Write diagnostics to standard error.
+  --no-color              Do not use colors.
+

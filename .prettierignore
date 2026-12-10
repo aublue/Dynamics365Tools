@@ -26,3 +26,6 @@ tests/fixtures/generator/invalid-files
 tests/fixtures/solutions
 # Registration manifests are written by dvt plugin manifest and compared byte for byte.
 **/registration.json
+# Configuration data files are written by dvt data export and compared byte for byte.
+**/configdata/data.xml
+tests/tools/D365Tools.ConfigData.Tests/Golden

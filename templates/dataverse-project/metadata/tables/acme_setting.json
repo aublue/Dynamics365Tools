@@ -1,0 +1,125 @@
+{
+  "$schema": "../../../../schemas/metadata-snapshot.schema.json",
+  "formatVersion": 2,
+  "kind": "table",
+  "logicalName": "acme_setting",
+  "schemaName": "acme_Setting",
+  "entitySetName": "acme_settings",
+  "primaryIdAttribute": "acme_settingid",
+  "primaryNameAttribute": "acme_name",
+  "ownershipType": "organizationOwned",
+  "displayName": { "1031": "Einstellung", "1033": "Setting" },
+  "displayCollectionName": { "1031": "Einstellungen", "1033": "Settings" },
+  "attributes": [
+    {
+      "logicalName": "acme_settingid",
+      "schemaName": "acme_SettingId",
+      "type": "uniqueIdentifier",
+      "requiredLevel": "systemRequired",
+      "displayName": { "1031": "Einstellung", "1033": "Setting" },
+      "isValidForCreate": true,
+      "isValidForUpdate": false,
+      "isValidForRead": true,
+      "isCustom": true
+    },
+    {
+      "logicalName": "acme_name",
+      "schemaName": "acme_Name",
+      "type": "string",
+      "requiredLevel": "applicationRequired",
+      "displayName": { "1031": "Name", "1033": "Name" },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": true,
+      "maxLength": 100
+    },
+    {
+      "logicalName": "acme_value",
+      "schemaName": "acme_Value",
+      "type": "memo",
+      "requiredLevel": "none",
+      "displayName": { "1031": "Wert", "1033": "Value" },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": true,
+      "maxLength": 4000
+    },
+    {
+      "logicalName": "acme_enabled",
+      "schemaName": "acme_Enabled",
+      "type": "boolean",
+      "requiredLevel": "none",
+      "displayName": { "1031": "Aktiviert", "1033": "Enabled" },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": true
+    },
+    {
+      "logicalName": "statecode",
+      "schemaName": "statecode",
+      "type": "state",
+      "requiredLevel": "systemRequired",
+      "displayName": { "1031": "Status", "1033": "Status" },
+      "isValidForCreate": false,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "options": [
+        { "value": 0, "labels": { "1031": "Aktiv", "1033": "Active" } },
+        { "value": 1, "labels": { "1031": "Inaktiv", "1033": "Inactive" } }
+      ]
+    },
+    {
+      "logicalName": "statuscode",
+      "schemaName": "statuscode",
+      "type": "status",
+      "requiredLevel": "none",
+      "displayName": { "1031": "Statusgrund", "1033": "Status Reason" },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "options": [
+        { "value": 1, "labels": { "1031": "Aktiv", "1033": "Active" } },
+        { "value": 2, "labels": { "1031": "Inaktiv", "1033": "Inactive" } }
+      ]
+    },
+    {
+      "logicalName": "createdon",
+      "schemaName": "CreatedOn",
+      "type": "dateTime",
+      "requiredLevel": "none",
+      "displayName": { "1031": "Erstellt am", "1033": "Created On" },
+      "isValidForCreate": false,
+      "isValidForUpdate": false,
+      "isValidForRead": true,
+      "isCustom": false,
+      "dateTimeBehavior": "userLocal"
+    },
+    {
+      "logicalName": "modifiedon",
+      "schemaName": "ModifiedOn",
+      "type": "dateTime",
+      "requiredLevel": "none",
+      "displayName": { "1031": "Geändert am", "1033": "Modified On" },
+      "isValidForCreate": false,
+      "isValidForUpdate": false,
+      "isValidForRead": true,
+      "isCustom": false,
+      "dateTimeBehavior": "userLocal"
+    }
+  ],
+  "keys": [
+    {
+      "logicalName": "acme_setting_name",
+      "schemaName": "acme_setting_name",
+      "attributes": ["acme_name"]
+    }
+  ],
+  "oneToMany": [],
+  "manyToOne": [],
+  "manyToMany": []
+}

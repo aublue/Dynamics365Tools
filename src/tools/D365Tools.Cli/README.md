@@ -34,6 +34,13 @@ dvt env diff --solution-folder <dir> [--manifest <file>]... [--plugin-assembly n
              [--profile dev] [--allow-non-dev]
 dvt lock status [--profile dev] [--lock-variable <name>]
 dvt lock release --confirm <owner> [--profile dev] [--lock-variable <name>]
+dvt data export [--data configdata] [--schema <file>] [--deletions <file>] [--profile dev] [--allow-non-dev]
+dvt data import [--data <folder|zip>] [--schema <file>] [--deletions <file>] [--apply] [--batch-size 200]
+                [--profile dev] [lock options]
+dvt data import [data options] [--apply] [--batch-size 200] --environment-url <url> --tenant <id> --client-id <id>
+                --federated-token-file <path>
+dvt data diff [data options] [--profile dev] [--allow-non-dev] [pipeline options]
+dvt data convert [--data <folder|zip>] [--schema <file>] --out <folder|zip>
 ```
 
 Lock options: `--lock-owner <name>` (default `DVT_LOCK_OWNER`), `--lock-minutes <n>` (default 15),
@@ -50,6 +57,17 @@ with a federated credential given on the command line (no profile, no prompt, no
 upgrade; the release workflow of the template uses it. `push web` uploads and publishes only changed web resources; `push plugin` prints the registration plan and
 executes it with `--apply`. `env diff` exits with 1 when the solution source, the registration or the web resources
 differ from Dev. Root npm scripts: `push:web`, `push:plugin`, `env:diff` (they need a `dev` profile).
+
+The `data` commands (ADR 0026 and 0050, library `D365Tools.ConfigData`) move configuration and reference data in the
+format of the Configuration Migration tool: `--data` is a folder with `data_schema.xml`, `data.xml` and optionally
+`deletions.json`, or a CMT zip. `data export` writes the records the schema selects into a deterministic `data.xml`.
+`data import` matches records by id, then by their `updateCompare` fields, plans creates, updates, associations and
+the deactivations and deletions of the deletion list, and runs them with `--apply` in `ExecuteMultiple` batches;
+records only in the environment are reported and kept. With a profile, `data import` only runs against Dev and holds
+the deployment lock while writing; Test and production are reached in pipeline mode with the same options as
+`solution deploy`, where profile and lock options are refused. `data diff` exits with 1 when an import would change
+anything or the environment has extra records. `data convert` rewrites a folder or zip into another folder or zip
+without a connection.
 
 `plugin manifest` reads the registration attributes (`[PluginStep]`, `[PluginImage]`, `[CustomApi]` and its
 parameters) of a compiled plug-in assembly through a metadata-only load context, so no plug-in code runs, and
@@ -68,13 +86,13 @@ Diagnostics (`--verbose`, warnings, the device code prompt) always go to standar
 
 ## Exit codes
 
-| Code | Meaning                                                                                                  |
-| ---- | -------------------------------------------------------------------------------------------------------- |
-| 0    | Success                                                                                                  |
-| 1    | Operational error (missing profile, connection failure, generator findings, outdated manifest, env diff) |
-| 2    | Usage error (invalid command line, plain secret instead of a reference)                                  |
-| 3    | Authentication error (sign-in, secret, certificate, token file, token cache)                             |
-| 4    | Guard refused the operation (for example a write to a production environment)                            |
+| Code | Meaning                                                                                                             |
+| ---- | ------------------------------------------------------------------------------------------------------------------- |
+| 0    | Success                                                                                                             |
+| 1    | Operational error (missing profile, connection failure, generator findings, outdated manifest, env diff, data diff) |
+| 2    | Usage error (invalid command line, plain secret instead of a reference)                                             |
+| 3    | Authentication error (sign-in, secret, certificate, token file, token cache)                                        |
+| 4    | Guard refused the operation (for example a write to a production environment)                                       |
 
 Errors are printed as `error <key>: <English text>`; texts come from the embedded catalog and never contain
 tokens or secrets.

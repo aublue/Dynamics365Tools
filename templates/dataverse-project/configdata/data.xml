@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<entities xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <entity name="acme_setting" displayname="Setting">
+    <records>
+      <record id="5e7d1c2a-3b4f-4a6e-9c8d-0f1e2d3c4b5a">
+        <field name="acme_enabled" value="True" />
+        <field name="acme_name" value="Features.ScoreCalculation" />
+        <field name="acme_settingid" value="5e7d1c2a-3b4f-4a6e-9c8d-0f1e2d3c4b5a" />
+        <field name="statecode" value="0" />
+        <field name="statuscode" value="1" />
+      </record>
+      <record id="8a1b2c3d-4e5f-4a7b-8c9d-0e1f2a3b4c5d">
+        <field name="acme_name" value="Integration.RetryCount" />
+        <field name="acme_settingid" value="8a1b2c3d-4e5f-4a7b-8c9d-0e1f2a3b4c5d" />
+        <field name="acme_value" value="3" />
+        <field name="statecode" value="0" />
+        <field name="statuscode" value="1" />
+      </record>
+    </records>
+    <m2mrelationships />
+  </entity>
+</entities>

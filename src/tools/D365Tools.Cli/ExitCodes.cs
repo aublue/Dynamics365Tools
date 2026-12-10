@@ -29,6 +29,7 @@ internal static class ExitCodes
         ("scaffold.name.", Usage),
         ("connection.guard.", Forbidden),
         ("alm.guard.", Forbidden),
+        ("configdata.guard.", Forbidden),
         ("connection.authentication.", Authentication),
         ("connection.secret.", Authentication),
         ("connection.certificate.", Authentication),

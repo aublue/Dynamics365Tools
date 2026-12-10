@@ -63,5 +63,6 @@ Status values: Proposed (depends on a spike or review), Accepted, Superseded.
 | 0047   | [Container image and OpenTofu infrastructure skeleton](0047-container-image-and-infrastructure.md)                                        | Accepted           |
 | 0048   | [Hosted MCP server over Streamable HTTP with Entra ID and app-only access](0048-hosted-mcp-server-over-http.md)                           | Accepted           |
 | 0049   | [CI/CD pipelines of the project template](0049-template-pipelines.md)                                                                     | Accepted           |
+| 0050   | [Configuration data tool (CMT-compatible)](0050-configuration-data-tool-cmt-compatible.md)                                                | Accepted           |
 | Number | Title                                                                                                                                     | Status             |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------------- | --------           |

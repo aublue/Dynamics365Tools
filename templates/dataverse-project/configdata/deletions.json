@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../schemas/configdata-deletions.schema.json",
+  "formatVersion": 1,
+  "deletions": [
+    {
+      "table": "acme_setting",
+      "id": "c4d5e6f7-a8b9-4c0d-9e1f-2a3b4c5d6e7f",
+      "action": "deactivate",
+      "note": "Legacy.ImportFolder: replaced by the integration settings."
+    }
+  ]
+}

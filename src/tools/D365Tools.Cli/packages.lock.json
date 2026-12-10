@@ -127,6 +127,12 @@
           "D365Tools.Solutions": "[1.0.0, )"
         }
       },
+      "d365tools.configdata": {
+        "type": "Project",
+        "dependencies": {
+          "D365Tools.Connection": "[1.0.0, )"
+        }
+      },
       "d365tools.connection": {
         "type": "Project",
         "dependencies": {

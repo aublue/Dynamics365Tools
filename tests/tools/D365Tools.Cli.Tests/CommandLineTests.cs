@@ -51,6 +51,11 @@ public sealed class CommandLineTests
     [DataRow("env", new[] { "env" })]
     [DataRow("env-diff", new[] { "env", "diff" })]
     [DataRow("lock", new[] { "lock" })]
+    [DataRow("data", new[] { "data" })]
+    [DataRow("data-export", new[] { "data", "export" })]
+    [DataRow("data-import", new[] { "data", "import" })]
+    [DataRow("data-diff", new[] { "data", "diff" })]
+    [DataRow("data-convert", new[] { "data", "convert" })]
     [DataRow("lock-status", new[] { "lock", "status" })]
     [DataRow("lock-release", new[] { "lock", "release" })]
     public async Task Help_MatchesSnapshot(string snapshot, string[] command)

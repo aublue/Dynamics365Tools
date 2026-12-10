@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Self-made reference schema in the Configuration Migration format; invented test model, no real data. -->
+<entities xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" dateMode="absolute">
+  <entity name="acme_setting" displayname="Setting" etc="10001" primaryidfield="acme_settingid" primarynamefield="acme_name" disableplugins="false">
+    <fields>
+      <field displayname="Setting" name="acme_settingid" type="guid" primaryKey="true" />
+      <field updateCompare="true" displayname="Name" name="acme_name" type="string" customfield="true" />
+      <field updateCompare="true" displayname="Category" name="acme_categoryid" type="entityreference" lookupType="acme_category" customfield="true" />
+      <field displayname="Value" name="acme_value" type="string" customfield="true" />
+      <field displayname="Enabled" name="acme_enabled" type="bool" customfield="true" />
+      <field displayname="Amount" name="acme_amount" type="money" customfield="true" />
+      <field displayname="Ratio" name="acme_ratio" type="decimal" customfield="true" />
+      <field displayname="Factor" name="acme_factor" type="float" customfield="true" />
+      <field displayname="Big" name="acme_big" type="bigint" customfield="true" />
+      <field displayname="Changed On" name="acme_changedon" type="datetime" customfield="true" />
+      <field displayname="Kind" name="acme_kind" type="optionsetvalue" customfield="true" />
+      <field displayname="Tags" name="acme_tags" type="optionsetvaluecollection" customfield="true" />
+      <field displayname="External Id" name="acme_externalid" type="guid" customfield="true" />
+      <field displayname="Team" name="acme_teamid" type="entityreference" lookupType="team" customfield="true" />
+      <field displayname="Status" name="statecode" type="state" customfield="false" />
+      <field displayname="Status Reason" name="statuscode" type="status" customfield="false" />
+    </fields>
+    <relationships>
+      <relationship name="acme_setting_region" manyToMany="true" isreflexive="false" relatedEntityName="acme_setting_region" m2mTargetEntity="acme_region" m2mTargetEntityPrimaryKey="acme_regionid" />
+    </relationships>
+  </entity>
+  <entity name="acme_category" displayname="Category" etc="10002" primaryidfield="acme_categoryid" primarynamefield="acme_name" disableplugins="false">
+    <fields>
+      <field displayname="Category" name="acme_categoryid" type="guid" primaryKey="true" />
+      <field updateCompare="true" displayname="Name" name="acme_name" type="string" customfield="true" />
+      <field displayname="Parent" name="acme_parentcategoryid" type="entityreference" lookupType="acme_category" customfield="true" />
+      <field displayname="Default Setting" name="acme_defaultsettingid" type="entityreference" lookupType="acme_setting" customfield="true" />
+      <field displayname="Sort Order" name="acme_sortorder" type="number" customfield="true" />
+      <field displayname="Status" name="statecode" type="state" customfield="false" />
+      <field displayname="Status Reason" name="statuscode" type="status" customfield="false" />
+    </fields>
+    <relationships>
+      <relationship name="acme_category_parent" manyToMany="false" isreflexive="false" relatedEntityName="acme_category" />
+    </relationships>
+  </entity>
+  <entity name="acme_region" displayname="Region" etc="10003" primaryidfield="acme_regionid" primarynamefield="acme_name" disableplugins="false">
+    <fields>
+      <field updateCompare="true" displayname="Region" name="acme_regionid" type="guid" primaryKey="true" />
+      <field displayname="Name" name="acme_name" type="string" customfield="true" />
+      <field displayname="Code" name="acme_code" type="string" customfield="true" />
+    </fields>
+    <relationships />
+  </entity>
+</entities>

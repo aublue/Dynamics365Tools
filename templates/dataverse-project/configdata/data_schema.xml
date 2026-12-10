@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Configuration Migration schema of the reference data; edit it with the Configuration Migration tool or by hand. -->
+<entities xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" dateMode="absolute">
+  <entity name="acme_setting" displayname="Setting" primaryidfield="acme_settingid" primarynamefield="acme_name" disableplugins="false">
+    <fields>
+      <field displayname="Setting" name="acme_settingid" type="guid" primaryKey="true" />
+      <field updateCompare="true" displayname="Name" name="acme_name" type="string" customfield="true" />
+      <field displayname="Value" name="acme_value" type="string" customfield="true" />
+      <field displayname="Enabled" name="acme_enabled" type="bool" customfield="true" />
+      <field displayname="Status" name="statecode" type="state" customfield="false" />
+      <field displayname="Status Reason" name="statuscode" type="status" customfield="false" />
+    </fields>
+    <relationships />
+  </entity>
+</entities>

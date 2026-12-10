@@ -23,6 +23,7 @@ internal sealed class CommandTree
     private readonly PluginCommand _plugin;
     private readonly NewCommand _new;
     private readonly AlmCommands _alm;
+    private readonly DataCommands _data;
 
     /// <summary>Creates the tree builder.</summary>
     /// <param name="globals">The global options.</param>
@@ -32,8 +33,10 @@ internal sealed class CommandTree
     /// <param name="plugin">The <c>plugin</c> commands.</param>
     /// <param name="newCommand">The <c>new</c> commands.</param>
     /// <param name="alm">The ALM commands.</param>
-    public CommandTree(GlobalOptions globals, AuthCommands auth, GenCommand gen, SolutionCommands solution, PluginCommand plugin, NewCommand newCommand, AlmCommands alm)
+    /// <param name="data">The configuration data commands.</param>
+    public CommandTree(GlobalOptions globals, AuthCommands auth, GenCommand gen, SolutionCommands solution, PluginCommand plugin, NewCommand newCommand, AlmCommands alm, DataCommands data)
     {
+        _data = data;
         _alm = alm;
         _plugin = plugin;
         _new = newCommand;
@@ -51,6 +54,7 @@ internal sealed class CommandTree
         Array.ForEach(_alm.SolutionCommands(), solution.Subcommands.Add);
         var root = new RootCommand("dvt: command line for Dynamics 365 and Dataverse development.") { _auth.Create(), _gen.Create(), _new.Create(), _plugin.Create(), solution };
         Array.ForEach(_alm.RootCommands(), root.Subcommands.Add);
+        root.Subcommands.Add(_data.Create());
         root.HelpName = "dvt";
         _globals.AddTo(root);
         return root;

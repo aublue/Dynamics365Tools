@@ -93,7 +93,7 @@ public sealed class SupportTests
     }
 
     [TestMethod]
-    public void EnglishCatalog_TextsCoverCliConnectionSolutionRegistrationAndAlmKeys_WithoutUnusedTexts()
+    public void EnglishCatalog_TextsCoverCliConnectionSolutionRegistrationAlmAndDataKeys_WithoutUnusedTexts()
     {
         var keys = typeof(CliKeys).GetFields(BindingFlags.Public | BindingFlags.Static)
             .Concat(typeof(ConnectionErrorKeys).GetFields(BindingFlags.Public | BindingFlags.Static))
@@ -101,6 +101,7 @@ public sealed class SupportTests
             .Concat(typeof(D365Tools.Registration.RegistrationErrorKeys).GetFields(BindingFlags.Public | BindingFlags.Static))
             .Concat(typeof(D365Tools.Scaffolding.ScaffoldErrorKeys).GetFields(BindingFlags.Public | BindingFlags.Static))
             .Concat(typeof(D365Tools.Alm.AlmErrorKeys).GetFields(BindingFlags.Public | BindingFlags.Static))
+            .Concat(typeof(D365Tools.ConfigData.ConfigDataErrorKeys).GetFields(BindingFlags.Public | BindingFlags.Static))
             .Select(field => ((TranslationKey)field.GetValue(null)!).Value)
             .Order(StringComparer.Ordinal)
             .ToArray();
