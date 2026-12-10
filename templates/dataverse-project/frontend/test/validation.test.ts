@@ -15,6 +15,7 @@ import {
 import {
   DEFAULT_VALIDATION_BUDGET_BYTES,
   VALIDATION_BUNDLE_FILE,
+  ValidationBannerPlugin,
 } from "@d365tools/webresource-build";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import webpack, { type Configuration } from "webpack";
@@ -50,6 +51,16 @@ describe("account rules from source", () => {
     expect(
       checkVectorMessages(file, new Translator(catalog, new StaticLanguageProvider())),
     ).toEqual([]);
+  });
+});
+
+describe("validation bundle configuration", () => {
+  it("writes the MIT license banner, as the SPDX check requires", () => {
+    const [, config] = createConfig(undefined, { mode: "production" });
+
+    expect(config?.plugins).toContainEqual(
+      new ValidationBannerPlugin(VALIDATION_BUNDLE_FILE, "SPDX-License-Identifier: MIT"),
+    );
   });
 });
 

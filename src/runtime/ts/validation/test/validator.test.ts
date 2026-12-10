@@ -7,6 +7,7 @@ import {
   defineTable,
   required,
   ruleSet,
+  type Validator,
 } from "../src/index.ts";
 
 const Account = defineTable("account", { name: "string" });
@@ -25,22 +26,22 @@ describe("ruleSet", () => {
 });
 
 describe("createValidator", () => {
-  const validator = createValidator([accountRules, contactRules]);
+  const validator = (): Validator => createValidator([accountRules, contactRules]);
 
   it("lists its tables in order", () => {
-    expect(validator.tables).toEqual(["account", "contact"]);
+    expect(validator().tables).toEqual(["account", "contact"]);
   });
 
   it("runs the rule set of the table", () => {
-    expect(validator.validate("contact", {})).toEqual({
+    expect(validator().validate("contact", {})).toEqual({
       known: true,
       failures: [{ key: "validation.required", args: {}, field: "lastname" }],
     });
-    expect(validator.validate("account", { name: "x" })).toEqual({ known: true, failures: [] });
+    expect(validator().validate("account", { name: "x" })).toEqual({ known: true, failures: [] });
   });
 
   it("reports a table without rules", () => {
-    expect(validator.validate("lead", { name: null })).toEqual({ known: false, failures: [] });
+    expect(validator().validate("lead", { name: null })).toEqual({ known: false, failures: [] });
   });
 
   it("rejects two rule sets for one table", () => {
@@ -51,7 +52,10 @@ describe("createValidator", () => {
 });
 
 describe("createJsonEntry", () => {
-  const entry = createJsonEntry(createValidator([accountRules]));
+  const entry = {
+    validate: (table: string, json: string): string =>
+      createJsonEntry(createValidator([accountRules])).validate(table, json),
+  };
 
   it("answers with the versioned JSON result", () => {
     expect(JSON_CONTRACT_VERSION).toBe(1);

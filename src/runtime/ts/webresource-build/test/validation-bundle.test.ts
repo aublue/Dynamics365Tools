@@ -71,7 +71,33 @@ describe("defaults", () => {
   });
 });
 
+describe("configuration", () => {
+  it("is named and compiles only files ending in .ts", () => {
+    const config = createValidationBundleConfig(options("/project"));
+    const rule = config.module?.rules?.[0] as { test: RegExp };
+
+    expect(config.name).toBe("validation-rules");
+    expect(rule.test.test("validation/a.rules.ts")).toBe(true);
+    expect(rule.test.test("validation/a.rules.tsx")).toBe(false);
+    expect(rule.test.test("validation/a.ts.map")).toBe(false);
+    expect(rule.test.test("validation/ats")).toBe(false);
+  });
+});
+
 describe("production build", () => {
+  it("inlines dynamic imports instead of loading chunks", async () => {
+    const root = project({
+      "validation/validation.rules.entry.ts": `${ENTRY_SOURCE}
+export const later = (): Promise<unknown> => import("./account.rules.ts");
+`,
+    });
+
+    const stats = await build(createValidationBundleConfig(options(root)));
+
+    expect(errorMessages(stats)).toEqual([]);
+    expect(readdirSync(join(root, "out"))).toEqual([VALIDATION_BUNDLE_FILE]);
+  });
+
   it("produces one minified script that assigns the API to the global", async () => {
     const root = project();
 

@@ -91,15 +91,12 @@ export function createValidationScript<TForm extends FormTypeBase>(
       }
       const failure = failures.find((candidate) => candidate.field === name);
       const id = VALIDATION_NOTIFICATION_PREFIX + name;
-      const text =
-        failure === undefined ? "" : formatErrorMessage(this.translator, toError(failure));
-      attribute.controls.forEach((control) => {
-        if (failure === undefined) {
-          control.clearNotification(id);
-        } else {
-          control.setNotification(text, id);
-        }
-      });
+      if (failure === undefined) {
+        attribute.controls.forEach((control) => control.clearNotification(id));
+        return;
+      }
+      const text = formatErrorMessage(this.translator, toError(failure));
+      attribute.controls.forEach((control) => control.setNotification(text, id));
     }
   }
 

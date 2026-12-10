@@ -77,6 +77,7 @@ public static class RecordSnapshot
 
     private static void WriteDouble(StringBuilder json, double value)
     {
+        // Stryker disable once String : "R" is the default on .NET Core 3.0 and later, where the tests run; net462 needs it to round-trip.
         json.Append(double.IsNaN(value) || double.IsInfinity(value) ? "null" : value.ToString("R", CultureInfo.InvariantCulture));
     }
 
@@ -96,7 +97,7 @@ public static class RecordSnapshot
         json.Append('}');
     }
 
-    private static string FormatId(Guid id) => id.ToString("D", CultureInfo.InvariantCulture);
+    private static string FormatId(Guid id) => id.ToString();
 
     private static string FormatDate(DateTime value)
     {
