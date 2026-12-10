@@ -1,0 +1,58 @@
+<!-- SPDX-License-Identifier: MIT -->
+
+# Dataverse project template
+
+See `backend/README.md` and `pcf/README.md` for the code areas. This file describes what is shared.
+
+## Pipelines
+
+Two GitHub Actions workflows live in `.github/workflows/`. All actions are pinned by commit SHA, no workflow uses
+`pull_request_target`, every job declares its own minimal `permissions`, and no workflow uses repository secrets.
+`tools/repo-checks` lints these rules against the real files.
+
+| Workflow      | Trigger                                   | What it does                                                                                                                                                                                                                                                                                                |
+| ------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml`      | pull request, push to `main`              | restore, `gen:check`, build, lint, tests with coverage gates, `dvt plugin manifest --check`, `dvt solution normalize --check`, vulnerability audit, secret scan, `dvt solution mapping`, `pac solution pack` (unmanaged and managed), `dvt solution normalize-zip`, upload of the zips. It deploys nothing. |
+| `release.yml` | tag `vX.Y.Z` or manual run with a version | computes `X.Y.Z.<run number>`, sets it with `dvt solution version --set` (in the checkout only), builds and packs the **managed** zip once, then deploys that same zip to `test` and, after that succeeded, to `production`.                                                                                |
+
+Rules the pipelines enforce:
+
+- **Versions come from the pipeline only.** Nobody commits a solution version; the release run sets it.
+- **Build before export/pack, managed downstream only.** Test and production receive only the managed zip built by
+  the release run. There are no patch solutions and no manual hotfix imports.
+- **Import is an upgrade:** `dvt solution deploy ... --stage-and-upgrade` imports the new version as a holding
+  solution and applies the upgrade, so components removed from the solution are removed in the target.
+- **The same artifact is deployed everywhere**; its SHA-256 is verified before each deployment.
+
+### Required repository settings
+
+1. **Environments** `test` and `production` (Settings, Environments). Add **required reviewers** to both (for
+   `production`, at least one person who did not start the run, and enable "Prevent self-review"). Limit deployment
+   branches and tags to `main` and `v*`.
+2. **Variables** (per environment, not secrets): `D365_ENVIRONMENT_URL` (for example
+   `https://contoso-test.crm4.dynamics.com`), `D365_TENANT_ID`, `D365_CLIENT_ID` (application ID of the app
+   registration for that environment).
+3. **Federated credentials**: one Microsoft Entra app registration per environment, with a federated credential of
+   type "GitHub Actions" and subject `repo:<owner>/<repo>:environment:test` (respectively `:environment:production`),
+   issuer `https://token.actions.githubusercontent.com`, audience `api://AzureADTokenExchange`. Register the app as an
+   application user in the Dataverse environment with a security role that may import solutions. There is no client
+   secret, so nothing can leak or expire.
+4. **Branch protection** on `main`: require the `ci` checks (`verify`, `secrets`).
+5. **Actions settings**: workflow permissions default to read-only; allow only pinned actions of the used owners.
+
+### Expected tools and scripts
+
+- `.config/dotnet-tools.json` pins `dvt` (`d365tools.cli`) and `pac` (`microsoft.powerapps.cli.tool`).
+- Root `package.json` scripts used: `gen:check`, `lint` (optional), optional `license:check`; workspaces `frontend`
+  with `build` and `test` (coverage gate in its vitest config). The .NET coverage minimum is `DOTNET_COVERAGE_MINIMUM`.
+- `dvt solution deploy` (with `--stage-and-upgrade`, `--federated-token-file`, `--environment-url`, `--tenant`,
+  `--client-id`) is provided by the tools; the release workflow only calls it. The workflow requests the GitHub OIDC
+  token itself, writes it to a private file in `RUNNER_TEMP` and removes it afterwards.
+- Names such as `Main`, `Acme.Plugins` and `frontend/dist/Main/WebResources` are set in the `env` block at the top of
+  each workflow; change them when you rename the solution or the plug-in project.
+
+### Releasing
+
+1. Merge to `main` with a green `ci`.
+2. Tag `vX.Y.Z` (or start `release` manually with the version). The run builds, then waits for the reviewers of `test`.
+3. After the test deployment is verified, the reviewers of `production` approve the second job.

@@ -1,0 +1,158 @@
+name: release
+
+# Release pipeline: the only place where solution versions are set. Builds the managed solution once and deploys that
+# same artifact to Test and then Production. Both deploy jobs use a GitHub Environment with required reviewers and
+# authenticate with a federated (OIDC) credential; no secret is stored. See README, section "Pipelines".
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version x.y.z (the run number is appended as the fourth part)
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  SOLUTION_NAME: Main
+  SOLUTION_FOLDER: solutions/Main
+  PLUGIN_PROJECT: backend/Plugins
+  PLUGIN_ASSEMBLY_NAME: Acme.Plugins
+  WEBRESOURCES_DIR: frontend/dist/Main/WebResources
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Compute the version (tag or input, plus run number)
+        id: version
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          base="$INPUT_VERSION"
+          if [ "$REF_TYPE" = "tag" ]; then base="${REF_NAME#v}"; fi
+          [[ "$base" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "version must be x.y.z" >&2; exit 1; }
+          echo "version=${base}.${RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+      - name: Set the solution version (in this checkout only, never committed)
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: dotnet tool run dvt -- solution version "$SOLUTION_FOLDER" --set "$VERSION"
+      - name: Generated code is up to date
+        run: npm run gen:check
+      - name: Build plug-in assembly and web resources
+        run: |
+          set -euo pipefail
+          dotnet build "$PLUGIN_PROJECT" -c Release -f net462 --nologo -v q
+          npm run build --workspace frontend
+      - name: Pack the managed solution
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          dotnet tool run dvt -- solution mapping out/mapping.xml \
+            --solution-folder "$SOLUTION_FOLDER" \
+            --plugin-assembly "$PLUGIN_ASSEMBLY_NAME=$PLUGIN_PROJECT/bin/Release/net462/$PLUGIN_ASSEMBLY_NAME.dll" \
+            --webresources "$WEBRESOURCES_DIR"
+          dotnet tool run pac -- solution pack --zipfile "out/${SOLUTION_NAME}_managed.zip" \
+            --folder "$SOLUTION_FOLDER" --packagetype Managed --mapping out/mapping.xml
+          dotnet tool run dvt -- solution normalize-zip "out/${SOLUTION_NAME}_managed.zip"
+          (cd out && sha256sum "${SOLUTION_NAME}_managed.zip" > "${SOLUTION_NAME}_managed.zip.sha256")
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: managed-solution
+          path: |
+            out/*_managed.zip
+            out/*_managed.zip.sha256
+          if-no-files-found: error
+          retention-days: 90
+
+  deploy-test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Required reviewers are configured on the environment (README, "Pipelines").
+    environment: test
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      D365_ENVIRONMENT_URL: ${{ vars.D365_ENVIRONMENT_URL }}
+      D365_TENANT_ID: ${{ vars.D365_TENANT_ID }}
+      D365_CLIENT_ID: ${{ vars.D365_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: managed-solution
+          path: out
+      - name: Verify the artifact checksum
+        run: cd out && sha256sum --check --strict "${SOLUTION_NAME}_managed.zip.sha256"
+      - name: Deploy (stage and upgrade)
+        run: |
+          set -euo pipefail
+          token_file="$RUNNER_TEMP/federated-token"
+          umask 077
+          curl -sSf -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=api://AzureADTokenExchange" | jq -r .value > "$token_file"
+          dotnet tool run dvt -- solution deploy "out/${SOLUTION_NAME}_managed.zip" \
+            --environment-url "$D365_ENVIRONMENT_URL" --tenant "$D365_TENANT_ID" --client-id "$D365_CLIENT_ID" \
+            --federated-token-file "$token_file" --stage-and-upgrade
+          rm -f "$token_file"
+
+  deploy-prod:
+    needs: deploy-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      D365_ENVIRONMENT_URL: ${{ vars.D365_ENVIRONMENT_URL }}
+      D365_TENANT_ID: ${{ vars.D365_TENANT_ID }}
+      D365_CLIENT_ID: ${{ vars.D365_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: managed-solution
+          path: out
+      - name: Verify the artifact checksum
+        run: cd out && sha256sum --check --strict "${SOLUTION_NAME}_managed.zip.sha256"
+      - name: Deploy (stage and upgrade)
+        run: |
+          set -euo pipefail
+          token_file="$RUNNER_TEMP/federated-token"
+          umask 077
+          curl -sSf -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=api://AzureADTokenExchange" | jq -r .value > "$token_file"
+          dotnet tool run dvt -- solution deploy "out/${SOLUTION_NAME}_managed.zip" \
+            --environment-url "$D365_ENVIRONMENT_URL" --tenant "$D365_TENANT_ID" --client-id "$D365_CLIENT_ID" \
+            --federated-token-file "$token_file" --stage-and-upgrade
+          rm -f "$token_file"

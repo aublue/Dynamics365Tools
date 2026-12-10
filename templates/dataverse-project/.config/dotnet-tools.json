@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "isRoot": true,
+  "tools": {
+    "d365tools.cli": {
+      "version": "0.1.0",
+      "commands": ["dvt"],
+      "rollForward": false
+    },
+    "microsoft.powerapps.cli.tool": {
+      "version": "2.16.1",
+      "commands": ["pac"],
+      "rollForward": false
+    }
+  }
+}

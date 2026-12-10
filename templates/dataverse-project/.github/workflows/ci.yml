@@ -1,0 +1,121 @@
+name: ci
+
+# Pull request and branch validation. Builds everything once and packs the solution as unmanaged and managed zips.
+# Nothing is deployed here and no environment credentials are used (see README, section "Pipelines").
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  SOLUTION_NAME: Main
+  SOLUTION_FOLDER: solutions/Main
+  PLUGIN_PROJECT: backend/Plugins
+  PLUGIN_ASSEMBLY_NAME: Acme.Plugins
+  PLUGIN_TEST_PROJECT: backend/Plugins.Tests
+  WEBRESOURCES_DIR: frontend/dist/Main/WebResources
+  DOTNET_COVERAGE_MINIMUM: "90"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Generated code is up to date
+        run: npm run gen:check
+      - name: Build plug-in assembly
+        run: dotnet build "$PLUGIN_PROJECT" -c Release -f net462 --nologo -v q
+      - name: Build web resources
+        run: npm run build --workspace frontend
+      - name: Lint
+        run: npm run lint --if-present
+      - name: Web resource tests with coverage gate
+        run: npm test --workspace frontend
+      - name: Plug-in tests with coverage gate
+        run: |
+          set -euo pipefail
+          dotnet test "$PLUGIN_TEST_PROJECT" --nologo -v q \
+            --settings "$PLUGIN_TEST_PROJECT/coverage.runsettings" \
+            --collect:"XPlat Code Coverage" --results-directory "$RUNNER_TEMP/coverage"
+          report="$(find "$RUNNER_TEMP/coverage" -name coverage.cobertura.xml | head -n 1)"
+          test -n "$report" || { echo "no coverage report found" >&2; exit 1; }
+          rate="$(grep -o -m1 'line-rate="[0-9.]*"' "$report" | head -n 1 | grep -o '[0-9.]*')"
+          awk -v rate="$rate" -v min="$DOTNET_COVERAGE_MINIMUM" 'BEGIN {
+            printf "line coverage %.1f%% (minimum %s%%)\n", rate * 100, min
+            exit (rate * 100 >= min) ? 0 : 1 }'
+      - name: Plug-in registration manifest is up to date
+        run: >
+          dotnet tool run dvt -- plugin manifest
+          "$PLUGIN_PROJECT/bin/Release/net462/$PLUGIN_ASSEMBLY_NAME.dll"
+          --out "$PLUGIN_PROJECT/registration.json" --check
+      - name: Solution source is normalized
+        run: dotnet tool run dvt -- solution normalize "$SOLUTION_FOLDER" --check
+      - name: Dependency vulnerabilities
+        run: |
+          set -euo pipefail
+          npm audit --audit-level=high
+          dotnet list package --vulnerable --include-transitive 2>&1 | tee "$RUNNER_TEMP/vulnerable.txt"
+          if grep -q 'has the following vulnerable packages' "$RUNNER_TEMP/vulnerable.txt"; then exit 1; fi
+      - name: License check (project script, optional)
+        run: npm run license:check --if-present
+      - name: Pack solution (unmanaged and managed)
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          dotnet tool run dvt -- solution mapping out/mapping.xml \
+            --solution-folder "$SOLUTION_FOLDER" \
+            --plugin-assembly "$PLUGIN_ASSEMBLY_NAME=$PLUGIN_PROJECT/bin/Release/net462/$PLUGIN_ASSEMBLY_NAME.dll" \
+            --webresources "$WEBRESOURCES_DIR"
+          for type in Unmanaged Managed; do
+            lower="$(echo "$type" | tr '[:upper:]' '[:lower:]')"
+            dotnet tool run pac -- solution pack --zipfile "out/${SOLUTION_NAME}_${lower}.zip" \
+              --folder "$SOLUTION_FOLDER" --packagetype "$type" --mapping out/mapping.xml
+            dotnet tool run dvt -- solution normalize-zip "out/${SOLUTION_NAME}_${lower}.zip"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: solution-zips
+          path: out/*.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks (pinned, checksum verified)
+        run: |
+          set -euo pipefail
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          mkdir "$RUNNER_TEMP/gitleaks"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/gitleaks" gitleaks
+          echo "$RUNNER_TEMP/gitleaks" >> "$GITHUB_PATH"
+      - name: Scan full history
+        run: gitleaks git --redact --verbose .

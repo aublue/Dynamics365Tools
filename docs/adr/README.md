@@ -60,5 +60,6 @@ Status values: Proposed (depends on a spike or review), Accepted, Superseded.
 | 0044   | [MCP write tools with two-step confirmation and the developer toolset](0044-mcp-write-tools-and-confirmation.md)                          | Accepted           |
 | 0045   | [Scaffolding commands: dvt new](0045-scaffolding-commands.md)                                                                             | Accepted           |
 | 0047   | [Container image and OpenTofu infrastructure skeleton](0047-container-image-and-infrastructure.md)                                        | Accepted           |
+| 0049   | [CI/CD pipelines of the project template](0049-template-pipelines.md)                                                                     | Accepted           |
 | Number | Title                                                                                                                                     | Status             |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------------- | --------           |

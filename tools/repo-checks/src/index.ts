@@ -15,3 +15,4 @@ export * from "./ts-boundary.ts";
 export * from "./compliance.ts";
 export * from "./sbom.ts";
 export * from "./containerfile.ts";
+export * from "./workflows.ts";
