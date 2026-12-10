@@ -104,6 +104,8 @@ internal sealed class SnapshotMetadataSource : IMetadataSource
         DisplayName = MetadataNames.Label(column.DisplayName, Language),
         Required = column.RequiredLevel == RequiredLevel.None ? null : MetadataNames.Json(column.RequiredLevel),
         ReadOnly = !column.IsValidForCreate && !column.IsValidForUpdate,
+        NoCreate = !column.IsValidForCreate,
+        NoUpdate = !column.IsValidForUpdate,
         Targets = column.Targets,
         OptionSet = column.OptionSet,
         Options = column.Options is { } local ? Options(local) : GlobalOptions(column.OptionSet, choices),

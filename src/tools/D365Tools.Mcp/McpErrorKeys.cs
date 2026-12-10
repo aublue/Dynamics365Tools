@@ -102,6 +102,36 @@ public static class McpErrorKeys
     /// <summary>Any other Dataverse fault. Placeholder: <c>{code}</c> (hexadecimal fault code).</summary>
     public static readonly TranslationKey DataverseFailed = new("mcp.dataverse.failed");
 
+    /// <summary>A write tool was called without write access (defense in depth; such tools are not registered).</summary>
+    public static readonly TranslationKey WriteNotAllowed = new("mcp.write.notAllowed");
+
+    /// <summary>The column cannot be set by this operation. Placeholders: <c>{table}</c>, <c>{column}</c>, <c>{operation}</c>.</summary>
+    public static readonly TranslationKey ColumnReadOnly = new("mcp.write.columnReadOnly");
+
+    /// <summary>Columns of this type cannot be written. Placeholders: <c>{column}</c>, <c>{type}</c>.</summary>
+    public static readonly TranslationKey ColumnTypeNotWritable = new("mcp.write.typeNotWritable");
+
+    /// <summary>
+    /// The table has no such one-to-many or many-to-many relationship. Placeholders: <c>{table}</c>,
+    /// <c>{relationship}</c>, <c>{relatedTable}</c>.
+    /// </summary>
+    public static readonly TranslationKey RelationshipUnknown = new("mcp.write.relationshipUnknown");
+
+    /// <summary>The user declined the change in the confirmation dialog.</summary>
+    public static readonly TranslationKey WriteDeclined = new("mcp.write.declined");
+
+    /// <summary>The write rate limit of the session is reached. Placeholder: <c>{seconds}</c>.</summary>
+    public static readonly TranslationKey WriteRateLimited = new("mcp.write.rateLimited");
+
+    /// <summary>The confirmation token is malformed, forged, or belongs to other arguments, another tool or another session.</summary>
+    public static readonly TranslationKey ConfirmationInvalid = new("mcp.confirmation.invalid");
+
+    /// <summary>The confirmation token has expired.</summary>
+    public static readonly TranslationKey ConfirmationExpired = new("mcp.confirmation.expired");
+
+    /// <summary>The confirmation token was already used.</summary>
+    public static readonly TranslationKey ConfirmationUsed = new("mcp.confirmation.used");
+
     /// <summary>An unexpected error inside the server.</summary>
     public static readonly TranslationKey Unexpected = new("mcp.server.unexpected");
 }

@@ -11,8 +11,9 @@ namespace D365Tools.Mcp.Safeguards;
 
 /// <summary>
 /// Decides which tools are registered at all. A tool needs its toolset to be enabled; a write tool additionally
-/// needs <see cref="McpSettings.AllowWrite"/> and a session that may write (which, for production profiles, the
-/// connection guard grants only with the explicit production flag). Tools that are not registered cannot be called.
+/// needs <see cref="McpSettings.AllowWrite"/> and a session that may write; for production profiles also
+/// <see cref="McpSettings.AllowProductionWrite"/> (checked here and by the connection guard). Tools that are not
+/// registered cannot be called.
 /// </summary>
 internal static class ToolEnablement
 {
@@ -26,7 +27,19 @@ internal static class ToolEnablement
         ArgumentNullException.ThrowIfNull(tool);
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(capabilities);
-        return settings.Toolsets.Contains(tool.Toolset) && (!tool.IsWrite || (settings.AllowWrite && capabilities.CanWrite));
+        var offered = settings.Toolsets.Contains(tool.Toolset) || (tool.AlsoIn is { } other && settings.Toolsets.Contains(other));
+        return offered && (!tool.IsWrite || MayWrite(settings, capabilities));
+    }
+
+    /// <summary>Returns whether the settings and the session allow writes at all.</summary>
+    /// <param name="settings">The settings.</param>
+    /// <param name="capabilities">What the session may do.</param>
+    /// <returns><see langword="true"/> when writes are allowed.</returns>
+    public static bool MayWrite(McpSettings settings, ConnectionCapabilities capabilities)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(capabilities);
+        return settings.AllowWrite && capabilities.CanWrite && (!capabilities.IsProduction || settings.AllowProductionWrite);
     }
 
     /// <summary>Filters tools to the enabled ones, keyed by name.</summary>

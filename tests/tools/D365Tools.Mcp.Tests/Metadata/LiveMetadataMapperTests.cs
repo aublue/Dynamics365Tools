@@ -105,6 +105,22 @@ public sealed class LiveMetadataMapperTests
     }
 
     [TestMethod]
+    [DataRow(false, false, true, true)]
+    [DataRow(false, true, true, false)]
+    [DataRow(true, false, false, true)]
+    [DataRow(null, null, false, false)]
+    public void Column_KnowsWhetherCreateAndUpdateMaySetIt(bool? create, bool? update, bool noCreate, bool noUpdate)
+    {
+        var column = SdkMetadata.Column("x", AttributeTypeCode.String);
+        column.IsValidForCreate = create;
+        column.IsValidForUpdate = update;
+
+        var mapped = LiveMetadataMapper.Column(column);
+
+        Assert.AreEqual((noCreate, noUpdate), (mapped.NoCreate, mapped.NoUpdate));
+    }
+
+    [TestMethod]
     public void Column_MapsLookupTargetsAndChoices()
     {
         var lookup = new LookupAttributeMetadata { LogicalName = "parentcustomerid", Targets = ["account", "contact"] }

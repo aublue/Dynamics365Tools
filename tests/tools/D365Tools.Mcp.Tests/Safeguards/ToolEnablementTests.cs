@@ -34,6 +34,33 @@ public sealed class ToolEnablementTests
     }
 
     [TestMethod]
+    public void Tool_CanBeOfferedByASecondToolset()
+    {
+        var shared = new ToolDescriptor(Toolset.Data, false, new Tool { Name = "shared" }, Toolset.Dev);
+
+        Assert.IsTrue(ToolEnablement.IsEnabled(shared, Fixtures.Settings() with { Toolsets = new HashSet<Toolset> { Toolset.Dev } }, ReadOnly));
+        Assert.IsTrue(ToolEnablement.IsEnabled(shared, Fixtures.Settings(), ReadOnly));
+        Assert.IsFalse(ToolEnablement.IsEnabled(shared, Fixtures.Settings() with { Toolsets = new HashSet<Toolset> { Toolset.Metadata } }, ReadOnly));
+        Assert.IsFalse(ToolEnablement.IsEnabled(DevTool, Fixtures.Settings() with { Toolsets = new HashSet<Toolset> { Toolset.Data, Toolset.Metadata } }, ReadOnly));
+    }
+
+    [TestMethod]
+    public void MayWrite_Production_NeedsTheProductionFlag()
+    {
+        var allowWrite = Fixtures.Settings() with { AllowWrite = true };
+        var production = new ConnectionCapabilities(EnvironmentType.Prod, true);
+
+        Assert.IsFalse(ToolEnablement.MayWrite(allowWrite, production));
+        Assert.IsTrue(ToolEnablement.MayWrite(allowWrite with { AllowProductionWrite = true }, production));
+        Assert.IsFalse(ToolEnablement.IsEnabled(WriteTool, allowWrite, production));
+        Assert.IsTrue(ToolEnablement.IsEnabled(WriteTool, allowWrite with { AllowProductionWrite = true }, production));
+        Assert.IsFalse(ToolEnablement.MayWrite(allowWrite with { AllowProductionWrite = true }, new ConnectionCapabilities(EnvironmentType.Prod, false)));
+        Assert.IsTrue(ToolEnablement.MayWrite(allowWrite, new ConnectionCapabilities(EnvironmentType.Test, true)));
+        Assert.ThrowsExactly<ArgumentNullException>(() => ToolEnablement.MayWrite(null!, production));
+        Assert.ThrowsExactly<ArgumentNullException>(() => ToolEnablement.MayWrite(allowWrite, null!));
+    }
+
+    [TestMethod]
     public void WriteTool_IsNotRegisteredByDefault()
     {
         Assert.IsFalse(ToolEnablement.IsEnabled(WriteTool, Fixtures.Settings(), Writable));

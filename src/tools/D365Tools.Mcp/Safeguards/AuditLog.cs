@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -9,8 +10,8 @@ using D365Tools.Connection.Logging;
 namespace D365Tools.Mcp.Safeguards;
 
 /// <summary>
-/// One audit record per tool call: who (profile), what (tool, table), when, and the outcome. Never contains record
-/// values, filter values or secrets.
+/// One audit record per tool call: who (profile), what (tool, table, and for writes operation, record id and changed
+/// column names), when, and the outcome. Never contains record values, filter values, confirmation tokens or secrets.
 /// </summary>
 /// <param name="Time">When the call ended.</param>
 /// <param name="Tool">The tool name.</param>
@@ -22,6 +23,11 @@ namespace D365Tools.Mcp.Safeguards;
 /// <param name="Truncated">The response was shortened.</param>
 /// <param name="Roundtrips">The number of Dataverse calls.</param>
 /// <param name="DurationMs">The duration in milliseconds.</param>
+/// <param name="Operation">The write operation (<c>create</c>, <c>update</c>, <c>delete</c>, <c>associate</c>, <c>disassociate</c>).</param>
+/// <param name="RecordId">The id of the written record.</param>
+/// <param name="Columns">The names (never the values) of the changed columns.</param>
+/// <param name="Stage">How far a write got: <c>preview</c>, <c>execute</c> or <c>declined</c>.</param>
+/// <param name="Confirmation">How a write was confirmed: <c>token</c> or <c>elicitation</c>.</param>
 public sealed record AuditEntry(
     DateTimeOffset Time,
     string Tool,
@@ -32,7 +38,12 @@ public sealed record AuditEntry(
     int? Rows,
     bool Truncated,
     int Roundtrips,
-    long DurationMs);
+    long DurationMs,
+    string? Operation = null,
+    Guid? RecordId = null,
+    IReadOnlyList<string>? Columns = null,
+    string? Stage = null,
+    string? Confirmation = null);
 
 /// <summary>Receives audit entries.</summary>
 public interface IAuditSink

@@ -1,0 +1,13 @@
+{
+  "name": "list_solutions",
+  "title": "List Dataverse solutions",
+  "description": "Lists the visible solutions ordered by unique name: uniqueName, version, managed and the publisher's unique name. Optional filters: part of the unique name, managed or unmanaged. Read-only.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "name": { "type": "string", "description": "Part of the unique name." },
+      "managed": { "type": "boolean", "description": "true: managed only; false: unmanaged only." }
+    },
+    "additionalProperties": false
+  }
+}

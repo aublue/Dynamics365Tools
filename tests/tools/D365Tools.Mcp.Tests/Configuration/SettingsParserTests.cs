@@ -40,7 +40,23 @@ public sealed class SettingsParserTests
         Assert.AreEqual(900, settings.MetadataTtl);
         Assert.IsFalse(settings.MetadataDiskCache);
         Assert.IsTrue(settings.ValidateQueries);
+        Assert.AreEqual(30, settings.WriteRateLimit);
     }
+
+    [TestMethod]
+    [DataRow("1", 1)]
+    [DataRow("600", 600)]
+    public void Parse_WriteRateLimit_IsRead(string value, int expected)
+    {
+        Assert.AreEqual(expected, Parse(["--profile", "dev", "--write-rate-limit", value]).WriteRateLimit);
+        Assert.AreEqual(expected, Parse([], new Dictionary<string, string> { ["DVT_MCP_PROFILE"] = "dev", ["DVT_MCP_WRITE_RATE_LIMIT"] = value }).WriteRateLimit);
+    }
+
+    [TestMethod]
+    [DataRow("0")]
+    [DataRow("601")]
+    public void Parse_InvalidWriteRateLimit_Throws(string value) =>
+        Assert.AreEqual("mcp.settings.invalidValue", ErrorOf(["--profile", "dev", "--write-rate-limit=" + value]));
 
     [TestMethod]
     public void Settings_Defaults_ValidateQueriesAndCacheInMemory()

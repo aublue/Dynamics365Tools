@@ -85,6 +85,8 @@ internal static class LiveMetadataMapper
             DisplayName = Text(column.DisplayName),
             Required = column.RequiredLevel is { } level ? RequiredLevels.GetValueOrDefault(level.Value) : null,
             ReadOnly = column.IsValidForCreate == false && column.IsValidForUpdate == false,
+            NoCreate = column.IsValidForCreate == false,
+            NoUpdate = column.IsValidForUpdate == false,
             Targets = (column as LookupAttributeMetadata)?.Targets,
             OptionSet = optionSet?.IsGlobal == true ? optionSet.Name : null,
             Options = optionSet is null ? null : Options(optionSet),

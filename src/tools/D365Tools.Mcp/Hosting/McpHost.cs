@@ -117,7 +117,7 @@ public sealed class McpHost
         using (var metadata = MetadataSetup.Create(settings, profile, _cacheDirectory, TimeProvider.System))
         {
             var logger = _loggers.CreateLogger(DataverseMcpServer.Name);
-            var options = DataverseMcpServer.CreateOptions(settings, connection, metadata, _audit, logger);
+            var options = DataverseMcpServer.CreateOptions(settings, connection, metadata, _audit, logger, profile.EnvironmentUrl.Host);
             var transport = new StreamServerTransport(input, output, DataverseMcpServer.Name, _loggers);
             await using var server = McpServer.Create(transport, options, _loggers);
             await server.RunAsync(cancellationToken);

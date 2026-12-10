@@ -3,6 +3,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.IO;
+using System.Security.Cryptography;
 using System.Text.Json;
 using D365Tools.Runtime.Errors;
 using D365Tools.Runtime.I18n;
@@ -60,6 +62,35 @@ internal sealed class ToolArguments
         return items.Count > 0 ? items : throw Missing(name);
     }
 
+    /// <summary>A JSON object.</summary>
+    public JsonElement RequiredObject(string name)
+    {
+        var value = Find(name) ?? throw Missing(name);
+        return value.ValueKind == JsonValueKind.Object ? value : throw Invalid(name);
+    }
+
+    /// <summary>
+    /// A SHA-256 hash (hexadecimal) of all arguments except <paramref name="excluded"/>, in a canonical form: object
+    /// properties sorted by name, no whitespace. Equal arguments in any property order give the same hash.
+    /// </summary>
+    public string Fingerprint(string excluded)
+    {
+        using var buffer = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            writer.WriteStartObject();
+            foreach (var (name, value) in _values.Where(pair => pair.Key != excluded).OrderBy(pair => pair.Key, StringComparer.Ordinal))
+            {
+                writer.WritePropertyName(name);
+                WriteCanonical(writer, value);
+            }
+
+            writer.WriteEndObject();
+        }
+
+        return Convert.ToHexString(SHA256.HashData(buffer.ToArray()));
+    }
+
     /// <summary>An optional array of objects; empty when absent.</summary>
     public IReadOnlyList<JsonElement> OptionalObjects(string name) =>
         Find(name) is { } value
@@ -74,6 +105,36 @@ internal sealed class ToolArguments
 
     private JsonElement? Find(string name) =>
         _values.TryGetValue(name, out var value) && value.ValueKind != JsonValueKind.Null ? value : null;
+
+    private static void WriteCanonical(Utf8JsonWriter writer, JsonElement value)
+    {
+        if (value.ValueKind == JsonValueKind.Object)
+        {
+            writer.WriteStartObject();
+            foreach (var property in value.EnumerateObject().OrderBy(property => property.Name, StringComparer.Ordinal))
+            {
+                writer.WritePropertyName(property.Name);
+                WriteCanonical(writer, property.Value);
+            }
+
+            writer.WriteEndObject();
+            return;
+        }
+
+        if (value.ValueKind == JsonValueKind.Array)
+        {
+            writer.WriteStartArray();
+            foreach (var item in value.EnumerateArray())
+            {
+                WriteCanonical(writer, item);
+            }
+
+            writer.WriteEndArray();
+            return;
+        }
+
+        value.WriteTo(writer);
+    }
 
     private static string Text(JsonElement value, string name) =>
         value.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(value.GetString())

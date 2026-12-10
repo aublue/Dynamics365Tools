@@ -36,8 +36,27 @@ internal interface IDataverseReader
     Task<OrganizationResponse> RetrieveOptionSetAsync(RetrieveOptionSetRequest request, CancellationToken cancellationToken);
 }
 
-/// <summary>Counts roundtrips; one instance per tool call.</summary>
-internal sealed class OrganizationServiceReader : IDataverseReader
+/// <summary>The single-record write operations; only write tools get them, and only after confirmation.</summary>
+internal interface IDataverseWriter
+{
+    /// <summary>Creates a record.</summary>
+    Task<Guid> CreateAsync(Entity entity, CancellationToken cancellationToken);
+
+    /// <summary>Updates the given columns of a record.</summary>
+    Task UpdateAsync(Entity entity, CancellationToken cancellationToken);
+
+    /// <summary>Deletes a record.</summary>
+    Task DeleteAsync(string table, Guid id, CancellationToken cancellationToken);
+
+    /// <summary>Links records through a relationship.</summary>
+    Task AssociateAsync(string table, Guid id, Relationship relationship, EntityReferenceCollection related, CancellationToken cancellationToken);
+
+    /// <summary>Removes links between records.</summary>
+    Task DisassociateAsync(string table, Guid id, Relationship relationship, EntityReferenceCollection related, CancellationToken cancellationToken);
+}
+
+/// <summary>Counts roundtrips of reads and writes; one instance per tool call.</summary>
+internal sealed class OrganizationServiceReader : IDataverseReader, IDataverseWriter
 {
     private readonly IOrganizationServiceAsync2 _service;
     private int _roundtrips;
@@ -77,6 +96,36 @@ internal sealed class OrganizationServiceReader : IDataverseReader
 
     public Task<OrganizationResponse> RetrieveOptionSetAsync(RetrieveOptionSetRequest request, CancellationToken cancellationToken) =>
         ExecuteAsync(request, cancellationToken);
+
+    public Task<Guid> CreateAsync(Entity entity, CancellationToken cancellationToken)
+    {
+        Interlocked.Increment(ref _roundtrips);
+        return _service.CreateAsync(entity, cancellationToken);
+    }
+
+    public Task UpdateAsync(Entity entity, CancellationToken cancellationToken)
+    {
+        Interlocked.Increment(ref _roundtrips);
+        return _service.UpdateAsync(entity, cancellationToken);
+    }
+
+    public Task DeleteAsync(string table, Guid id, CancellationToken cancellationToken)
+    {
+        Interlocked.Increment(ref _roundtrips);
+        return _service.DeleteAsync(table, id, cancellationToken);
+    }
+
+    public Task AssociateAsync(string table, Guid id, Relationship relationship, EntityReferenceCollection related, CancellationToken cancellationToken)
+    {
+        Interlocked.Increment(ref _roundtrips);
+        return _service.AssociateAsync(table, id, relationship, related, cancellationToken);
+    }
+
+    public Task DisassociateAsync(string table, Guid id, Relationship relationship, EntityReferenceCollection related, CancellationToken cancellationToken)
+    {
+        Interlocked.Increment(ref _roundtrips);
+        return _service.DisassociateAsync(table, id, relationship, related, cancellationToken);
+    }
 
     private Task<OrganizationResponse> ExecuteAsync(OrganizationRequest request, CancellationToken cancellationToken)
     {

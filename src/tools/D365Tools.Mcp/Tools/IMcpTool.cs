@@ -9,6 +9,7 @@ using D365Tools.Connection.Dataverse;
 using D365Tools.Mcp.Configuration;
 using D365Tools.Mcp.Formatting;
 using D365Tools.Mcp.Metadata;
+using D365Tools.Mcp.Writes;
 using ModelContextProtocol.Protocol;
 
 namespace D365Tools.Mcp.Tools;
@@ -17,7 +18,8 @@ namespace D365Tools.Mcp.Tools;
 /// <param name="Toolset">The toolset it belongs to.</param>
 /// <param name="IsWrite">The tool changes data.</param>
 /// <param name="Definition">The protocol definition (name, description, input schema, annotations).</param>
-internal sealed record ToolDescriptor(Toolset Toolset, bool IsWrite, Tool Definition)
+/// <param name="AlsoIn">A second toolset that offers the same tool, if any.</param>
+internal sealed record ToolDescriptor(Toolset Toolset, bool IsWrite, Tool Definition, Toolset? AlsoIn = null)
 {
     /// <summary>Gets the tool name.</summary>
     public string Name => Definition.Name;
@@ -26,8 +28,9 @@ internal sealed record ToolDescriptor(Toolset Toolset, bool IsWrite, Tool Defini
     /// <param name="name">The tool name.</param>
     /// <param name="toolset">The toolset.</param>
     /// <param name="isWrite">The tool changes data.</param>
+    /// <param name="alsoIn">A second toolset that offers the same tool, if any.</param>
     /// <returns>The descriptor.</returns>
-    public static ToolDescriptor Load(string name, Toolset toolset, bool isWrite)
+    public static ToolDescriptor Load(string name, Toolset toolset, bool isWrite, Toolset? alsoIn = null)
     {
         var resource = "D365Tools.Mcp.Tools.Definitions." + name + ".json";
         using var stream = typeof(ToolDescriptor).Assembly.GetManifestResourceStream(resource)
@@ -49,7 +52,7 @@ internal sealed record ToolDescriptor(Toolset Toolset, bool IsWrite, Tool Defini
                 OpenWorldHint = false,
             },
         };
-        return new ToolDescriptor(toolset, isWrite, definition);
+        return new ToolDescriptor(toolset, isWrite, definition, alsoIn);
     }
 }
 
@@ -67,13 +70,15 @@ internal sealed record ToolResult(JsonObject Payload, string? Table = null, int?
 /// <param name="Capabilities">What the session may do.</param>
 /// <param name="Formatter">The record formatter.</param>
 /// <param name="Metadata">The metadata cache of the connection.</param>
+/// <param name="Write">The write operations and safeguards; only write tools get them.</param>
 internal sealed record ToolContext(
     IDataverseReader Reader,
     McpSettings Settings,
     string ProfileName,
     ConnectionCapabilities Capabilities,
     RecordFormatter Formatter,
-    MetadataCache Metadata);
+    MetadataCache Metadata,
+    WriteAccess? Write = null);
 
 /// <summary>A tool. It reads its arguments, calls Dataverse through the context and shapes the response.</summary>
 internal interface IMcpTool

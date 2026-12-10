@@ -189,4 +189,98 @@ public sealed class McpHostTests
         Assert.AreEqual(typeof(Task<int>), main.ReturnType);
         Assert.AreEqual("d365tools-mcp", typeof(D365Tools.Mcp.Host.Program).Assembly.GetName().Name);
     }
+    private const string RecordId = "00000000-0000-0000-0000-0000000000a1";
+
+    private static IOrganizationServiceAsync2 WritableService()
+    {
+        var service = Fixtures.Service();
+        service.RetrieveAsync("account", Guid.Parse(RecordId), Arg.Any<Microsoft.Xrm.Sdk.Query.ColumnSet>(), Arg.Any<CancellationToken>())
+            .Returns(new Entity("account", Guid.Parse(RecordId)) { ["name"] = "Contoso" });
+        return service;
+    }
+
+    private static async Task<(int Exit, string Error)> WithClient(
+        IOrganizationServiceAsync2 service,
+        McpClientOptions? options,
+        Func<McpClient, Task> use)
+    {
+        var (host, _, error) = CreateHost(service);
+        var toServer = new Pipe();
+        var toClient = new Pipe();
+        var run = host.RunAsync(
+            ["--profile", "dev", "--allow-write", "--metadata-snapshot", Fixtures.SnapshotFolder],
+            NoVariables,
+            toServer.Reader.AsStream(),
+            toClient.Writer.AsStream(),
+            CancellationToken.None);
+        await using (var client = await McpClient.CreateAsync(new StreamClientTransport(toServer.Writer.AsStream(), toClient.Reader.AsStream()), options))
+        {
+            await use(client);
+        }
+
+        await toServer.Writer.CompleteAsync();
+        return (await run.WaitAsync(TimeSpan.FromSeconds(30)), error.ToString());
+    }
+
+    [TestMethod]
+    public async Task Client_WithElicitation_ApprovesTheWriteInTheDialog()
+    {
+        var service = WritableService();
+        var messages = new List<string>();
+        var options = new McpClientOptions
+        {
+            Handlers = new McpClientHandlers
+            {
+                ElicitationHandler = (request, _) =>
+                {
+                    messages.Add(request!.Message);
+                    return ValueTask.FromResult(new ElicitResult
+                    {
+                        Action = "accept",
+                        Content = new Dictionary<string, System.Text.Json.JsonElement> { ["confirm"] = System.Text.Json.JsonElement.Parse("true") },
+                    });
+                },
+            },
+        };
+
+        var (exit, error) = await WithClient(service, options, async client =>
+        {
+            var tools = (await client.ListToolsAsync()).Select(tool => tool.Name).ToList();
+            CollectionAssert.Contains(tools, "delete");
+            var result = await client.CallToolAsync("delete", new Dictionary<string, object?> { ["table"] = "account", ["id"] = RecordId });
+            StringAssert.Contains(((TextContentBlock)result.Content.Single()).Text, "\"status\":\"executed\"");
+        });
+
+        Assert.AreEqual(McpHost.ExitOk, exit);
+        StringAssert.StartsWith(messages.Single(), "Confirm delete on table account in example.invalid (profile dev).");
+        await service.Received(1).DeleteAsync("account", Guid.Parse(RecordId), Arg.Any<CancellationToken>());
+        StringAssert.Contains(error, "\"stage\":\"execute\",\"confirmation\":\"elicitation\"");
+        Assert.IsFalse(error.Contains("Contoso", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public async Task Client_WithoutElicitation_ConfirmsWithTheToken()
+    {
+        var service = WritableService();
+        string? token = null;
+
+        var (exit, error) = await WithClient(service, null, async client =>
+        {
+            var arguments = new Dictionary<string, object?> { ["table"] = "account", ["id"] = RecordId, ["values"] = new Dictionary<string, object?> { ["name"] = "Fabrikam" } };
+            var preview = System.Text.Json.Nodes.JsonNode.Parse(((TextContentBlock)(await client.CallToolAsync("update", arguments)).Content.Single()).Text)!;
+            Assert.AreEqual("confirmationRequired", preview["status"]!.GetValue<string>());
+            token = preview["confirmationToken"]!.GetValue<string>();
+            await service.DidNotReceive().UpdateAsync(Arg.Any<Entity>(), Arg.Any<CancellationToken>());
+
+            arguments["confirmationToken"] = token;
+            var executed = await client.CallToolAsync("update", arguments);
+            StringAssert.Contains(((TextContentBlock)executed.Content.Single()).Text, "\"status\":\"executed\"");
+        });
+
+        Assert.AreEqual(McpHost.ExitOk, exit);
+        await service.Received(1).UpdateAsync(Arg.Is<Entity>(entity => (string)entity["name"] == "Fabrikam"), Arg.Any<CancellationToken>());
+        Assert.IsFalse(error.Contains(token!, StringComparison.Ordinal));
+        Assert.IsFalse(error.Contains("Fabrikam", StringComparison.Ordinal));
+        StringAssert.Contains(error, "\"columns\":[\"name\"],\"stage\":\"preview\"");
+    }
 }

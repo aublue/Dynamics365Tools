@@ -31,13 +31,14 @@ public static class SettingsParser
     private const string MetadataTtl = "metadata-ttl";
     private const string MetadataDiskCache = "metadata-disk-cache";
     private const string NoQueryValidation = "no-query-validation";
+    private const string WriteRateLimit = "write-rate-limit";
 
     private static readonly string[] Flags = [AllowWrite, AllowProductionWrite, NoDefaultDeny, MetadataDiskCache, NoQueryValidation];
 
     private static readonly string[] Names =
     [
         Profile, Toolsets, AllowWrite, AllowProductionWrite, RowLimit, ResponseBudget, AllowTables, DenyTables, DenyColumns, NoDefaultDeny,
-        MetadataSnapshot, MetadataTtl, MetadataDiskCache, NoQueryValidation,
+        MetadataSnapshot, MetadataTtl, MetadataDiskCache, NoQueryValidation, WriteRateLimit,
     ];
 
     /// <summary>Gets the environment variable that backs an option, for example <c>DVT_MCP_ROW_LIMIT</c>.</summary>
@@ -126,6 +127,7 @@ public static class SettingsParser
             Toolsets = ParseToolsets(values),
             AllowWrite = ParseFlag(values, AllowWrite),
             AllowProductionWrite = ParseFlag(values, AllowProductionWrite),
+            WriteRateLimit = ParseNumber(values, WriteRateLimit, McpSettings.DefaultWriteRateLimit, 1, McpSettings.MaxWriteRateLimit),
             RowLimit = ParseNumber(values, RowLimit, McpSettings.DefaultRowLimit, 1, McpSettings.MaxRowLimit),
             ResponseBudget = ParseNumber(
                 values, ResponseBudget, McpSettings.DefaultResponseBudget, McpSettings.MinResponseBudget, McpSettings.MaxResponseBudget),

@@ -1,0 +1,25 @@
+{
+  "name": "create",
+  "title": "Create one Dataverse record",
+  "description": "Creates one record. Two steps: the first call checks the values against metadata and the access policy and either asks the user directly (when the client supports elicitation) or returns a preview with a confirmationToken. Show the preview to the user; only after the user approves, call create again with exactly the same arguments plus confirmationToken (single use, valid 5 minutes). Values: text as string, numbers and choices as number, multi-select as number array, yes/no as boolean, dates as ISO 8601 string, lookups as {table, id} (or the id string for single-target lookups), null clears a column.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "type": "string",
+        "description": "Logical name of the table, for example account."
+      },
+      "values": {
+        "type": "object",
+        "minProperties": 1,
+        "description": "Column values by logical name, for example {\"name\": \"Contoso\"}."
+      },
+      "confirmationToken": {
+        "type": "string",
+        "description": "Token from the preview; only after the user approved the change."
+      }
+    },
+    "required": ["table", "values"],
+    "additionalProperties": false
+  }
+}

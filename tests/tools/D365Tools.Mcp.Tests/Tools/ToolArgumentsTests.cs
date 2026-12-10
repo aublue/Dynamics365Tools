@@ -16,6 +16,51 @@ public sealed class ToolArgumentsTests
     private static string ErrorOf(Action action) => Assert.ThrowsExactly<D365Exception>(action).ErrorCode;
 
     [TestMethod]
+    public void RequiredObject_NeedsAJsonObject()
+    {
+        Assert.AreEqual("{\"a\":1}", Of("""{"v":{"a":1}}""").RequiredObject("v").GetRawText());
+        Assert.AreEqual("mcp.tool.argumentMissing", Assert.ThrowsExactly<D365Exception>(() => Of("""{"v":null}""").RequiredObject("v")).ErrorCode);
+        Assert.AreEqual("mcp.tool.argumentInvalid", Assert.ThrowsExactly<D365Exception>(() => Of("""{"v":[1]}""").RequiredObject("v")).ErrorCode);
+    }
+
+    [TestMethod]
+    public void Fingerprint_IgnoresPropertyOrderAndTheExcludedArgument()
+    {
+        var first = Of("""{"table":"account","values":{"b":[1,{"y":2,"x":1}],"a":"t"},"token":"one"}""").Fingerprint("token");
+        var second = Of("""{"values":{"a":"t","b":[1,{"x":1,"y":2}]},"table":"account"}""").Fingerprint("token");
+
+        Assert.AreEqual(first, second);
+        Assert.AreEqual(64, first.Length);
+        Assert.AreEqual(Of("{}").Fingerprint("token"), Of("""{"token":"x"}""").Fingerprint("token"));
+        Assert.AreEqual(
+            "E219360F8C9EF9F65BB8A83F067AC4CDE603DB67050CDC6CF217B73BE024AFFE",
+            Of("""{"table":"account"}""").Fingerprint("token"));
+        Assert.AreEqual(
+            "932875AB5B23EB47BB2711F951D85BA23EEF4B50C3E2EB6B5F3F9B9AC1217C6B",
+            Of("""{"b":{"d":3,"c":2},"a":1}""").Fingerprint("token"));
+    }
+
+    [TestMethod]
+    [DataRow("""{"table":"contact","values":{"a":"t"}}""")]
+    [DataRow("""{"table":"account","values":{"a":"u"}}""")]
+    [DataRow("""{"table":"account","values":{"A":"t"}}""")]
+    [DataRow("""{"table":"account","values":{"a":"t","b":null}}""")]
+    [DataRow("""{"table":"account","values":{"a":["t"]}}""")]
+    [DataRow("""{"table":"account","values":{"a":"t"},"token2":"x"}""")]
+    public void Fingerprint_ChangesWithAnyValue(string json)
+    {
+        var original = Of("""{"table":"account","values":{"a":"t"}}""").Fingerprint("token");
+
+        Assert.AreNotEqual(original, Of(json).Fingerprint("token"));
+    }
+
+    [TestMethod]
+    public void Fingerprint_ArrayOrderMatters()
+    {
+        Assert.AreNotEqual(Of("""{"v":[1,2]}""").Fingerprint("t"), Of("""{"v":[2,1]}""").Fingerprint("t"));
+    }
+
+    [TestMethod]
     public void NullArguments_BehaveLikeEmpty()
     {
         var arguments = new ToolArguments(null);

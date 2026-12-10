@@ -1,0 +1,28 @@
+{
+  "name": "associate",
+  "title": "Link two Dataverse records",
+  "description": "Links one record to one related record through a one-to-many or many-to-many relationship of its table (see describe_table with includeRelationships). Exactly one related record per call. Two steps: the first call checks the relationship and either asks the user directly (when the client supports elicitation) or returns a preview with a confirmationToken. Show the preview to the user; only after the user approves, call associate again with exactly the same arguments plus confirmationToken (single use, valid 5 minutes).",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "table": { "type": "string", "description": "Logical name of the table of the record." },
+      "id": { "type": "string", "format": "uuid", "description": "Id of the record." },
+      "relationship": { "type": "string", "description": "Schema name of the relationship." },
+      "relatedTable": {
+        "type": "string",
+        "description": "Logical name of the table on the other side."
+      },
+      "relatedId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Id of the related record."
+      },
+      "confirmationToken": {
+        "type": "string",
+        "description": "Token from the preview; only after the user approved the change."
+      }
+    },
+    "required": ["table", "id", "relationship", "relatedTable", "relatedId"],
+    "additionalProperties": false
+  }
+}

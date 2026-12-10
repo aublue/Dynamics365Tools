@@ -50,6 +50,9 @@ public sealed class SnapshotMetadataSourceTests
         Assert.IsTrue(account.Column("createdon")!.ReadOnly);
         Assert.IsFalse(account.Column("statecode")!.ReadOnly);
         Assert.IsFalse(account.Column("accountid")!.ReadOnly);
+        Assert.AreEqual((true, false), (account.Column("statecode")!.NoCreate, account.Column("statecode")!.NoUpdate));
+        Assert.AreEqual((false, true), (account.Column("accountid")!.NoCreate, account.Column("accountid")!.NoUpdate));
+        Assert.AreEqual((false, false), (name.NoCreate, name.NoUpdate));
         CollectionAssert.AreEqual(new[] { "contact" }, account.Column("primarycontactid")!.Targets!.ToArray());
         Assert.AreEqual(new ChoiceOption(6, "Consulting"), account.Column("industrycode")!.Options![2]);
         var priority = account.Column("acme_priority")!;

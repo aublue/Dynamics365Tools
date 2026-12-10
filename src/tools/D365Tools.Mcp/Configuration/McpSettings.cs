@@ -29,6 +29,12 @@ public sealed record McpSettings
     /// <summary>Highest configurable metadata lifetime in seconds (one day).</summary>
     public const int MaxMetadataTtl = 86_400;
 
+    /// <summary>Default maximum number of executed writes per session and minute.</summary>
+    public const int DefaultWriteRateLimit = 30;
+
+    /// <summary>Highest configurable number of executed writes per session and minute.</summary>
+    public const int MaxWriteRateLimit = 600;
+
     /// <summary>Gets the name of the connection profile.</summary>
     public required string ProfileName { get; init; }
 
@@ -40,6 +46,9 @@ public sealed record McpSettings
 
     /// <summary>Gets a value indicating whether write access to a production profile is allowed.</summary>
     public bool AllowProductionWrite { get; init; }
+
+    /// <summary>Gets the maximum number of executed writes per session within any minute.</summary>
+    public int WriteRateLimit { get; init; } = DefaultWriteRateLimit;
 
     /// <summary>Gets the maximum number of rows a single call returns.</summary>
     public int RowLimit { get; init; } = DefaultRowLimit;

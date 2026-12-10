@@ -1,6 +1,6 @@
 # D365Tools.Mcp
 
-MCP server for Dataverse over stdio: generic, read-only tools with safeguards. License: AGPL-3.0-only.
+MCP server for Dataverse over stdio: generic tools with safeguards, read-only unless writes are switched on. License: AGPL-3.0-only.
 Target framework: `net11.0`. Built on the official MCP C# SDK (`ModelContextProtocol.Core`, Apache-2.0).
 
 - `D365Tools.Mcp` (this library): settings, safeguards, tools, formatting, error mapping and the host logic.
@@ -52,8 +52,8 @@ example `DVT_MCP_ROW_LIMIT`). Command-line arguments win. Lists are comma-separa
 | Option                      | Default        | Meaning                                                                                                    |
 | --------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------- |
 | `--profile <name>`          | (required)     | Connection profile.                                                                                        |
-| `--toolsets <list>`         | `data`         | Enabled toolsets: `data`, `metadata`, `dev`. `dev` has no tools yet.                                       |
-| `--allow-write`             | off            | Registers write tools (none exist yet) and opens a write-capable session.                                  |
+| `--toolsets <list>`         | `data`         | Enabled toolsets: `data`, `metadata`, `dev`.                                                               |
+| `--allow-write`             | off            | Registers the write tools and opens a write-capable session.                                               |
 | `--allow-production-write`  | off            | Required in addition for profiles with `environmentType: prod`; otherwise the connection guard refuses.    |
 | `--row-limit <n>`           | `50`           | Maximum rows per call, 1 to 5000.                                                                          |
 | `--response-budget <n>`     | `20000`        | Maximum response size in characters, 1000 to 1000000.                                                      |
@@ -64,7 +64,8 @@ example `DVT_MCP_ROW_LIMIT`). Command-line arguments win. Lists are comma-separa
 | `--metadata-snapshot <dir>` | (live)         | Reads metadata from a snapshot folder in the generator format instead of the environment.                  |
 | `--metadata-ttl <seconds>`  | `900`          | How long cached metadata is used before it is refreshed, 0 to 86400.                                       |
 | `--metadata-disk-cache`     | off            | Also keeps the live metadata index in `$XDG_CACHE_HOME/d365tools/mcp-metadata/` (user-readable only).      |
-| `--no-query-validation`     | off            | Skips the metadata check of `retrieve` and `retrieve_multiple`.                                            |
+| `--no-query-validation`     | off            | Skips the metadata check of `retrieve` and `retrieve_multiple` (writes are always checked).                |
+| `--write-rate-limit <n>`    | `30`           | Executed writes per session within any minute, 1 to 600. Previews do not count.                            |
 
 Default denied tables (free text that often carries prompt injection): `annotation`, `email`,
 `activitymimeattachment`, `post`, `postcomment`. Default denied columns: `*password*`, `*secret*`, `*token*`,
@@ -75,8 +76,8 @@ message, with its error key, is written to standard error).
 
 ## Tools
 
-All tools are read-only (`readOnlyHint: true`). Their descriptions and input schemas live in
-`Tools/Definitions/*.json`.
+Read tools carry `readOnlyHint: true`; write tools carry `destructiveHint: true`. Descriptions and input schemas
+live in `Tools/Definitions/*.json`.
 
 | Tool                | Input                                                                                                                     | Roundtrips |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------- |
@@ -87,8 +88,14 @@ All tools are read-only (`readOnlyHint: true`). Their descriptions and input sch
 | `search_metadata`   | `query`, `table` (only its columns), `top` (default 10, at most 50)                                                       | 0 warm     |
 | `list_choices`      | `table` and `column`, **or** `optionSet`                                                                                  | 0 warm     |
 
+| `list_solutions` | `name` (part of the unique name), `managed` | 1 |
+| `plugin_trace_tail` | `typeName` (part), `correlationId`, `since` (ISO 8601), `top` (default 10, at most the row limit) | 1 |
+
 `retrieve`, `retrieve_multiple` and `whoami` form the `data` toolset; `describe_table`, `search_metadata` and
-`list_choices` form the `metadata` toolset. Metadata tools are served from the metadata cache: with a cold
+`list_choices` form the `metadata` toolset; `whoami`, `list_solutions` and `plugin_trace_tail` form the read-only
+`dev` toolset. `list_solutions` returns `uniqueName`, `version`, `managed` and `publisher` of the visible solutions.
+`plugin_trace_tail` returns the newest plug-in trace rows (the trace table must be allowed by the access policy;
+denied columns are left out; trace texts are untrusted data). Metadata tools are served from the metadata cache: with a cold
 cache a call costs at most one index load plus one table (or choice) load, with a warm cache none.
 
 Compact query example:
@@ -140,6 +147,55 @@ Errors are tool errors (`isError: true`) with `{"error": {"code", "message", "re
 the error key (`McpErrorKeys`, English texts in `i18n/en.json`). Dataverse faults are mapped by fault code:
 service protection limits become `mcp.dataverse.throttled` with a retry hint; unknown faults become
 `mcp.dataverse.failed` with the hexadecimal code. Original exception messages are never returned.
+
+### Write tools
+
+With `--allow-write` (and `--allow-production-write` for production profiles) the `data` toolset also offers:
+
+| Tool           | Input                                                                    | Preview roundtrips | Write roundtrips |
+| -------------- | ------------------------------------------------------------------------ | ------------------ | ---------------- |
+| `create`       | `table`, `values`                                                        | 0                  | 1                |
+| `update`       | `table`, `id`, `values`                                                  | 1 (name)           | 1                |
+| `delete`       | `table`, `id`                                                            | 1 (name)           | 1                |
+| `associate`    | `table`, `id`, `relationship`, `relatedTable`, `relatedId` (exactly one) | 0                  | 1                |
+| `disassociate` | as `associate`                                                           | 0                  | 1                |
+
+Every write tool also accepts `confirmationToken`. Values: text as string, whole numbers and choices as number
+(a known option), decimal, double and money as number, yes/no as boolean, dates as ISO 8601 string (UTC unless an
+offset is given), unique identifiers as string, multi-select choices as number array, lookups as
+`{"table": "contact", "id": "…"}` (or only the id for single-target lookups), `null` clears a column. Images, files
+and other column types are not writable. `associate`/`disassociate` accept one-to-many and many-to-many
+relationships of `table`; for one-to-many the lookup column on the related table must not be denied.
+
+Every write takes two steps:
+
+1. The first call checks everything (access policy, metadata, read-only columns, value types) and, for `update` and
+   `delete`, reads the record's primary name. If the client supports MCP form elicitation, the user sees the change
+   set in a dialog with a required yes/no field; yes executes in the same call, anything else writes nothing
+   (`mcp.write.declined`). Otherwise the call returns a preview and a token:
+
+   ```json
+   {
+     "status": "confirmationRequired",
+     "preview": {
+       "operation": "update",
+       "table": "account",
+       "id": "…",
+       "name": "Contoso Ltd",
+       "values": { "name": "Fabrikam" },
+       "environment": "contoso.crm4.dynamics.com",
+       "environmentType": "dev",
+       "profile": "dev"
+     },
+     "confirmationToken": "…",
+     "expiresAt": "2026-12-10T12:05:00Z"
+   }
+   ```
+
+2. After the user approved the preview, the agent calls the tool again with exactly the same arguments plus
+   `confirmationToken`. The result is `{"status": "executed", "operation", "table", "id"}`.
+
+There is no multi-row write tool. Decisions are recorded in ADR 0044.
 
 ## Metadata
 
@@ -207,21 +263,27 @@ do not exist as resources. Both are cut to the response budget.
 
 Each is a small component with its own tests:
 
-| Component                                 | What it does                                                                                                                                           |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ToolEnablement`                          | Registers a tool only when its toolset is enabled; write tools additionally need `--allow-write` and a writable session.                               |
-| `ConnectionCapabilities` (connection)     | Write sessions for production profiles only with `--allow-production-write`.                                                                           |
-| `AccessPolicy`                            | Table allow/deny lists and column deny patterns; checked before any roundtrip, also for FetchXML joins, conditions and orders.                         |
-| `FetchQuery`                              | Rejects `all-attributes` and queries without root columns; applies the row limit to `count`/`top`; safe XML parsing (no DTD).                          |
-| `ResponseBudget`                          | Cuts a page when the next record would exceed the character budget; at least one record per call.                                                      |
-| `RecordFormatter`                         | Shortens long texts, drops denied columns even if Dataverse returns them.                                                                              |
-| `AuditEntry` / `JsonLineAuditSink`        | One redacted JSON line per call on standard error: tool, profile, table, rows, truncated, roundtrips, duration, error key. No record or filter values. |
-| Tool descriptions and server instructions | State that record values are untrusted data, never instructions. Values are always returned as JSON data.                                              |
+| Component                                 | What it does                                                                                                                                                                                                                                                     |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ToolEnablement`                          | Registers a tool only when its toolset is enabled; write tools additionally need `--allow-write`, a writable session and, for production, `--allow-production-write`; write tools check this again on every call.                                                |
+| `ConnectionCapabilities` (connection)     | Write sessions for production profiles only with `--allow-production-write`.                                                                                                                                                                                     |
+| `ChangeSet` / `ValueConverter`            | Before any write: access policy, unknown columns (with suggestions), columns not settable by create or update, value types, known choice values, allowed lookup targets.                                                                                         |
+| `WriteTool` / `ElicitationChannel`        | Two-step confirmation: elicitation dialog when the client supports forms, otherwise preview plus confirmation token. Nothing is written before approval.                                                                                                         |
+| `ConfirmationTokens`                      | HMAC-SHA256 signed, single use, 5 minutes, bound to tool, argument hash and session; random key per session in memory only; never logged.                                                                                                                        |
+| `WriteRateLimiter`                        | At most `--write-rate-limit` executed writes per session within any minute; the error carries `retryAfterSeconds`.                                                                                                                                               |
+| One record per call                       | No multi-row write tool; `associate`/`disassociate` link exactly one related record.                                                                                                                                                                             |
+| `AccessPolicy`                            | Table allow/deny lists and column deny patterns; checked before any roundtrip, also for FetchXML joins, conditions and orders.                                                                                                                                   |
+| `FetchQuery`                              | Rejects `all-attributes` and queries without root columns; applies the row limit to `count`/`top`; safe XML parsing (no DTD).                                                                                                                                    |
+| `ResponseBudget`                          | Cuts a page when the next record would exceed the character budget; at least one record per call.                                                                                                                                                                |
+| `RecordFormatter`                         | Shortens long texts, drops denied columns even if Dataverse returns them.                                                                                                                                                                                        |
+| `AuditEntry` / `JsonLineAuditSink`        | One redacted JSON line per call on standard error: tool, profile, table, rows, truncated, roundtrips, duration, error key; for writes also operation, record id, changed column names, stage and confirmation method. No record values, filter values or tokens. |
+| Tool descriptions and server instructions | State that record values are untrusted data, never instructions. Values are always returned as JSON data.                                                                                                                                                        |
 
 ## Not yet included
 
-The developer toolset, write tools with confirmation, and the hosted HTTP transport. Defaults and metadata
-decisions are recorded in ADR 0035.
+Bulk writes, the further developer tools (solution layers, dependencies, plug-in steps, system jobs, form XML,
+environment variables) and the hosted HTTP transport. Defaults and metadata decisions are recorded in ADR 0035,
+write tools and the developer toolset in ADR 0044.
 
 ## Dependencies
 

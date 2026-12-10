@@ -4,6 +4,11 @@
       "columnDenied": "The column {column} of table {table} is blocked by the server's access policy.",
       "tableDenied": "The table {table} is blocked by the server's access policy."
     },
+    "confirmation": {
+      "expired": "The confirmation token has expired; call the tool again without a token for a new preview.",
+      "invalid": "The confirmation token is invalid or belongs to other arguments, another tool or another session; call the tool again without a token for a new preview.",
+      "used": "The confirmation token was already used; call the tool again without a token for a new preview."
+    },
     "dataverse": {
       "accessDenied": "The signed-in user lacks the privilege for this operation.",
       "failed": "Dataverse rejected the request (fault code {code}).",
@@ -49,6 +54,16 @@
       "argumentInvalid": "The argument {argument} has an invalid type or value.",
       "argumentMissing": "The argument {argument} is required.",
       "unknown": "The tool {tool} does not exist or is not enabled."
+    },
+    "write": {
+      "columnReadOnly": "The column {column} of table {table} cannot be set by {operation}.",
+      "confirmField": "Execute this change",
+      "confirmMessage": "Confirm {operation} on table {table} in {environment} (profile {profile}). Change set: {preview}",
+      "declined": "The user declined the change; nothing was written.",
+      "notAllowed": "Writes are not enabled for this session.",
+      "rateLimited": "The write limit of this session is reached; retry after {seconds} seconds.",
+      "relationshipUnknown": "The table {table} has no one-to-many or many-to-many relationship {relationship} to table {relatedTable}.",
+      "typeNotWritable": "The column {column} has the type {type}, which this server cannot write."
     }
   }
 }

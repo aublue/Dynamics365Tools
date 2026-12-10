@@ -58,7 +58,7 @@ public sealed class ToolDispatcherTests
 
         var dispatcher = Fixtures.Dispatcher(Fixtures.Service(), settings);
 
-        var expected = new[] { "describe_table", "list_choices", "search_metadata" };
+        var expected = new[] { "describe_table", "list_choices", "list_solutions", "plugin_trace_tail", "search_metadata", "whoami" };
         CollectionAssert.AreEqual(expected, dispatcher.List().Tools.Select(tool => tool.Name).ToArray());
         CollectionAssert.AreEquivalent(expected, dispatcher.ToolNames.ToArray());
     }
@@ -66,9 +66,60 @@ public sealed class ToolDispatcherTests
     [TestMethod]
     public void List_NoToolsetEnabled_OffersNothing()
     {
-        var settings = Fixtures.Settings() with { Toolsets = new System.Collections.Generic.HashSet<Toolset> { Toolset.Dev } };
+        var settings = Fixtures.Settings() with { Toolsets = new System.Collections.Generic.HashSet<Toolset>() };
 
         Assert.AreEqual(0, Fixtures.Dispatcher(Fixtures.Service(), settings).List().Tools.Count);
+    }
+
+    [TestMethod]
+    public void List_DevToolset_OffersReadOnlyDiagnostics()
+    {
+        var settings = Fixtures.Settings() with { Toolsets = new System.Collections.Generic.HashSet<Toolset> { Toolset.Dev }, AllowWrite = true };
+
+        var tools = Fixtures.Dispatcher(Fixtures.Service(), settings, connection: Fixtures.Connection(Fixtures.Service(), canWrite: true)).List().Tools;
+
+        CollectionAssert.AreEqual(new[] { "list_solutions", "plugin_trace_tail", "whoami" }, tools.Select(tool => tool.Name).ToArray());
+        Assert.IsTrue(tools.All(tool => tool.Annotations!.ReadOnlyHint == true));
+    }
+
+    [TestMethod]
+    public void List_WriteTools_NeedAllowWriteAndAWritableSession()
+    {
+        var service = Fixtures.Service();
+        var allowWrite = Fixtures.Settings() with { AllowWrite = true };
+        var writable = Fixtures.Connection(service, canWrite: true);
+
+        var readOnly = Fixtures.Dispatcher(service, connection: writable).List().Tools.Select(tool => tool.Name).ToArray();
+        var notWritable = Fixtures.Dispatcher(service, allowWrite).List().Tools.Select(tool => tool.Name).ToArray();
+        var tools = Fixtures.Dispatcher(service, allowWrite, connection: writable).List().Tools;
+
+        CollectionAssert.AreEqual(new[] { "retrieve", "retrieve_multiple", "whoami" }, readOnly);
+        CollectionAssert.AreEqual(readOnly, notWritable);
+        CollectionAssert.AreEqual(
+            new[] { "associate", "create", "delete", "disassociate", "retrieve", "retrieve_multiple", "update", "whoami" },
+            tools.Select(tool => tool.Name).ToArray());
+        foreach (var tool in tools.Where(tool => !readOnly.Contains(tool.Name)))
+        {
+            Assert.IsFalse(tool.Annotations!.ReadOnlyHint);
+            Assert.IsTrue(tool.Annotations.DestructiveHint);
+            Assert.IsFalse(tool.Annotations.IdempotentHint);
+            StringAssert.Contains(tool.Description, "confirmationToken");
+            Assert.IsTrue(tool.InputSchema.GetProperty("properties").TryGetProperty("confirmationToken", out _));
+        }
+    }
+
+    [TestMethod]
+    public void List_ProductionWriteTools_NeedTheProductionFlag()
+    {
+        var service = Fixtures.Service();
+        var allowWrite = Fixtures.Settings() with { AllowWrite = true };
+        var production = Fixtures.Connection(service, EnvironmentType.Prod, canWrite: true);
+
+        var without = Fixtures.Dispatcher(service, allowWrite, connection: production).ToolNames.ToArray();
+        var with = Fixtures.Dispatcher(service, allowWrite with { AllowProductionWrite = true }, connection: production).ToolNames.ToArray();
+
+        Assert.IsFalse(without.Contains("delete"));
+        Assert.IsTrue(with.Contains("delete"));
     }
 
     [TestMethod]
@@ -180,7 +231,7 @@ public sealed class ToolDispatcherTests
                 return Task.FromResult(new OrganizationResponse());
             });
         var audit = new RecordingAuditSink();
-        var dispatcher = new ToolDispatcher(DataverseMcpServer.AllTools(), Fixtures.Connection(service, EnvironmentType.Test), Fixtures.Settings(), Fixtures.NoMetadata(), audit, NullLogger.Instance, time);
+        var dispatcher = new ToolDispatcher(DataverseMcpServer.AllTools(), Fixtures.Connection(service, EnvironmentType.Test), Fixtures.Settings(), Fixtures.NoMetadata(), audit, NullLogger.Instance, time, Fixtures.Writes());
 
         var result = await dispatcher.CallAsync("whoami", null, CancellationToken.None);
 
@@ -200,15 +251,67 @@ public sealed class ToolDispatcherTests
         var settings = Fixtures.Settings();
         var audit = new RecordingAuditSink();
         var tools = DataverseMcpServer.AllTools();
+        var writes = Fixtures.Writes();
 
         using var metadata = Fixtures.NoMetadata();
 
-        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, null!, settings, metadata, audit, NullLogger.Instance, TimeProvider.System));
-        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, connection, null!, metadata, audit, NullLogger.Instance, TimeProvider.System));
-        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, connection, settings, null!, audit, NullLogger.Instance, TimeProvider.System));
-        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, connection, settings, metadata, null!, NullLogger.Instance, TimeProvider.System));
-        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, connection, settings, metadata, audit, null!, TimeProvider.System));
-        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, connection, settings, metadata, audit, NullLogger.Instance, null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, null!, settings, metadata, audit, NullLogger.Instance, TimeProvider.System, writes));
+        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, connection, null!, metadata, audit, NullLogger.Instance, TimeProvider.System, writes));
+        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, connection, settings, null!, audit, NullLogger.Instance, TimeProvider.System, writes));
+        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, connection, settings, metadata, null!, NullLogger.Instance, TimeProvider.System, writes));
+        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, connection, settings, metadata, audit, null!, TimeProvider.System, writes));
+        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, connection, settings, metadata, audit, NullLogger.Instance, null!, writes));
+        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, connection, settings, metadata, audit, NullLogger.Instance, TimeProvider.System, null!));
+    }
+
+    [TestMethod]
+    public async Task Call_OnlyWriteTools_GetWriteAccess_AndTheAuditPrefersTheResultTable()
+    {
+        var read = new CapturingTool("r", isWrite: false, resultTable: null, auditTable: null);
+        var write = new CapturingTool("w", isWrite: true, resultTable: "result_table", auditTable: "audit_table");
+        var failing = new CapturingTool("f", isWrite: true, resultTable: null, auditTable: "audit_table", fail: true);
+        var service = Fixtures.Service();
+        var audit = new RecordingAuditSink();
+        var channel = Substitute.For<D365Tools.Mcp.Writes.IConfirmationChannel>();
+        using var metadata = Fixtures.NoMetadata();
+        var dispatcher = new ToolDispatcher(
+            [read, write, failing],
+            Fixtures.Connection(service, canWrite: true),
+            Fixtures.Settings() with { AllowWrite = true },
+            metadata,
+            audit,
+            NullLogger.Instance,
+            TimeProvider.System,
+            Fixtures.Writes());
+
+        await dispatcher.CallAsync("r", null, channel, CancellationToken.None);
+        await dispatcher.CallAsync("w", null, channel, CancellationToken.None);
+        await dispatcher.CallAsync("f", null, channel, CancellationToken.None);
+
+        Assert.IsNull(read.Seen!.Write);
+        Assert.AreSame(channel, write.Seen!.Write!.Confirmation);
+        CollectionAssert.AreEqual(new[] { null, "result_table", "audit_table" }, audit.Entries.Select(entry => entry.Table).ToArray());
+        Assert.AreEqual("error", audit.Entries[2].Outcome);
+    }
+
+    private sealed class CapturingTool(string name, bool isWrite, string? resultTable, string? auditTable, bool fail = false) : D365Tools.Mcp.Tools.IMcpTool
+    {
+        public D365Tools.Mcp.Tools.ToolDescriptor Descriptor { get; } = new(Toolset.Data, isWrite, new ModelContextProtocol.Protocol.Tool { Name = name });
+
+        public D365Tools.Mcp.Tools.ToolContext? Seen { get; private set; }
+
+        public Task<D365Tools.Mcp.Tools.ToolResult> ExecuteAsync(D365Tools.Mcp.Tools.ToolArguments arguments, D365Tools.Mcp.Tools.ToolContext context, CancellationToken cancellationToken)
+        {
+            Seen = context;
+            if (context.Write is { } access)
+            {
+                access.Audit.Table = auditTable;
+            }
+
+            return fail
+                ? throw new InvalidOperationException("failed")
+                : Task.FromResult(new D365Tools.Mcp.Tools.ToolResult(new System.Text.Json.Nodes.JsonObject(), resultTable));
+        }
     }
 
     private sealed class SteppingTime : TimeProvider

@@ -9,4 +9,13 @@ public static class McpTextKeys
 {
     /// <summary>Device code sign-in prompt, written to standard error. Placeholders: <c>{url}</c>, <c>{code}</c>.</summary>
     public static readonly TranslationKey DeviceCodePrompt = new("mcp.host.deviceCode");
+
+    /// <summary>
+    /// Confirmation dialog text of a write. Placeholders: <c>{operation}</c>, <c>{table}</c>, <c>{environment}</c>,
+    /// <c>{profile}</c>, <c>{preview}</c> (the change set as JSON).
+    /// </summary>
+    public static readonly TranslationKey ConfirmWrite = new("mcp.write.confirmMessage");
+
+    /// <summary>Label of the yes/no field of the confirmation dialog.</summary>
+    public static readonly TranslationKey ConfirmField = new("mcp.write.confirmField");
 }

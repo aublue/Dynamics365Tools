@@ -14,6 +14,7 @@ using D365Tools.Mcp.Configuration;
 using D365Tools.Mcp.Metadata;
 using D365Tools.Mcp.Safeguards;
 using D365Tools.Mcp.Server;
+using D365Tools.Mcp.Writes;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.PowerPlatform.Dataverse.Client;
 using Microsoft.Xrm.Sdk;
@@ -78,15 +79,26 @@ internal static class Fixtures
         IOrganizationServiceAsync2 service,
         McpSettings? settings = null,
         RecordingAuditSink? audit = null,
-        MetadataCache? metadata = null) =>
-        new(
+        MetadataCache? metadata = null,
+        DataverseConnection? connection = null,
+        WriteSession? writes = null,
+        TimeProvider? time = null)
+    {
+        var resolved = settings ?? Settings();
+        return new(
             DataverseMcpServer.AllTools(),
-            Connection(service),
-            settings ?? Settings(),
+            connection ?? Connection(service),
+            resolved,
             metadata ?? SnapshotMetadata(),
             audit ?? new RecordingAuditSink(),
             NullLogger.Instance,
-            TimeProvider.System);
+            time ?? TimeProvider.System,
+            writes ?? Writes(resolved, time));
+    }
+
+    /// <summary>A write session for the environment <c>contoso.example.invalid</c>.</summary>
+    public static WriteSession Writes(McpSettings? settings = null, TimeProvider? time = null) =>
+        new(settings ?? Settings(), "contoso.example.invalid", time ?? TimeProvider.System);
 
     /// <summary>Settings with every toolset, the given budget and query validation.</summary>
     public static McpSettings AllToolsets(int budget = McpSettings.DefaultResponseBudget) =>

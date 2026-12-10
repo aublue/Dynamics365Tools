@@ -50,6 +50,12 @@ internal sealed record ColumnInfo
     /// <summary>Gets a value indicating whether the column can neither be set on create nor on update.</summary>
     public bool ReadOnly { get; init; }
 
+    /// <summary>Gets a value indicating whether the column cannot be set when a record is created.</summary>
+    public bool NoCreate { get; init; }
+
+    /// <summary>Gets a value indicating whether the column cannot be changed on an existing record.</summary>
+    public bool NoUpdate { get; init; }
+
     /// <summary>Gets the tables a lookup column can reference.</summary>
     public IReadOnlyList<string>? Targets { get; init; }
 

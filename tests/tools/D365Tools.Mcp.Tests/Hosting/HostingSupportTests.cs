@@ -106,6 +106,12 @@ public sealed class HostingSupportTests
         Assert.AreEqual(
             "{\"audit\":{\"time\":\"1970-01-01T00:00:00+00:00\",\"tool\":\"retrieve\",\"profile\":\"dev\",\"outcome\":\"ok\",\"table\":\"account\",\"rows\":1,\"truncated\":false,\"roundtrips\":1,\"durationMs\":12}}",
             lines[0]);
+        sink.Write(new AuditEntry(
+            DateTimeOffset.UnixEpoch, "update", "dev", "ok", null, "account", null, false, 1, 5, "update", Guid.Parse("00000000-0000-0000-0000-000000000001"), ["name"], "execute", "token"));
+        Assert.AreEqual(
+            "{\"audit\":{\"time\":\"1970-01-01T00:00:00+00:00\",\"tool\":\"update\",\"profile\":\"dev\",\"outcome\":\"ok\",\"table\":\"account\",\"truncated\":false,"
+            + "\"roundtrips\":1,\"durationMs\":5,\"operation\":\"update\",\"recordId\":\"00000000-0000-0000-0000-000000000001\",\"columns\":[\"name\"],\"stage\":\"execute\",\"confirmation\":\"token\"}}",
+            writer.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries)[2]);
         Assert.AreEqual(
             "{\"audit\":{\"time\":\"1970-01-01T00:00:00+00:00\",\"tool\":\"whoami\",\"profile\":\"dev\",\"outcome\":\"error\",\"error\":\"mcp.server.unexpected\",\"truncated\":true,\"roundtrips\":0,\"durationMs\":3}}",
             lines[1]);
@@ -171,7 +177,11 @@ public sealed class HostingSupportTests
     [TestMethod]
     public void ToolDefinitions_AreValidJsonSchemas()
     {
-        foreach (var name in new[] { "retrieve", "retrieve_multiple", "whoami" })
+        foreach (var name in new[]
+        {
+            "retrieve", "retrieve_multiple", "whoami", "create", "update", "delete", "associate", "disassociate", "list_solutions",
+            "plugin_trace_tail",
+        })
         {
             using var stream = typeof(EnglishMessages).Assembly.GetManifestResourceStream("D365Tools.Mcp.Tools.Definitions." + name + ".json")!;
             using var document = JsonDocument.Parse(stream);
@@ -198,7 +208,7 @@ public sealed class HostingSupportTests
         var names = typeof(AuditEntry).GetProperties().Select(property => property.Name).ToList();
 
         CollectionAssert.AreEquivalent(
-            new List<string> { "Time", "Tool", "Profile", "Outcome", "Error", "Table", "Rows", "Truncated", "Roundtrips", "DurationMs" },
+            new List<string> { "Time", "Tool", "Profile", "Outcome", "Error", "Table", "Rows", "Truncated", "Roundtrips", "DurationMs", "Operation", "RecordId", "Columns", "Stage", "Confirmation" },
             names);
     }
 }
