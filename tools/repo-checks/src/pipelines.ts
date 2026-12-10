@@ -85,10 +85,11 @@ export async function buildPipeline(kind: "fast" | "full", repoRoot: string): Pr
   const projects = await findTestProjects(repoRoot);
   const steps = fastSteps().filter((step) => step.name !== "dotnet test");
   steps[steps.findIndex((step) => step.name === "ts tests")] = npm("ts tests + coverage", "test");
+  // The cheap compliance checks run before the slow coverage and mutation steps to fail early.
   return [
     ...steps,
+    ...complianceSteps(repoRoot),
     ...dotnetCoverageSteps(repoRoot, projects),
     npm("mutate:changed", "mutate:changed"),
-    ...complianceSteps(repoRoot),
   ];
 }

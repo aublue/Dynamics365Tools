@@ -87,6 +87,12 @@ licenses:
     areas: [dev-only]
     conditions: [not-redistributed]
 
+# npm workspaces that are build tooling. Their production dependencies run only at build time and
+# never ship inside the produced artifacts, so they are treated as dev-only (see the ADR on
+# build-time tooling dependencies).
+buildTooling:
+  - "@d365tools/webresource-build"
+
 # Package-level overrides, used when a package declares no usable license expression.
 # `license` is the resolved SPDX expression (or LicenseRef) and replaces the declared one.
 exceptions:

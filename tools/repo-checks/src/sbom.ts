@@ -82,7 +82,10 @@ export function sbomSteps(repoRoot: string): Step[] {
       name: "third-party notices",
       run: async () => {
         const matrix = await loadMatrix(repoRoot);
-        const text = renderNotices(matrix, await collectDependencies(repoRoot));
+        const text = renderNotices(
+          matrix,
+          await collectDependencies(repoRoot, undefined, matrix.buildTooling),
+        );
         await writeFile(join(dir, NOTICES_FILE), text);
         return "";
       },

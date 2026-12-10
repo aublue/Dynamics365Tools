@@ -20,7 +20,7 @@ const lockOf = (packages: Record<string, unknown>): string => JSON.stringify({ p
 /** `name@version` to the sorted areas, for every collected package. */
 function areaMap(lockText: string): Record<string, string[]> {
   return Object.fromEntries(
-    collectNpm(lockText).map((d) => [`${d.name}@${d.version}`, [...d.areas].sort()]),
+    collectNpm(lockText, []).map((d) => [`${d.name}@${d.version}`, [...d.areas].sort()]),
   );
 }
 
@@ -130,13 +130,31 @@ describe("collectNpm", () => {
     expect(areas).toEqual({ "r@1.0.0": ["dev-only"], "d@1.0.0": ["dev-only"] });
   });
 
+  it("treats production dependencies of build-tooling workspaces as dev-only", () => {
+    const lock = lockOf({
+      "src/runtime/ts/build": { name: "@scope/build", dependencies: { tool: "1" } },
+      "src/runtime/ts/lib": { name: "@scope/lib", dependencies: { shipped: "1" } },
+      "node_modules/tool": { version: "1.0.0", dependencies: { deep: "1" } },
+      "node_modules/deep": { version: "1.0.0" },
+      "node_modules/shipped": { version: "1.0.0" },
+    });
+    const areas = Object.fromEntries(
+      collectNpm(lock, ["@scope/build"]).map((d) => [d.name, [...d.areas]]),
+    );
+    expect(areas).toEqual({
+      tool: ["dev-only"],
+      deep: ["dev-only"],
+      shipped: ["mit-parts"],
+    });
+  });
+
   it("skips workspace links as packages and as graph nodes", () => {
     const lock = lockOf({
       "tools/cli": { dependencies: { "@scope/lib": "1", real: "1" } },
       "node_modules/@scope/lib": { resolved: "src/runtime/ts/lib", link: true },
       "node_modules/real": { version: "1.0.0", dependencies: { "@scope/lib": "1" } },
     });
-    expect(collectNpm(lock).map((d) => d.name)).toEqual(["real"]);
+    expect(collectNpm(lock, []).map((d) => d.name)).toEqual(["real"]);
   });
 
   it("reads versions and licenses, with placeholders for missing values", () => {
@@ -146,6 +164,7 @@ describe("collectNpm", () => {
         "node_modules/a": { version: "1.2.3", license: "MIT" },
         "node_modules/b": { license: ["MIT", "ISC"] },
       }),
+      [],
     );
     expect(found.map((d) => [d.ecosystem, d.name, d.version, d.license])).toEqual([
       ["npm", "a", "1.2.3", "MIT"],
@@ -160,6 +179,7 @@ describe("collectNpm", () => {
         "node_modules/@s/p": { version: "1.0.0", dependencies: { n: "1" } },
         "node_modules/@s/p/node_modules/n": { version: "1.0.0" },
       }),
+      [],
     ).map((d) => d.name);
     expect(names).toEqual(["@s/p", "n"]);
   });

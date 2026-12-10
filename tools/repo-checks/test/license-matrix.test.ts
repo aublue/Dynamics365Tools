@@ -14,6 +14,14 @@ import {
 
 const F = "license-matrix.yml";
 
+describe("buildTooling", () => {
+  it("defaults to an empty list and reads the configured workspaces", () => {
+    expect(parseMatrix("licenses: {}").buildTooling).toEqual([]);
+    expect(parseMatrix("licenses: {}\nbuildTooling: [a, b]").buildTooling).toEqual(["a", "b"]);
+    expect(() => parseMatrix("licenses: {}\nbuildTooling: 1")).toThrow(/buildTooling/);
+  });
+});
+
 describe("parseMatrix errors", () => {
   const OK_LICENSE = "licenses:\n  MIT: { areas: [dev-only], conditions: [attribution] }\n";
   const exception = (fields: string): string => `${OK_LICENSE}exceptions:\n  - { ${fields} }\n`;

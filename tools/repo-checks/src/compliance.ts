@@ -22,7 +22,8 @@ export async function trackedFiles(repoRoot: string): Promise<string[]> {
 /** All third-party npm and NuGet dependencies of the repository (spikes excluded). */
 export async function collectDependencies(
   repoRoot: string,
-  files?: readonly string[],
+  files: readonly string[] | undefined,
+  buildTooling: readonly string[],
 ): Promise<Dependency[]> {
   const tracked = files ?? (await trackedFiles(repoRoot));
   const lockFiles = tracked.filter(
@@ -30,7 +31,7 @@ export async function collectDependencies(
   );
   const npmLock = await readIfExists(join(repoRoot, "package-lock.json"));
   return [
-    ...(npmLock === undefined ? [] : collectNpm(npmLock)),
+    ...(npmLock === undefined ? [] : collectNpm(npmLock, buildTooling)),
     ...(await collectNuget(repoRoot, lockFiles)),
   ];
 }
@@ -42,16 +43,18 @@ function reportFindings(what: string, findings: readonly string[]): string {
   return "";
 }
 
+async function checkAll(repoRoot: string): Promise<string[]> {
+  const matrix = await loadMatrix(repoRoot);
+  const dependencies = await collectDependencies(repoRoot, undefined, matrix.buildTooling);
+  return checkDependencies(matrix, dependencies);
+}
+
 /** License, SPDX header and TypeScript boundary checks; part of `check:fast` and `check:full`. */
 export function complianceSteps(repoRoot: string): Step[] {
   return [
     {
       name: "license check",
-      run: async () =>
-        reportFindings(
-          "license check",
-          checkDependencies(await loadMatrix(repoRoot), await collectDependencies(repoRoot)),
-        ),
+      run: async () => reportFindings("license check", await checkAll(repoRoot)),
     },
     {
       name: "spdx check",

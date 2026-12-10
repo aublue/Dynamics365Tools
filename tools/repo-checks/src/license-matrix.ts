@@ -30,6 +30,11 @@ export interface PackageException {
 export interface LicenseMatrix {
   readonly licenses: ReadonlyMap<string, LicenseRule>;
   readonly exceptions: readonly PackageException[];
+  /**
+   * npm workspaces that are build tooling: their production dependencies run only at build time and
+   * never ship, so they count as dev-only instead of the area of the workspace folder.
+   */
+  readonly buildTooling: readonly string[];
 }
 
 /** A third-party package and the repository areas that use it. */
@@ -109,7 +114,8 @@ export function parseMatrix(text: string): LicenseMatrix {
       );
     }
   }
-  return { licenses, exceptions };
+  const buildTooling = asStrings(root["buildTooling"] ?? [], "buildTooling");
+  return { licenses, exceptions, buildTooling };
 }
 
 export async function loadMatrix(repoRoot: string): Promise<LicenseMatrix> {

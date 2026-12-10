@@ -225,12 +225,16 @@ describe("compliance steps with real git", () => {
       await put("spikes/s/packages.lock.json", lock("Spike.Pkg"));
       await put("packages.lock.json", lock("Root.Pkg"));
       await put("notes/other.json", lock("Other.Pkg"));
-      const found = await collectDependencies(root, [
-        "src/runtime/dotnet/Lib/packages.lock.json",
-        "spikes/s/packages.lock.json",
-        "packages.lock.json",
-        "notes/other.json",
-      ]);
+      const found = await collectDependencies(
+        root,
+        [
+          "src/runtime/dotnet/Lib/packages.lock.json",
+          "spikes/s/packages.lock.json",
+          "packages.lock.json",
+          "notes/other.json",
+        ],
+        [],
+      );
       expect(found.map((d) => d.name)).toEqual(["Real.Pkg"]);
       await put(
         "package-lock.json",
@@ -241,9 +245,11 @@ describe("compliance steps with real git", () => {
           },
         }),
       );
-      const withNpm = await collectDependencies(root, [
-        "src/runtime/dotnet/Lib/packages.lock.json",
-      ]);
+      const withNpm = await collectDependencies(
+        root,
+        ["src/runtime/dotnet/Lib/packages.lock.json"],
+        [],
+      );
       expect(withNpm.map((d) => `${d.ecosystem}:${d.name}`)).toEqual([
         "npm:left",
         "nuget:Real.Pkg",

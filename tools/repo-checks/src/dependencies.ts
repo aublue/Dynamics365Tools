@@ -18,6 +18,7 @@ export function areaOfPath(path: string): Area {
 // ---------------------------------------------------------------- npm
 
 interface LockEntry {
+  name?: string;
   version?: string;
   license?: string | string[];
   link?: boolean;
@@ -91,25 +92,35 @@ function markAreas(
   }
 }
 
+function workspaceArea(key: string, entry: LockEntry, buildTooling: readonly string[]): Area {
+  if (key === "" || buildTooling.some((name) => name === entry.name)) {
+    return "dev-only";
+  }
+  return areaOfPath(key);
+}
+
 /** Direct dependencies of the root and the workspaces, each with the area that uses them. */
-function directDependencies(lock: Lock): { from: string; names: string[]; area: Area }[] {
+function directDependencies(
+  lock: Lock,
+  buildTooling: readonly string[],
+): { from: string; names: string[]; area: Area }[] {
   return Object.entries(lock)
     .filter(([key]) => !key.includes(NM))
     .flatMap(([key, entry]) => [
       {
         from: key,
         names: productionNames(entry),
-        area: key === "" ? ("dev-only" as const) : areaOfPath(key),
+        area: workspaceArea(key, entry, buildTooling),
       },
       { from: key, names: Object.keys(entry.devDependencies ?? {}), area: "dev-only" as const },
     ]);
 }
 
 /** Third-party npm packages from `package-lock.json`, with the areas that use them. */
-export function collectNpm(lockText: string): Dependency[] {
+export function collectNpm(lockText: string, buildTooling: readonly string[]): Dependency[] {
   const lock = (JSON.parse(lockText) as { packages: Lock }).packages;
   const areas = new Map<string, Set<Area>>();
-  for (const { from, names, area } of directDependencies(lock)) {
+  for (const { from, names, area } of directDependencies(lock, buildTooling)) {
     for (const name of names) {
       const child = resolveKey(lock, from, name);
       if (child !== undefined) {

@@ -161,7 +161,7 @@ describe("npm collection", () => {
       "node_modules/orphan": { version: "1.0.0", license: "MIT" },
     },
   });
-  const byName = new Map(collectNpm(lock).map((d) => [d.name, d]));
+  const byName = new Map(collectNpm(lock, []).map((d) => [d.name, d]));
 
   it("assigns areas by workspace and propagates through transitive dependencies", () => {
     expect(areasOf(byName, "shared")).toEqual(["agpl-parts", "mit-parts"]);
@@ -419,10 +419,47 @@ describe("git based steps", () => {
   it("lists tracked files and runs all steps successfully", async () => {
     await initRepo();
     expect(await trackedFiles(root)).toContain("tools/a/ok.ts");
-    expect(await collectDependencies(root)).toEqual([]);
+    expect(await collectDependencies(root, undefined, [])).toEqual([]);
     for (const step of complianceSteps(root)) {
       await expect(step.run()).resolves.toBe("");
     }
+  });
+
+  describe("build tooling workspaces", () => {
+    const BUILD_MATRIX = `
+version: 1
+licenses:
+  MIT: { areas: [mit-parts, agpl-parts, dev-only], conditions: [attribution] }
+  CC-BY-4.0: { areas: [dev-only], conditions: [attribution] }
+buildTooling: ["@scope/build"]
+`;
+
+    async function licenseStepWith(workspace: string, name: string): Promise<unknown> {
+      await initRepo();
+      await put("license-matrix.yml", BUILD_MATRIX);
+      await put(
+        "package-lock.json",
+        JSON.stringify({
+          packages: {
+            "": {},
+            [workspace]: { name, dependencies: { caniuse: "1" } },
+            "node_modules/caniuse": { version: "1.0.0", license: "CC-BY-4.0" },
+          },
+        }),
+      );
+      execFileSync("git", ["add", "-A"], { cwd: root });
+      return complianceSteps(root)[0]?.run();
+    }
+
+    it("accepts a dev-only license under a build tooling workspace", async () => {
+      await expect(licenseStepWith("src/runtime/ts/build", "@scope/build")).resolves.toBe("");
+    });
+
+    it("still rejects the same license under a normal runtime workspace", async () => {
+      await expect(licenseStepWith("src/runtime/ts/lib", "@scope/lib")).rejects.toThrow(
+        /caniuse@1.0.0 \(CC-BY-4.0\) used in mit-parts/,
+      );
+    });
   });
 
   it("fails the steps on violations with a readable message", async () => {

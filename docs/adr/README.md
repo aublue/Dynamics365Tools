@@ -48,3 +48,4 @@ Status values: Proposed (depends on a spike or review), Accepted, Superseded.
 | 0032   | [MSAL.NET only for authentication](0032-msal-only-authentication.md)                                         | Accepted |
 | 0033   | [No ConfigureAwait in tool libraries](0033-no-configureawait-in-tools.md)                                    | Accepted |
 | 0034   | [Analyzers and lint rules](0034-analyzers-and-lint-rules.md)                                                 | Accepted |
+| 0036   | [Build-time tooling dependencies are dev-only](0036-build-time-tooling-dependencies.md)                      | Accepted |
