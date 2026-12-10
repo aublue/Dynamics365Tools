@@ -18,21 +18,6 @@
   },
   "attributes": [
     {
-      "logicalName": "accountnumber",
-      "schemaName": "AccountNumber",
-      "type": "string",
-      "requiredLevel": "none",
-      "displayName": {
-        "1031": "Firmennummer",
-        "1033": "Account Number"
-      },
-      "isValidForCreate": true,
-      "isValidForUpdate": true,
-      "isValidForRead": true,
-      "isCustom": false,
-      "maxLength": 20
-    },
-    {
       "logicalName": "accountid",
       "schemaName": "AccountId",
       "type": "uniqueIdentifier",

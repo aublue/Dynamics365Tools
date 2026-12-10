@@ -58,6 +58,8 @@ namespace Acme.Model
             public const string AccountNumber = "accountnumber";
             public const string CreditLimit = "creditlimit";
             public const string Name = "name";
+            public const string NumberOfEmployees = "numberofemployees";
+            public const string Revenue = "revenue";
         }
 
         /// <summary>Account (column <c>accountid</c>).</summary>
@@ -94,6 +96,24 @@ namespace Acme.Model
         {
             get { return GetAttributeValue<string>(Fields.Name); }
             set { SetAttributeValue(Fields.Name, value); }
+        }
+
+        /// <summary>Number of Employees (column <c>numberofemployees</c>).</summary>
+        /// <remarks>Type integer; required level none; valid for create, update, read.</remarks>
+        [global::Microsoft.Xrm.Sdk.AttributeLogicalName(Fields.NumberOfEmployees)]
+        public int? NumberOfEmployees
+        {
+            get { return GetAttributeValue<int?>(Fields.NumberOfEmployees); }
+            set { SetAttributeValue(Fields.NumberOfEmployees, value); }
+        }
+
+        /// <summary>Annual Revenue (column <c>revenue</c>).</summary>
+        /// <remarks>Type money; precision 2; required level none; valid for create, update, read.</remarks>
+        [global::Microsoft.Xrm.Sdk.AttributeLogicalName(Fields.Revenue)]
+        public global::Microsoft.Xrm.Sdk.Money Revenue
+        {
+            get { return GetAttributeValue<global::Microsoft.Xrm.Sdk.Money>(Fields.Revenue); }
+            set { SetAttributeValue(Fields.Revenue, value); }
         }
     }
 }
