@@ -83,7 +83,6 @@ public static class PluginScaffolder
             ["StepName"] = className[..^"Plugin".Length] + ": " + request.Message.ToLowerInvariant(),
             ["Summary"] = $"Handles {request.Message} of {request.Table} in the {request.Stage} stage.",
             ["ModeArgument"] = isAsync ? ",\n    PluginMode.Asynchronous" : string.Empty,
-            ["ModeExpect"] = isAsync ? "\n            .Mode(PluginMode.Asynchronous)" : string.Empty,
             ["ModeTest"] = isAsync ? "\n            .Mode(ExecutionMode.Asynchronous)" : string.Empty,
             ["OtherStage"] = request.Stage == PreOperation ? PostOperation : PreOperation,
             ["TargetAccess"] = isEntity ? "GetTarget<" + type + ">()" : "GetTargetReference()",

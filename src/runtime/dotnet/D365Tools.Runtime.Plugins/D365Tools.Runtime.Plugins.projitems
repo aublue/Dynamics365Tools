@@ -38,6 +38,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)PluginStepAttribute.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)PluginTextCatalog.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)PluginTextKeys.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)RegisteredStep.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)RowConverter.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)UserSettingsLanguageProvider.cs" />
   </ItemGroup>

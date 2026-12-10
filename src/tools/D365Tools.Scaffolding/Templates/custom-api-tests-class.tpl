@@ -14,7 +14,7 @@ public sealed class %%Class%%Tests
     {
         return new PluginContextBuilder()
             .Message(%%Request%%.MessageName)
-            .Configure(c => c.Stage = (int)D365Tools.Runtime.Plugins.PluginStage.MainOperation);
+            .Stage(PluginStage.MainOperation);
     }
 
     [TestMethod]

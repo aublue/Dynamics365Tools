@@ -9,7 +9,9 @@ namespace Acme.Plugins;
 /// Handles Update of account in the PostOperation stage.
 /// </summary>
 /// <remarks>
-/// The attribute is the registration source: <c>dvt plugin manifest</c> writes registration.json from it.
+/// The attribute is the registration source: <c>dvt plugin manifest</c> writes registration.json from it, and the
+/// registration check generated into this partial class rejects any other message, table, stage or mode before
+/// <see cref="Execute(PluginExecution)"/> runs.
 /// </remarks>
 [PluginStep(
     PluginMessage.Update,
@@ -17,21 +19,13 @@ namespace Acme.Plugins;
     PluginStage.PostOperation,
     PluginMode.Asynchronous,
     Name = "AccountAudit: update")]
-public sealed class AccountAuditPlugin : ProjectPluginBase
+public sealed partial class AccountAuditPlugin : ProjectPluginBase
 {
     /// <inheritdoc />
     protected override void Execute(PluginExecution execution)
     {
-        var context = execution.Context;
-        context.Expect()
-            .Message(PluginMessage.Update)
-            .Stage(PluginStage.PostOperation)
-            .Mode(PluginMode.Asynchronous)
-            .Entity<Account>()
-            .HasTarget()
-            .Validate();
-
-        // Read the row with context.GetTarget<Account>(), report problems with
+        // Business conditions go first, for example: if (!execution.Context.Expect().ChangedAny(...).ShouldRun()) return;
+        // Read the row with execution.Context.GetTarget<Account>(), report problems with
         // throw new D365Exception(TextKeys...) and keep business rules in plain static classes.
     }
 }

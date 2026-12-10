@@ -21,14 +21,11 @@ namespace D365Tools.Samples.Plugins;
 [CustomApiResponseProperty(Acme_CalculateScoreResponse.ResultNames.Rating, CustomApiParameterType.Picklist)]
 [CustomApiResponseProperty(Acme_CalculateScoreResponse.ResultNames.Score, CustomApiParameterType.Decimal, DisplayName = "Score")]
 [CustomApiResponseProperty(Acme_CalculateScoreResponse.ResultNames.Summary, CustomApiParameterType.String)]
-public sealed class CalculateScorePlugin : PluginBase
+public sealed partial class CalculateScorePlugin : PluginBase
 {
     /// <inheritdoc />
     protected override void Execute(PluginExecution execution)
     {
-        execution.Context.Expect()
-            .Message(Acme_CalculateScoreRequest.MessageName)
-            .Stage(PluginStage.MainOperation)
-            .Validate();
+        // The registration check generated from the attributes runs before this method; a sample needs no logic.
     }
 }

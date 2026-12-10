@@ -26,7 +26,10 @@ attribute, the expectation and a test from the reference implementations; the st
    `{name}`), then run `npm run gen`. The keys appear as `TextKeys.<Path>`. An unused key is a generator error.
 3. **Class.** Derive from `ProjectPluginBase` (not `PluginBase`: it adds the project texts) and override
    `Execute(PluginExecution execution)`. The class holds no state between calls.
-   - Start with `execution.Context.Expect()...Validate()`: message, stage, table, target, images, depth.
+   - Make the class `partial`: the registration check is generated into it from the attributes (step 4) and runs
+     before `Execute` (message, table, stage, mode, images). Analyzer D365T015 reports a class that is not partial.
+   - Check business conditions with `execution.Context.Expect()...ShouldRun()` (`ChangedAny`, `MaxDepth`,
+     `NotReentrant`) and end silently when they are not met.
    - Read data with `GetTarget<T>()`, `GetPreImage<T>()`, `GetMerged<T>()` (pre-image overlaid with the target) and
      `GetInput<T>()` / `SetOutput()` for custom APIs.
    - Report a problem with `throw new D365Exception(TextKeys..., new TranslationArgument("name", value))`. The user sees

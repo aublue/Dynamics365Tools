@@ -16,6 +16,7 @@ namespace Acme.Plugins;
 /// <list type="bullet">
 /// <item>Create and Update are separate steps of one class; the pre-image belongs to the Update step only.</item>
 /// <item>The Update step is filtered, so the plug-in does not run when other columns change.</item>
+/// <item>The class is partial: the registration check is generated from the attributes into it.</item>
 /// <item>Rules: at most <see cref="MaximumLength"/> characters, normalised to upper case, immutable once set.</item>
 /// </list>
 /// </remarks>
@@ -33,7 +34,7 @@ namespace Acme.Plugins;
     Name = "Account number: update",
     Description = "Normalises and checks the account number when it changes.")]
 [PluginImage(PluginImages.PreImage, PluginImageType.Pre, Account.Fields.AccountNumber, Account.Fields.Name, Step = "Account number: update")]
-public sealed class AccountNumberPlugin : ProjectPluginBase
+public sealed partial class AccountNumberPlugin : ProjectPluginBase
 {
     /// <summary>The longest account number the column accepts.</summary>
     public const int MaximumLength = 20;
@@ -41,19 +42,16 @@ public sealed class AccountNumberPlugin : ProjectPluginBase
     /// <inheritdoc />
     protected override void Execute(PluginExecution execution)
     {
+        // Message, table, stage, mode and the pre-image of the Update step were checked before this method runs, by
+        // the registration check generated from the attributes. Only the business condition is left: without a
+        // number in the target there is nothing to do.
         var context = execution.Context;
-        context.Expect()
-            .Message(PluginMessage.Create, PluginMessage.Update)
-            .Stage(PluginStage.PreOperation)
-            .Entity<Account>()
-            .HasTarget()
-            .Validate();
-
-        var target = context.GetTarget<Account>();
-        if (!target.Contains(Account.Fields.AccountNumber))
+        if (!context.Expect().ChangedAny(Account.Fields.AccountNumber).ShouldRun())
         {
             return;
         }
+
+        var target = context.GetTarget<Account>();
 
         var isUpdate = context.MessageName == PluginMessage.Update;
         var merged = isUpdate ? context.GetMerged<Account>() : target;

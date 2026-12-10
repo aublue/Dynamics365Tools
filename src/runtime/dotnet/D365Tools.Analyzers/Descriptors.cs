@@ -107,6 +107,13 @@ internal static class Descriptors
         "{0} declares a plug-in registration but does not implement IPlugin. Derive the class from PluginBase, or remove the registration attributes.",
         DiagnosticSeverity.Error);
 
+    /// <summary>D365T015: plug-in class the registration check generator cannot attach to.</summary>
+    public static readonly DiagnosticDescriptor PluginNotPartial = Create(
+        "D365T015",
+        "Plug-in classes with registration attributes must be partial",
+        "{0} declares plug-in steps, so its registration check is generated into the class. Declare it, and every class it is nested in, as a non-generic partial class.",
+        DiagnosticSeverity.Error);
+
     private static DiagnosticDescriptor Create(string id, string title, string message, DiagnosticSeverity severity) =>
         new DiagnosticDescriptor(id, title, message, Category, severity, isEnabledByDefault: true);
 }

@@ -13,17 +13,12 @@ namespace D365Tools.Samples.Plugins;
     FilteringAttributes = new[] { Account.Fields.Name, Account.Fields.AccountNumber },
     Description = "Checks the account number when the name changes.")]
 [PluginImage(PluginImages.PreImage, PluginImageType.Pre, Account.Fields.Name, Account.Fields.AccountNumber)]
-public sealed class AccountNumberPlugin : PluginBase
+public sealed partial class AccountNumberPlugin : PluginBase
 {
     /// <inheritdoc />
     protected override void Execute(PluginExecution execution)
     {
-        execution.Context.Expect()
-            .Message(PluginMessage.Update)
-            .Stage(PluginStage.PreOperation)
-            .Entity<Account>()
-            .HasPreImage(PluginImages.PreImage)
-            .Validate();
+        // The registration check generated from the attributes runs before this method; a sample needs no logic.
     }
 }
 
@@ -42,25 +37,22 @@ public sealed class AccountNumberPlugin : PluginBase
 [PluginStep(PluginMessage.Delete, Account.EntityLogicalName, PluginStage.PreOperation, Name = "Account follow-up: delete", RunAs = PluginRunAs.System)]
 [PluginImage(PluginImages.PostImage, PluginImageType.Post, Account.Fields.Name, Step = "Account follow-up: create")]
 [PluginImage(PluginImages.PreImage, PluginImageType.Pre, Account.Fields.Name, Account.Fields.OwnerId, Step = "Account follow-up: delete")]
-public sealed class AccountFollowUpPlugin : PluginBase
+public sealed partial class AccountFollowUpPlugin : PluginBase
 {
     /// <inheritdoc />
     protected override void Execute(PluginExecution execution)
     {
-        execution.Context.Expect()
-            .Message(PluginMessage.Create, PluginMessage.Delete)
-            .Entity<Account>()
-            .Validate();
+        // The registration check generated from the attributes runs before this method; a sample needs no logic.
     }
 }
 
 /// <summary>A message-only step: associations of any table.</summary>
 [PluginStep(PluginMessage.Associate, PluginStage.PostOperation)]
-public sealed class AssociationPlugin : PluginBase
+public sealed partial class AssociationPlugin : PluginBase
 {
     /// <inheritdoc />
     protected override void Execute(PluginExecution execution)
     {
-        execution.Context.Expect().Message(PluginMessage.Associate).Validate();
+        // The registration check generated from the attributes runs before this method; a sample needs no logic.
     }
 }

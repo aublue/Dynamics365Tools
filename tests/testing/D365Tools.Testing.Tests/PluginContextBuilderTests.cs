@@ -93,6 +93,7 @@ public sealed class PluginContextBuilderTests
     {
         Assert.AreEqual(10, (int)PluginStage.PreValidation);
         Assert.AreEqual(20, (int)PluginStage.PreOperation);
+        Assert.AreEqual(30, (int)PluginStage.MainOperation);
         Assert.AreEqual(40, (int)PluginStage.PostOperation);
         Assert.AreEqual(0, (int)ExecutionMode.Synchronous);
         Assert.AreEqual(1, (int)ExecutionMode.Asynchronous);

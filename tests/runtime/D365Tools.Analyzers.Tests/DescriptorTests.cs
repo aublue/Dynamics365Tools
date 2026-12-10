@@ -29,6 +29,7 @@ public sealed class DescriptorTests
         new StepOptionsAnalyzer(),
         new ImageDeclarationAnalyzer(),
         new RegistrationTargetAnalyzer(),
+        new PartialPluginAnalyzer(),
     ];
 
     private static IEnumerable<DiagnosticDescriptor> All => Analyzers.SelectMany(a => a.SupportedDiagnostics);
@@ -38,7 +39,7 @@ public sealed class DescriptorTests
     {
         var ids = Analyzers.Select(a => a.SupportedDiagnostics.Single().Id).ToArray();
 
-        CollectionAssert.AreEqual(new[] { "D365T001", "D365T002", "D365T003", "D365T004", "D365T005", "D365T006", "D365T007", "D365T008", "D365T009", "D365T010", "D365T011", "D365T012", "D365T013", "D365T014" }, ids);
+        CollectionAssert.AreEqual(new[] { "D365T001", "D365T002", "D365T003", "D365T004", "D365T005", "D365T006", "D365T007", "D365T008", "D365T009", "D365T010", "D365T011", "D365T012", "D365T013", "D365T014", "D365T015" }, ids);
     }
 
     [TestMethod]
@@ -77,6 +78,7 @@ public sealed class DescriptorTests
     [DataRow("D365T012", "{1}")]
     [DataRow("D365T013", "{1}")]
     [DataRow("D365T014", "PluginBase")]
+    [DataRow("D365T015", "partial class")]
     public void Messages_NameTheFix(string id, string fragment)
     {
         var message = All.Single(d => d.Id == id).MessageFormat.ToString(CultureInfo.InvariantCulture);

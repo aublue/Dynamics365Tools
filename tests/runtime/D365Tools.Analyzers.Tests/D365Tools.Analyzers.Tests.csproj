@@ -20,6 +20,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\runtime\dotnet\D365Tools.Analyzers\D365Tools.Analyzers.csproj" />
+    <!-- The generator tests compile the generated code against the real plug-in runtime and run it with the test library. -->
+    <ProjectReference Include="..\..\..\src\runtime\dotnet\D365Tools.Runtime.Plugins\D365Tools.Runtime.Plugins.csproj" />
+    <ProjectReference Include="..\..\..\src\testing\dotnet\D365Tools.Testing\D365Tools.Testing.csproj" />
   </ItemGroup>
 
 </Project>

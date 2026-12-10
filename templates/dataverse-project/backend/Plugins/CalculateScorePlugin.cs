@@ -24,17 +24,13 @@ namespace Acme.Plugins;
 [CustomApiResponseProperty(Acme_CalculateScoreResponse.ResultNames.Score, CustomApiParameterType.Decimal)]
 [CustomApiResponseProperty(Acme_CalculateScoreResponse.ResultNames.Rating, CustomApiParameterType.String)]
 [CustomApiResponseProperty(Acme_CalculateScoreResponse.ResultNames.Summary, CustomApiParameterType.String)]
-public sealed class CalculateScorePlugin : ProjectPluginBase
+public sealed partial class CalculateScorePlugin : ProjectPluginBase
 {
     /// <inheritdoc />
     protected override void Execute(PluginExecution execution)
     {
+        // The generated registration check has made sure this runs as the main operation of the API.
         var context = execution.Context;
-        context.Expect()
-            .Message(Acme_CalculateScoreRequest.MessageName)
-            .Stage(PluginStage.MainOperation)
-            .Validate();
-
         var reference = context.GetInput<EntityReference>(Acme_CalculateScoreRequest.ParameterNames.Account);
         var weight = context.GetInput<decimal>(Acme_CalculateScoreRequest.ParameterNames.Weight);
         var includeCreditLimit = !context.TryGetInput<bool>(Acme_CalculateScoreRequest.ParameterNames.IncludeCreditLimit, out var include) || include;

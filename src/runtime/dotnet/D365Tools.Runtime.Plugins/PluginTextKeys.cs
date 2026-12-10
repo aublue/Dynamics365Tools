@@ -26,6 +26,9 @@ public static class PluginTextKeys
             /// <summary>Registered for {expected}, ran for {actual}.</summary>
             public static readonly TranslationKey Message = new TranslationKey("plugin.expect.message");
 
+            /// <summary>Registered for the steps {expected} (from the registration attributes), ran for {actual}.</summary>
+            public static readonly TranslationKey Step = new TranslationKey("plugin.expect.step");
+
             /// <summary>Expected stage {expected}, ran in {actual}.</summary>
             public static readonly TranslationKey Stage = new TranslationKey("plugin.expect.stage");
 

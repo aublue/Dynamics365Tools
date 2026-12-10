@@ -19,3 +19,4 @@ D365T011 | Dataverse | Error | DuplicateStepAnalyzer, step is declared twice
 D365T012 | Dataverse | Error | StepOptionsAnalyzer, step options are inconsistent
 D365T013 | Dataverse | Error | ImageDeclarationAnalyzer, image declaration is invalid
 D365T014 | Dataverse | Error | RegistrationTargetAnalyzer, registration attributes belong on plug-in classes
+D365T015 | Dataverse | Error | PartialPluginAnalyzer, plug-in classes with registration attributes must be partial

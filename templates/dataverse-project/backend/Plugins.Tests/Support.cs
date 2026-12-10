@@ -44,7 +44,7 @@ internal static class Support
     {
         var builder = new PluginContextBuilder()
             .Message(Acme_CalculateScoreRequest.MessageName)
-            .Configure(c => c.Stage = (int)D365Tools.Runtime.Plugins.PluginStage.MainOperation)
+            .Stage(TestStage.MainOperation)
             .UserId(User);
         if (account is not null)
         {

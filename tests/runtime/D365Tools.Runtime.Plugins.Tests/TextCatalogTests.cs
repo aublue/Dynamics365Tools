@@ -35,7 +35,7 @@ public sealed class TextCatalogTests
     {
         var keys = AllKeys(typeof(PluginTextKeys)).ToList();
 
-        Assert.AreEqual(20, keys.Count);
+        Assert.AreEqual(21, keys.Count);
         foreach (var key in keys)
         {
             StringAssert.StartsWith(key.Value, "plugin.");

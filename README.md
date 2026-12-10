@@ -50,6 +50,30 @@ A toolkit for professional development with **Dynamics 365 / Microsoft Dataverse
 
 ### Plug-ins
 
+Registration attributes on a `partial` plug-in class are the single source of its registration. A source generator
+(part of `D365Tools.Analyzers`) derives the context check from them, and `PluginBase` runs it before `Execute`: message,
+table, stage, mode and the images of the step. Only business conditions are left to the plug-in:
+
+```csharp
+[PluginStep(PluginMessage.Update, Account.EntityLogicalName, PluginStage.PreOperation,
+    FilteringAttributes = new[] { Account.Fields.Name })]
+[PluginImage(PluginImages.PreImage, PluginImageType.Pre, Account.Fields.Name)]
+public sealed partial class AccountNamePlugin : PluginBase
+{
+    protected override void Execute(PluginExecution execution)
+    {
+        if (!execution.Context.Expect().NotReentrant().ShouldRun())
+        {
+            return;
+        }
+
+        Account pre = execution.Context.GetPreImage<Account>();
+    }
+}
+```
+
+Without attributes, the same checks are stated by hand with the fluent expectation:
+
 ```csharp
 public sealed class AccountPlugin : PluginBase
 {

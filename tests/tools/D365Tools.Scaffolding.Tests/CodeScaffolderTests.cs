@@ -50,8 +50,8 @@ public sealed class PluginScaffolderTests
         var plan = Plan("Thing", "account", message, "PreOperation");
 
         StringAssert.Contains(plan.Operations[0].Content, "PluginMessage." + message + ",", System.StringComparison.Ordinal);
-        StringAssert.Contains(plan.Operations[0].Content, ".Message(PluginMessage." + message + ")", System.StringComparison.Ordinal);
-        StringAssert.Contains(plan.Operations[0].Content, reference ? "context.GetTargetReference()" : "context.GetTarget<Account>()", System.StringComparison.Ordinal);
+        StringAssert.Contains(plan.Operations[1].Content, ".Message(PluginMessage." + message + ")", System.StringComparison.Ordinal);
+        StringAssert.Contains(plan.Operations[0].Content, reference ? "execution.Context.GetTargetReference()" : "execution.Context.GetTarget<Account>()", System.StringComparison.Ordinal);
         StringAssert.Contains(plan.Operations[0].Content, "Name = \"Thing: " + message.ToLowerInvariant() + "\"", System.StringComparison.Ordinal);
         StringAssert.Contains(plan.Operations[1].Content, ".Target(" + target + ")", System.StringComparison.Ordinal);
         Assert.AreEqual(reference, plan.Operations[1].Content.Contains("using Microsoft.Xrm.Sdk;", System.StringComparison.Ordinal));
@@ -62,12 +62,11 @@ public sealed class PluginScaffolderTests
     [DataRow("PreValidation", "PreOperation")]
     [DataRow("PreOperation", "PostOperation")]
     [DataRow("PostOperation", "PreOperation")]
-    public void Plan_EveryStage_IsUsedInTheStepTheExpectationAndTheTest(string stage, string other)
+    public void Plan_EveryStage_IsUsedInTheStepAndTheTest(string stage, string other)
     {
         var plan = Plan("Thing", "account", "Create", stage);
 
         StringAssert.Contains(plan.Operations[0].Content, "PluginStage." + stage + ",\n", System.StringComparison.Ordinal);
-        StringAssert.Contains(plan.Operations[0].Content, ".Stage(PluginStage." + stage + ")\n", System.StringComparison.Ordinal);
         StringAssert.Contains(plan.Operations[1].Content, ".Stage(TestStage." + stage + ")", System.StringComparison.Ordinal);
         StringAssert.Contains(plan.Operations[1].Content, ".Stage(TestStage." + other + ")", System.StringComparison.Ordinal);
         Assert.IsFalse(plan.Operations[0].Content.Contains("PluginMode", System.StringComparison.Ordinal));
@@ -118,7 +117,8 @@ public sealed class PluginScaffolderTests
     {
         var plan = Plan("Thing", "account", "Create", "PostOperation", "Asynchronous");
 
-        StringAssert.Contains(plan.Operations[0].Content, ".Mode(PluginMode.Asynchronous)", System.StringComparison.Ordinal);
+        StringAssert.Contains(plan.Operations[0].Content, "PluginStage.PostOperation,\n    PluginMode.Asynchronous,\n", System.StringComparison.Ordinal);
+        StringAssert.Contains(plan.Operations[1].Content, ".Mode(ExecutionMode.Asynchronous)", System.StringComparison.Ordinal);
     }
 
     [TestMethod]
@@ -235,7 +235,7 @@ public sealed class CustomApiScaffolderTests
         StringAssert.Contains(content, "[CustomApiRequestParameter(Acme_otherRequest.ParameterNames.Items, CustomApiParameterType.EntityCollection, IsOptional = true, Table = Contact.EntityLogicalName)]\n", System.StringComparison.Ordinal);
         StringAssert.Contains(content, "[CustomApiRequestParameter(Acme_otherRequest.ParameterNames.Note, CustomApiParameterType.String)]\n", System.StringComparison.Ordinal);
         StringAssert.Contains(content, "[CustomApiResponseProperty(Acme_otherResponse.ResultNames.Owner, CustomApiParameterType.EntityReference, Table = Contact.EntityLogicalName)]\n", System.StringComparison.Ordinal);
-        StringAssert.Contains(content, "public sealed class OtherPlugin", System.StringComparison.Ordinal);
+        StringAssert.Contains(content, "public sealed partial class OtherPlugin", System.StringComparison.Ordinal);
     }
 
     [TestMethod]
@@ -258,7 +258,7 @@ public sealed class CustomApiScaffolderTests
 
         var content = Plan(files, "acme_other").Operations[0].Content;
 
-        StringAssert.Contains(content, "[CustomApi(\n    Acme_otherRequest.MessageName)]\npublic sealed class OtherPlugin", System.StringComparison.Ordinal);
+        StringAssert.Contains(content, "[CustomApi(\n    Acme_otherRequest.MessageName)]\npublic sealed partial class OtherPlugin", System.StringComparison.Ordinal);
     }
 
     [TestMethod]

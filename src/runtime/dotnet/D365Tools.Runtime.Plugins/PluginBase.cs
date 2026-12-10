@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 using System;
+using System.Collections.Generic;
 using D365Tools.Runtime.Errors;
 using D365Tools.Runtime.I18n;
 using Microsoft.Xrm.Sdk;
@@ -51,6 +52,7 @@ public abstract class PluginBase : IPlugin
         try
         {
             ConfigureServices(services);
+            CheckRegisteredSteps(execution.Context);
             Execute(execution);
         }
         catch (Exception exception)
@@ -58,6 +60,20 @@ public abstract class PluginBase : IPlugin
             throw PluginErrorMapper.Map(execution, exception);
         }
     }
+
+    /// <summary>
+    /// Gets the steps this class is registered for, or null for no registration check. The registration check
+    /// generator of D365Tools.Analyzers overrides it in every <c>partial</c> plug-in class that declares
+    /// <see cref="PluginStepAttribute"/> or <see cref="CustomApiAttribute"/>; do not override it by hand.
+    /// </summary>
+    protected virtual IReadOnlyList<RegisteredStep>? RegisteredSteps => null;
+
+    /// <summary>
+    /// Gets a value indicating whether <see cref="Execute(IServiceProvider)"/> checks the context against
+    /// <see cref="RegisteredSteps"/> before <see cref="Execute(PluginExecution)"/> runs (a wrong registration throws
+    /// with a <c>plugin.expect.*</c> key). Override with false to opt out and check the context yourself.
+    /// </summary>
+    protected virtual bool CheckRegistration => true;
 
     /// <summary>Registers the services of this plug-in. Called once per execution, before <see cref="Execute(PluginExecution)"/>.</summary>
     /// <param name="services">The registrations of the execution.</param>
@@ -68,6 +84,15 @@ public abstract class PluginBase : IPlugin
     /// <summary>Runs the plug-in logic.</summary>
     /// <param name="execution">The execution: context, log, organization services and registered services.</param>
     protected abstract void Execute(PluginExecution execution);
+
+    private void CheckRegisteredSteps(IPluginExecutionContext context)
+    {
+        var steps = RegisteredSteps;
+        if (steps is not null && CheckRegistration)
+        {
+            context.Expect().Registered(steps).Validate();
+        }
+    }
 
     private static PluginServices CreateDefaultServices()
     {

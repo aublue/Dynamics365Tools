@@ -7,7 +7,8 @@ namespace Acme.Plugins;
 
 /// <summary>
 /// Custom API <c>acme_CalculateScore</c>. The attributes are the registration source (dvt plugin manifest writes
-/// registration.json from them); the early-bound request and response classes provide the parameter names.
+/// registration.json from them); the early-bound request and response classes provide the parameter names. The
+/// registration check generated into this partial class makes sure the class runs as the main operation of the API.
 /// </summary>
 [CustomApi(
     Acme_CalculateScoreRequest.MessageName,
@@ -19,18 +20,13 @@ namespace Acme.Plugins;
 [CustomApiResponseProperty(Acme_CalculateScoreResponse.ResultNames.Score, CustomApiParameterType.Decimal)]
 [CustomApiResponseProperty(Acme_CalculateScoreResponse.ResultNames.Rating, CustomApiParameterType.String)]
 [CustomApiResponseProperty(Acme_CalculateScoreResponse.ResultNames.Summary, CustomApiParameterType.String)]
-public sealed class CalculateScorePlugin : ProjectPluginBase
+public sealed partial class CalculateScorePlugin : ProjectPluginBase
 {
     /// <inheritdoc />
     protected override void Execute(PluginExecution execution)
     {
-        var context = execution.Context;
-        context.Expect()
-            .Message(Acme_CalculateScoreRequest.MessageName)
-            .Stage(PluginStage.MainOperation)
-            .Validate();
-
-        // Read the inputs with context.GetInput<T>(Acme_CalculateScoreRequest.ParameterNames.<Name>) and write the outputs with
-        // context.SetOutput(Acme_CalculateScoreResponse.ResultNames.<Name>, value). Keep business rules in plain static classes.
+        // Read the inputs with execution.Context.GetInput<T>(Acme_CalculateScoreRequest.ParameterNames.<Name>),
+        // write the outputs with execution.Context.SetOutput(Acme_CalculateScoreResponse.ResultNames.<Name>, value)
+        // and keep business rules in plain static classes.
     }
 }

@@ -28,6 +28,8 @@ public static class PluginTextCatalog
             new TranslationEntry("de", PluginTextKeys.Plugin.Unexpected, "Ein unerwarteter Fehler ist aufgetreten. Wenden Sie sich an Ihren Administrator und nennen Sie die Korrelations-ID {correlationId}."),
             new TranslationEntry("en", PluginTextKeys.Plugin.Expect.Message, "The plug-in expects the message {expected} but runs for {actual}."),
             new TranslationEntry("de", PluginTextKeys.Plugin.Expect.Message, "Das Plug-in erwartet die Nachricht {expected}, läuft aber für {actual}."),
+            new TranslationEntry("en", PluginTextKeys.Plugin.Expect.Step, "The plug-in is registered for {expected} but runs for {actual}."),
+            new TranslationEntry("de", PluginTextKeys.Plugin.Expect.Step, "Das Plug-in ist für {expected} registriert, läuft aber für {actual}."),
             new TranslationEntry("en", PluginTextKeys.Plugin.Expect.Stage, "The plug-in expects the stage {expected} but runs in {actual}."),
             new TranslationEntry("de", PluginTextKeys.Plugin.Expect.Stage, "Das Plug-in erwartet die Phase {expected}, läuft aber in {actual}."),
             new TranslationEntry("en", PluginTextKeys.Plugin.Expect.Mode, "The plug-in expects the execution mode {expected} but runs in {actual}."),

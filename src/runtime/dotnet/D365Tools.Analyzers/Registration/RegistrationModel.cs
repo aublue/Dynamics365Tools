@@ -14,6 +14,9 @@ internal static class RegistrationNames
     public const string StepAttribute = "D365Tools.Runtime.Plugins.PluginStepAttribute";
     public const string ImageAttribute = "D365Tools.Runtime.Plugins.PluginImageAttribute";
     public const string CustomApiAttribute = "D365Tools.Runtime.Plugins.CustomApiAttribute";
+    public const string PluginBase = "D365Tools.Runtime.Plugins.PluginBase";
+    public const string Stage = "D365Tools.Runtime.Plugins.PluginStage";
+    public const string Mode = "D365Tools.Runtime.Plugins.PluginMode";
     public const string Create = "Create";
     public const string Update = "Update";
     public const string Delete = "Delete";
@@ -142,12 +145,13 @@ internal sealed class ImageDeclaration
 /// <summary>The registration attributes of one class.</summary>
 internal sealed class RegistrationModel
 {
-    private RegistrationModel(INamedTypeSymbol type, IReadOnlyList<StepDeclaration> steps, IReadOnlyList<ImageDeclaration> images, bool isCustomApi)
+    private RegistrationModel(INamedTypeSymbol type, IReadOnlyList<StepDeclaration> steps, IReadOnlyList<ImageDeclaration> images, AttributeData? customApi)
     {
         Type = type;
         Steps = steps;
         Images = images;
-        IsCustomApi = isCustomApi;
+        IsCustomApi = customApi != null;
+        CustomApiName = customApi == null ? null : new AttributeArguments(customApi).String("uniqueName");
     }
 
     public INamedTypeSymbol Type { get; }
@@ -158,6 +162,12 @@ internal sealed class RegistrationModel
 
     public bool IsCustomApi { get; }
 
+    /// <summary>The unique name of the custom API the class implements, or null.</summary>
+    public string? CustomApiName { get; }
+
+    /// <summary>True when the class declares steps or a custom API, so a registration check can be generated.</summary>
+    public bool HasSteps => Steps.Count > 0 || IsCustomApi;
+
     /// <summary>True when the class declares any registration.</summary>
     public bool IsEmpty => Steps.Count == 0 && Images.Count == 0 && !IsCustomApi;
 
@@ -167,8 +177,8 @@ internal sealed class RegistrationModel
         var attributes = type.GetAttributes();
         var steps = Select(attributes, RegistrationNames.StepAttribute, (data, location) => new StepDeclaration(data, location));
         var images = Select(attributes, RegistrationNames.ImageAttribute, (data, location) => new ImageDeclaration(data, location));
-        var isCustomApi = attributes.Any(attribute => RegistrationNames.Is(attribute, RegistrationNames.CustomApiAttribute));
-        return new RegistrationModel(type, steps, images, isCustomApi);
+        var customApi = attributes.FirstOrDefault(attribute => RegistrationNames.Is(attribute, RegistrationNames.CustomApiAttribute));
+        return new RegistrationModel(type, steps, images, customApi);
     }
 
     /// <summary>The source location of an attribute application.</summary>

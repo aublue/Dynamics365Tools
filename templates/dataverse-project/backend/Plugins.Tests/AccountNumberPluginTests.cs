@@ -107,13 +107,26 @@ public sealed class AccountNumberPluginTests
     }
 
     [TestMethod]
-    public void Update_WithoutNumberInTheTarget_NeedsNoImage()
+    public void Update_WithoutNumberInTheTarget_ChangesNothing()
     {
         var target = new Account { Id = AccountId, Name = "Renamed" };
+        var context = Support.Account(PluginMessage.Update, target)
+            .PreImage(PluginImages.PreImage, new Account { Id = AccountId, AccountNumber = "OLD-1" })
+            .Build();
+
+        PluginRunner.Execute<AccountNumberPlugin>(context, Support.ServiceWithLanguage(null)).ThrowIfFailed();
+
+        Assert.IsFalse(target.Contains(Account.Fields.AccountNumber));
+    }
+
+    [TestMethod]
+    public void Update_WithoutThePreImageOfTheStep_IsRejectedAsWrongRegistration()
+    {
+        var target = new Account { Id = AccountId, AccountNumber = "NEW-1" };
 
         var result = PluginRunner.Execute<AccountNumberPlugin>(Support.Account(PluginMessage.Update, target).Build(), Support.ServiceWithLanguage(null));
 
-        Assert.IsTrue(result.Succeeded);
+        StringAssert.Contains(result.Exception!.Message, "(plugin.expect.preImage)", StringComparison.Ordinal);
     }
 
     [TestMethod]
@@ -124,5 +137,6 @@ public sealed class AccountNumberPluginTests
         var result = PluginRunner.Execute<AccountNumberPlugin>(context, Support.ServiceWithLanguage(null));
 
         Assert.IsFalse(result.Succeeded);
+        StringAssert.Contains(result.Exception!.Message, "(plugin.expect.step)", StringComparison.Ordinal);
     }
 }

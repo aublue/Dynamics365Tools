@@ -111,6 +111,11 @@ internal static class Harness
                 public string Step { get; set; }
             }
 
+            public abstract class PluginBase : Microsoft.Xrm.Sdk.IPlugin
+            {
+                public void Execute(IServiceProvider serviceProvider) { }
+            }
+
             [AttributeUsage(AttributeTargets.Class)]
             public sealed class CustomApiAttribute : Attribute
             {

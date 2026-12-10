@@ -312,3 +312,90 @@ public sealed class RegistrationTargetAnalyzerTests
             public sealed class Plain { }
             """);
 }
+
+[TestClass]
+public sealed class PartialPluginAnalyzerTests
+{
+    private static Task Run(string source) =>
+        Harness.VerifyAsync<PartialPluginAnalyzer>("using D365Tools.Runtime.Plugins;\n\n" + source);
+
+    [TestMethod]
+    public Task StepOnNonPartialPlugin_ReportedWithName() =>
+        Harness.VerifyExpectedAsync<PartialPluginAnalyzer>(
+            """
+            using D365Tools.Runtime.Plugins;
+
+            [PluginStep(PluginMessage.Update, "account", PluginStage.PostOperation)]
+            public sealed class {|#0:AccountPlugin|} : PluginBase { }
+            """,
+            Registration.Expect("D365T015", "AccountPlugin"));
+
+    [TestMethod]
+    public Task CustomApiOnNonPartialPlugin_Reported() =>
+        Run("""
+            [CustomApi("acme_Run")]
+            public sealed class {|D365T015:ApiPlugin|} : PluginBase { }
+            """);
+
+    [TestMethod]
+    public Task IndirectPluginBase_Reported() =>
+        Run("""
+            public abstract class ProjectPluginBase : PluginBase { }
+
+            [PluginStep(PluginMessage.Update, "account", PluginStage.PostOperation)]
+            public sealed class {|D365T015:AccountPlugin|} : ProjectPluginBase { }
+            """);
+
+    [TestMethod]
+    public Task NonPartialContainer_GenericOrNonClassContainer_Reported() =>
+        Run("""
+            public class Outer
+            {
+                [PluginStep(PluginMessage.Update, "account", PluginStage.PostOperation)]
+                public partial class {|D365T015:Inner|} : PluginBase { }
+            }
+
+            public partial struct Holder
+            {
+                [PluginStep(PluginMessage.Update, "account", PluginStage.PostOperation)]
+                public partial class {|D365T015:Inner|} : PluginBase { }
+            }
+
+            [PluginStep(PluginMessage.Update, "account", PluginStage.PostOperation)]
+            public partial class {|D365T015:Generic|}<T> : PluginBase { }
+
+            public partial record Entry
+            {
+                [PluginStep(PluginMessage.Update, "account", PluginStage.PostOperation)]
+                public partial class {|D365T015:Inner|} : PluginBase { }
+            }
+            """);
+
+    [TestMethod]
+    public Task PartialPlugins_Allowed() =>
+        Run("""
+            [PluginStep(PluginMessage.Update, "account", PluginStage.PostOperation)]
+            public sealed partial class AccountPlugin : PluginBase { }
+
+            public partial class Outer
+            {
+                [CustomApi("acme_Run")]
+                public sealed partial class Inner : PluginBase { }
+            }
+            """);
+
+    [TestMethod]
+    public Task WithoutStepsOrPluginBase_NotReported() =>
+        Run("""
+            [PluginImage("PreImage", PluginImageType.Pre, "name")]
+            public sealed class ImagesOnly : PluginBase { }
+
+            [PluginStep(PluginMessage.Update, "account", PluginStage.PostOperation)]
+            public sealed class Plain : Microsoft.Xrm.Sdk.IPlugin
+            {
+                public void Execute(System.IServiceProvider serviceProvider) { }
+            }
+
+            public sealed class Unregistered : PluginBase { }
+            """);
+}

@@ -43,6 +43,16 @@ Other options: `Entity<Account>()` (table name from the early-bound type), `Targ
 `PrimaryEntityName`, `SecondaryEntityName`, `OutputParameter`, `Depth`, `OrganizationName`, `OperationCreatedOn`
 and `Configure(c => ...)` for anything else on the context.
 
+`PluginStage` has the platform's stage numbers, including `MainOperation` for the plug-in of a custom API. The
+plug-in runtime (`D365Tools.Runtime.Plugins`) declares an enum of the same name that is compiled into every plug-in
+assembly, so this library cannot share it. A test file that imports both namespaces aliases the test enum:
+
+```csharp
+using TestStage = D365Tools.Testing.PluginStage;
+
+var context = new PluginContextBuilder().Message("acme_CalculateScore").Stage(TestStage.MainOperation).Build();
+```
+
 Defaults: post-operation, synchronous, depth 1, fresh random ids, initiating user equal to the user, creation time
 equal to now (UTC).
 

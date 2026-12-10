@@ -218,3 +218,19 @@ public sealed class RegistrationTargetAnalyzer : RegistrationAnalyzer
         }
     }
 }
+
+/// <summary>D365T015: reports plug-in classes with steps that the registration check generator cannot attach to.</summary>
+[DiagnosticAnalyzer(LanguageNames.CSharp)]
+public sealed class PartialPluginAnalyzer : RegistrationAnalyzer
+{
+    /// <inheritdoc />
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(Descriptors.PluginNotPartial);
+
+    internal override void Analyze(RegistrationModel model, SymbolAnalysisContext context)
+    {
+        if (model.HasSteps && CheckTarget.DerivesFromPluginBase(model.Type) && !CheckTarget.IsAttachable(model.Type))
+        {
+            context.ReportDiagnostic(Diagnostic.Create(Descriptors.PluginNotPartial, model.Type.Locations[0], model.Type.Name));
+        }
+    }
+}

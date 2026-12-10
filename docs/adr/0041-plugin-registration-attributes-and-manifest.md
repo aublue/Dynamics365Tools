@@ -66,7 +66,8 @@ left for later.
   a dry run), and writing the registration into the solution source. Test and production still receive steps only
   through the managed solution.
 - The per-environment mapping of run-as user keys and configuration keys.
-- The source generator that derives the execution-context check from the step attributes (ADR 0017).
+- The source generator that derives the execution-context check from the step attributes (ADR 0017); since
+  delivered by ADR 0052.
 - Secure configuration, plug-in packages (dependent assemblies) and workflow activities.
 
 ## Revisit when

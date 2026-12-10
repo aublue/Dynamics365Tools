@@ -15,7 +15,7 @@ namespace D365Tools.Runtime.Plugins;
 /// <item><description>
 /// <b>Requirements</b> describe the registration: <see cref="Message"/>, <see cref="Stage"/>, <see cref="Mode"/>,
 /// <see cref="Entity{TEntity}"/>, <see cref="HasTarget"/>, <see cref="HasPreImage(string)"/> and
-/// <see cref="HasPostImage(string)"/>. A failed requirement means a wrong registration and always throws.
+/// <see cref="HasPostImage(string)"/> and <see cref="Registered"/>. A failed requirement means a wrong registration and always throws.
 /// </description></item>
 /// <item><description>
 /// <b>Conditions</b> describe when the logic is relevant: <see cref="MaxDepth"/>, <see cref="NotReentrant()"/>,
@@ -121,6 +121,20 @@ public sealed class ContextExpectation
     {
         Guard.NotNull(name);
         return Require(() => HasImage(_context.PostEntityImages, name) ? null : Named(PluginTextKeys.Plugin.Expect.PostImage, name));
+    }
+
+    /// <summary>
+    /// Requires that the context belongs to one of the declared steps: message, table (when the step names one),
+    /// stage and mode (when the step names one) match, and the context carries every image of that step. The
+    /// registration check generator passes the steps of the registration attributes; <see cref="PluginBase"/> calls
+    /// it before the plug-in logic runs.
+    /// </summary>
+    /// <param name="steps">The declared steps; any one of them may match.</param>
+    /// <returns>This expectation.</returns>
+    public ContextExpectation Registered(IEnumerable<RegisteredStep> steps)
+    {
+        var declared = NotEmpty(Guard.NotNull(steps).ToArray());
+        return Require(() => RegistrationFailure(declared));
     }
 
     /// <summary>Condition: the call depth is at most <paramref name="maximum"/>.</summary>
@@ -255,6 +269,17 @@ public sealed class ContextExpectation
     private static D365Error Columns(TranslationKey key, string[] names)
     {
         return new D365Error(key, new TranslationArgument("columns", string.Join(", ", names)));
+    }
+
+    private D365Error? RegistrationFailure(RegisteredStep[] steps)
+    {
+        var missing = steps.Where(step => step.Matches(_context)).Select(step => step.MissingImage(_context)).ToArray();
+        if (missing.Length == 0)
+        {
+            return Mismatch(PluginTextKeys.Plugin.Expect.Step, string.Join("; ", steps.Select(step => step.ToString())), RegisteredStep.Describe(_context));
+        }
+
+        return missing.Any(error => error is null) ? null : missing[0];
     }
 
     private object? Target()
