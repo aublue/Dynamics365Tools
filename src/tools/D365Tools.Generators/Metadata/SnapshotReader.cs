@@ -32,6 +32,8 @@ public sealed class SnapshotReader
         new TableReferenceRule(),
         new AttributeShapeRule(),
         new CustomApiRule(),
+        new FormatVersionRule(),
+        new FormRule(),
     ];
 
     private readonly IFileSystem _fileSystem;
@@ -128,11 +130,11 @@ public sealed class SnapshotReader
             return null;
         }
 
-        if (content.FormatVersion != MetadataSnapshot.SupportedFormatVersion)
+        if (content.FormatVersion is < MetadataSnapshot.MinimumFormatVersion or > MetadataSnapshot.CurrentFormatVersion)
         {
             found.Add(new Diagnostic(
                 DiagnosticCodes.MetadataUnsupportedVersion,
-                $"Snapshot format version {content.FormatVersion} is not supported; this generator reads version {MetadataSnapshot.SupportedFormatVersion}.",
+                $"Snapshot format version {content.FormatVersion} is not supported; this generator reads versions {MetadataSnapshot.MinimumFormatVersion} to {MetadataSnapshot.CurrentFormatVersion}.",
                 file));
             return null;
         }

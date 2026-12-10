@@ -52,10 +52,16 @@ internal sealed class NameFormatRule : ISnapshotRule
             .Concat(table.ManyToOne.Select(relationship => relationship.SchemaName))
             .Concat(table.ManyToMany.Select(relationship => relationship.SchemaName))
             .Select(name => Schema("relationship", name));
+        var navigation = table.OneToMany.Select(relationship => (relationship.SchemaName, relationship.NavigationProperty))
+            .Concat(table.ManyToOne.Select(relationship => (relationship.SchemaName, relationship.NavigationProperty)))
+            .Concat(table.ManyToMany.Select(relationship => (relationship.SchemaName, relationship.NavigationProperty)))
+            .Where(entry => entry.NavigationProperty is not null)
+            .Select(entry => Schema($"navigation property of relationship \"{entry.SchemaName}\"", entry.NavigationProperty!));
         return new[] { Schema("table schema name", table.SchemaName), Schema("entity set name", table.EntitySetName) }
             .Concat(attributes)
             .Concat(keys)
-            .Concat(relationships);
+            .Concat(relationships)
+            .Concat(navigation);
     }
 
     private static IEnumerable<(string What, string Name, bool Logical)> ApiNames(CustomApiMetadata api) =>

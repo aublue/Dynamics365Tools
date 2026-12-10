@@ -8,7 +8,7 @@ import {
 } from "@d365tools/form-runtime";
 import type { ILogger } from "@d365tools/logging";
 import { CreditPolicy } from "../../services/CreditPolicy.ts";
-import { AccountFields, type AccountMainForm } from "./AccountMainForm.types.ts";
+import { Account, type AccountMainForm } from "../../generated/earlybound/index.ts";
 
 /** Applies the credit limit rule whenever the limit changes. */
 export class CreditLimitScript implements IOnChange<AccountMainForm> {
@@ -20,7 +20,9 @@ export class CreditLimitScript implements IOnChange<AccountMainForm> {
     private readonly policy: CreditPolicy,
   ) {}
 
-  readonly onChange: FieldHandlers<AccountMainForm> = [on([AccountFields.CreditLimit], this.limit)];
+  readonly onChange: FieldHandlers<AccountMainForm> = [
+    on([Account.Fields.CreditLimit], this.limit),
+  ];
 
   limit(context: FieldEventContext<AccountMainForm>): void {
     const attribute = context.element as Xrm.Attributes.NumberAttribute;

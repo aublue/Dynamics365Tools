@@ -32,6 +32,11 @@ internal static class EarlyBoundConfigValidator
         problems.AddRange(Names("earlyBound.tables", config.Tables, MetadataNames.IsLogicalName, "a logical table name such as \"account\""));
         problems.AddRange(Names("earlyBound.customApis", config.CustomApis, MetadataNames.IsSchemaName, "a unique name such as \"acme_DoWork\""));
         problems.AddRange(ValidateCSharp(config.CSharp, root));
+        if (config.TypeScript is { } typeScript)
+        {
+            AddIfOutside(root, "earlyBound.typescript.output", typeScript.Output, problems);
+        }
+
         return problems;
     }
 

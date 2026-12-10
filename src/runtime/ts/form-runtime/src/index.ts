@@ -3,6 +3,7 @@ export type {
   DataLoadEventContext,
   ElementEventContext,
   FieldEventContext,
+  FormContextOf,
   FormEventContext,
   FormTypeBase,
   LoadEventContext,

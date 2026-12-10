@@ -1,6 +1,6 @@
 {
   "$schema": "../../../../schemas/metadata-snapshot.schema.json",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "kind": "table",
   "logicalName": "account",
   "schemaName": "Account",
@@ -353,8 +353,155 @@
     {
       "schemaName": "account_primary_contact",
       "referencedTable": "contact",
-      "referencingAttribute": "primarycontactid"
+      "referencingAttribute": "primarycontactid",
+      "navigationProperty": "primarycontactid"
     }
   ],
-  "manyToMany": []
+  "manyToMany": [],
+  "forms": [
+    {
+      "id": "8448b78f-8f42-454e-8e2a-f8196b0419af",
+      "name": "Account",
+      "type": "main",
+      "header": [
+        {
+          "id": "header_ownerid",
+          "column": "ownerid"
+        },
+        {
+          "id": "header_revenue",
+          "column": "revenue"
+        }
+      ],
+      "tabs": [
+        {
+          "name": "SUMMARY_TAB",
+          "sections": [
+            {
+              "name": "ACCOUNT_INFORMATION",
+              "controls": [
+                {
+                  "id": "name",
+                  "column": "name"
+                },
+                {
+                  "id": "accountnumber",
+                  "column": "accountnumber"
+                },
+                {
+                  "id": "primarycontactid",
+                  "column": "primarycontactid"
+                },
+                {
+                  "id": "acme_priority",
+                  "column": "acme_priority"
+                },
+                {
+                  "id": "industrycode",
+                  "column": "industrycode"
+                }
+              ]
+            },
+            {
+              "name": "MapSection",
+              "controls": [
+                {
+                  "id": "address1_latitude",
+                  "column": "address1_latitude"
+                },
+                {
+                  "id": "WebResource_map",
+                  "kind": "webResource"
+                },
+                {
+                  "id": "IFRAME_bing-maps",
+                  "kind": "iframe"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "DETAILS_TAB",
+          "sections": [
+            {
+              "name": "DETAILS",
+              "controls": [
+                {
+                  "id": "description",
+                  "column": "description"
+                },
+                {
+                  "id": "donotemail",
+                  "column": "donotemail"
+                },
+                {
+                  "id": "createdon",
+                  "column": "createdon"
+                },
+                {
+                  "id": "numberofemployees",
+                  "column": "numberofemployees"
+                },
+                {
+                  "id": "statuscode",
+                  "column": "statuscode"
+                },
+                {
+                  "id": "entityimage",
+                  "column": "entityimage"
+                },
+                {
+                  "id": "name1",
+                  "column": "name"
+                }
+              ]
+            },
+            {
+              "name": "related contacts",
+              "controls": [
+                {
+                  "id": "Contacts",
+                  "kind": "subgrid"
+                },
+                {
+                  "id": "contactquickform",
+                  "kind": "quickView"
+                },
+                {
+                  "id": "Timeline",
+                  "kind": "other"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1b4cf9d5-0d6b-4c9c-9d4b-5a6b7c8d9e0f",
+      "name": "Account Quick Create",
+      "type": "quickCreate",
+      "tabs": [
+        {
+          "name": "tab_1",
+          "sections": [
+            {
+              "name": "1st section",
+              "controls": [
+                {
+                  "id": "name",
+                  "column": "name"
+                },
+                {
+                  "id": "primarycontactid",
+                  "column": "primarycontactid"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

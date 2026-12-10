@@ -34,6 +34,11 @@ public static class ModuleFactory
             modules.Add(new CSharpEarlyBoundModule(config.EarlyBound, earlyBound with { Output = RelativePath.Normalize(root, earlyBound.Output) }));
         }
 
+        if (config.EarlyBound is { TypeScript: { } typeScriptModel })
+        {
+            modules.Add(new TypeScriptEarlyBoundModule(config.EarlyBound.LabelLanguage, RelativePath.Normalize(root, typeScriptModel.Output)));
+        }
+
         return modules;
     }
 }

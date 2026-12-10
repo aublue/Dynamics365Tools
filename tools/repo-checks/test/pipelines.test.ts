@@ -38,6 +38,7 @@ describe("fast pipeline commands", () => {
     expect(recorded.get("lint")).toEqual(["npm", "run", "--silent", "lint"]);
     expect(recorded.get("typecheck")).toEqual(["npm", "run", "--silent", "typecheck"]);
     expect(recorded.get("ts tests")).toEqual(["npx", "vitest", "run"]);
+    expect(recorded.get("gen:check")).toEqual(["npm", "run", "--silent", "gen:check"]);
     expect(recorded.get("dotnet build")).toEqual([
       "dotnet",
       "build",

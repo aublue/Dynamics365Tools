@@ -1,4 +1,21 @@
-d365tools.config.json: 18 file(s) changed, 18 generated file(s) in total.
+d365tools.config.json: 35 file(s) changed, 35 generated file(s) in total.
+  create generated/earlybound-ts/forms/AccountMainForm.ts
+  create generated/earlybound-ts/forms/AccountQuickCreateForm.ts
+  create generated/earlybound-ts/index.ts
+  create generated/earlybound-ts/optionsets/Account_IndustryCode.ts
+  create generated/earlybound-ts/optionsets/Account_StateCode.ts
+  create generated/earlybound-ts/optionsets/Account_StatusCode.ts
+  create generated/earlybound-ts/optionsets/Acme_Project_Acme_Phase.ts
+  create generated/earlybound-ts/optionsets/Acme_Project_StateCode.ts
+  create generated/earlybound-ts/optionsets/Acme_Project_StatusCode.ts
+  create generated/earlybound-ts/optionsets/Acme_priority.ts
+  create generated/earlybound-ts/optionsets/Acme_projecttag.ts
+  create generated/earlybound-ts/optionsets/Contact_PreferredContactMethodCode.ts
+  create generated/earlybound-ts/optionsets/Contact_StateCode.ts
+  create generated/earlybound-ts/optionsets/Contact_StatusCode.ts
+  create generated/earlybound-ts/tables/Account.ts
+  create generated/earlybound-ts/tables/Acme_Project.ts
+  create generated/earlybound-ts/tables/Contact.ts
   create generated/earlybound/EarlyBound.projitems
   create generated/earlybound/Messages/Acme_CalculateScoreRequest.g.cs
   create generated/earlybound/Messages/Acme_TypeProbeRequest.g.cs

@@ -41,7 +41,14 @@ internal sealed class DuplicateRule : ISnapshotRule
             .Concat(table.OneToMany.Select(relationship => ("one-to-many relationship", relationship.SchemaName)))
             .Concat(table.ManyToOne.Select(relationship => ("many-to-one relationship", relationship.SchemaName)))
             .Concat(table.ManyToMany.Select(relationship => ("many-to-many relationship", relationship.SchemaName)))
-            .Concat(table.Attributes.SelectMany(attribute => Values($"attribute \"{attribute.LogicalName}\"", attribute.Options ?? [])));
+            .Concat(table.Attributes.SelectMany(attribute => Values($"attribute \"{attribute.LogicalName}\"", attribute.Options ?? [])))
+            .Concat(table.Forms.Select(form => ("form", form.Id)))
+            .Concat(table.Forms.SelectMany(FormEntries));
+
+    private static IEnumerable<(string What, string Name)> FormEntries(FormMetadata form) =>
+        form.Tabs.Select(tab => ($"tab of form \"{form.Name}\"", tab.Name))
+            .Concat(form.Tabs.SelectMany(tab => tab.Sections).Select(section => ($"section of form \"{form.Name}\"", section.Name)))
+            .Concat(form.Controls.Select(control => ($"control of form \"{form.Name}\"", control.Id)));
 
     private static IEnumerable<(string What, string Name)> ApiEntries(CustomApiMetadata api) =>
         new[] { ("custom API", api.UniqueName) }

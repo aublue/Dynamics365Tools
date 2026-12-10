@@ -20,8 +20,8 @@
     "check:fast": "node scripts/check.ts fast",
     "check:full": "node scripts/check.ts full",
     "sbom": "node scripts/sbom.ts",
-    "gen": "dotnet run --project src/tools/D365Tools.Cli -v q -- gen",
-    "gen:check": "dotnet run --project src/tools/D365Tools.Cli -v q -- gen --check",
+    "gen": "dotnet run --project src/tools/D365Tools.Cli -v q -- gen --config templates/dataverse-project/d365tools.config.json",
+    "gen:check": "dotnet run --project src/tools/D365Tools.Cli -v q -- gen --check --config templates/dataverse-project/d365tools.config.json",
     "mutate:changed": "node scripts/mutate-changed.ts"
   },
   "devDependencies": {

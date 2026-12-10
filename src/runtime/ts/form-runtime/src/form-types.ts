@@ -21,8 +21,19 @@ export interface FormTypeBase {
 
 declare const formBrand: unique symbol;
 
-/** The platform form context, tagged with the form type it belongs to. */
-export type TypedFormContext<TForm extends FormTypeBase> = Xrm.FormContext & {
+/**
+ * The form context of a form type: its `formContext` member when it has one (generated form types
+ * declare a context whose `getAttribute` and `getControl` accept only the names on the form),
+ * otherwise the platform form context.
+ */
+export type FormContextOf<TForm extends FormTypeBase> = TForm extends {
+  readonly formContext: infer TContext;
+}
+  ? TContext
+  : Xrm.FormContext;
+
+/** The form context of a form type, tagged with the form type it belongs to. */
+export type TypedFormContext<TForm extends FormTypeBase> = FormContextOf<TForm> & {
   readonly [formBrand]?: TForm;
 };
 

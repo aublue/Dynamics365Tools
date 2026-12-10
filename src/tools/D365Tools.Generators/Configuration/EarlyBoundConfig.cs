@@ -24,6 +24,16 @@ public sealed record EarlyBoundConfig
 
     /// <summary>Gets the C# output, if any.</summary>
     public EarlyBoundCSharpConfig? CSharp { get; init; }
+
+    /// <summary>Gets the TypeScript output, if any.</summary>
+    public EarlyBoundTypeScriptConfig? TypeScript { get; init; }
+}
+
+/// <summary>Settings of the early-bound TypeScript output (table constants, choices, row and form types).</summary>
+public sealed record EarlyBoundTypeScriptConfig
+{
+    /// <summary>Gets the output directory; the generator owns it.</summary>
+    public required string Output { get; init; }
 }
 
 /// <summary>Settings of the early-bound C# output.</summary>

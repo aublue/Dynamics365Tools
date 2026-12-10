@@ -1,4 +1,4 @@
-d365tools.config.json: 41 error(s)
+d365tools.config.json: 56 error(s)
   metadata/tables/account.json: error generator.metadata.invalidName: The table schema name "1Account" is not a valid schema name.
   metadata/tables/account.json: error generator.metadata.invalidName: The entity set name "account set" is not a valid schema name.
   metadata/tables/account.json: error generator.metadata.invalidName: The attribute "Name" is not a valid logical name.
@@ -9,6 +9,8 @@ d365tools.config.json: 41 error(s)
   metadata/tables/account.json: error generator.metadata.invalidName: The relationship "bad-name" is not a valid schema name.
   metadata/tables/account.json: error generator.metadata.invalidName: The relationship "bad many-one" is not a valid schema name.
   metadata/tables/account.json: error generator.metadata.invalidName: The relationship "bad many-many" is not a valid schema name.
+  metadata/tables/account.json: error generator.metadata.invalidName: The navigation property of relationship "one_many" "bad nav" is not a valid schema name.
+  metadata/tables/account.json: error generator.metadata.invalidName: The navigation property of relationship "many_many" "bad-nav" is not a valid schema name.
   metadata/optionsets.json: error generator.metadata.invalidName: The option set "9bad" is not a valid schema name.
   metadata/customapis.json: error generator.metadata.invalidName: The request parameter of "acme_Broken" "bad name" is not a valid schema name.
   metadata/customapis.json: error generator.metadata.invalidName: The response property of "acme_Broken" "4you" is not a valid schema name.
@@ -19,6 +21,10 @@ d365tools.config.json: 41 error(s)
   metadata/tables/account.json: error generator.metadata.duplicate: The many-to-many relationship "many_many" occurs 2 times.
   metadata/tables/account.json: error generator.metadata.duplicate: The option value of attribute "choicedupvalue" "1" occurs 2 times.
   metadata/tables/account.json: error generator.metadata.duplicate: The option value of attribute "plainwithoptions" "5" occurs 2 times.
+  metadata/tables/account.json: error generator.metadata.duplicate: The form "8448b78f-8f42-454e-8e2a-f8196b0419af" occurs 2 times.
+  metadata/tables/account.json: error generator.metadata.duplicate: The tab of form "Broken" "t" occurs 2 times.
+  metadata/tables/account.json: error generator.metadata.duplicate: The section of form "Broken" "s" occurs 2 times.
+  metadata/tables/account.json: error generator.metadata.duplicate: The control of form "Broken" "c1" occurs 2 times.
   metadata/optionsets.json: error generator.metadata.duplicate: The option set "acme_twice" occurs 2 times.
   metadata/optionsets.json: error generator.metadata.duplicate: The option value of option set "acme_dupvalue" "7" occurs 3 times.
   metadata/customapis.json: error generator.metadata.duplicate: The custom API "acme_Broken" occurs 2 times.
@@ -40,3 +46,12 @@ d365tools.config.json: 41 error(s)
   metadata/customapis.json: error generator.metadata.invalid: The custom API "acme_Broken" has binding type entity and must name its bound table.
   metadata/customapis.json: error generator.metadata.invalid: The custom API "acme_Broken" has binding type entityCollection and must name its bound table.
   metadata/customapis.json: error generator.metadata.invalid: The custom API "acme_Global" has binding type global and must not name a bound table.
+  metadata/tables/contact.json: error generator.metadata.invalid: The file uses forms or navigation properties, which need format version 2; it has version 1.
+  metadata/tables/account.json: error generator.metadata.invalid: The form "Broken" has the id "not-a-guid", which is not a lower-case GUID.
+  metadata/tables/account.json: error generator.metadata.invalidName: The form "Broken" has a tab without a name.
+  metadata/tables/account.json: error generator.metadata.invalidName: The form "Broken" has a section without a name.
+  metadata/tables/account.json: error generator.metadata.invalidName: The form "Broken" has a control without a name.
+  metadata/tables/account.json: error generator.metadata.invalid: The control "c1" of the form "Broken" needs either "column" or "kind".
+  metadata/tables/account.json: error generator.metadata.unknownReference: The control "c2" of the form "Broken" is bound to the column "ghost", which the table does not have.
+  metadata/tables/account.json: error generator.metadata.invalid: The control "c3" of the form "Broken" needs either "column" or "kind".
+  metadata/tables/account.json: error generator.metadata.invalid: The form "Upper" has the id "8448B78F-8F42-454E-8E2A-F8196B0419AF", which is not a lower-case GUID.

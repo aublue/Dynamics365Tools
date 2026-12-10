@@ -9,6 +9,9 @@
       "namespace": "Acme.Model",
       "projectFile": "EarlyBound.projitems",
       "proxyTypesAssembly": true
+    },
+    "typescript": {
+      "output": "generated/earlybound-ts"
     }
   }
 }

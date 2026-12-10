@@ -11,8 +11,8 @@ namespace D365Tools.Generators.Modules.EarlyBound;
 /// <summary>A member of a generated enum.</summary>
 internal sealed record EnumMemberPlan(string Name, int Value, string? Label);
 
-/// <summary>A generated enum and its converter class.</summary>
-internal sealed record EnumPlan(string Name, string ConverterName, string Summary, IReadOnlyList<EnumMemberPlan> Members);
+/// <summary>A generated enum and its converter class; <paramref name="Description"/> is the summary as plain text.</summary>
+internal sealed record EnumPlan(string Name, string ConverterName, string Summary, string Description, IReadOnlyList<EnumMemberPlan> Members);
 
 /// <summary>A generated property; choice columns also have an enum and a raw accessor.</summary>
 internal sealed record PropertyPlan(string Name, AttributeMetadata Attribute, EnumPlan? Enum, string? RawName);
@@ -81,16 +81,21 @@ internal sealed class EarlyBoundPlanBuilder
     private EnumPlan GlobalEnum(OptionSetMetadata optionSet)
     {
         var label = MetadataNames.Label(optionSet.DisplayName, _language) ?? optionSet.Name;
-        return Enum(CSharpNames.Pascal(optionSet.Name), $"{CSharpNames.Xml(label)} (global choice <c>{optionSet.Name}</c>).", optionSet.Options);
+        return Enum(
+            CSharpNames.Pascal(optionSet.Name),
+            $"{CSharpNames.Xml(label)} (global choice <c>{optionSet.Name}</c>).",
+            $"{label} (global choice {optionSet.Name}).",
+            optionSet.Options);
     }
 
-    private EnumPlan Enum(string name, string summary, IReadOnlyList<OptionMetadata> options)
+    private EnumPlan Enum(string name, string summary, string description, IReadOnlyList<OptionMetadata> options)
     {
         var members = new NameScope();
         var plan = new EnumPlan(
             _types.Claim(name),
             _types.Claim(name + "Converter"),
             summary,
+            description,
             options
                 .OrderBy(option => option.Value)
                 .Select(option => (Option: option, Label: MetadataNames.Label(option.Labels, _language)))
@@ -115,7 +120,11 @@ internal sealed class EarlyBoundPlanBuilder
 
             var plan = attribute.OptionSet is { } optionSet
                 ? global[optionSet]
-                : Enum($"{className}_{name}", $"Options of the column <c>{attribute.LogicalName}</c> of the table <c>{table.LogicalName}</c>.", attribute.Options!);
+                : Enum(
+                    $"{className}_{name}",
+                    $"Options of the column <c>{attribute.LogicalName}</c> of the table <c>{table.LogicalName}</c>.",
+                    $"Options of the column {attribute.LogicalName} of the table {table.LogicalName}.",
+                    attribute.Options!);
             properties.Add(new PropertyPlan(name, attribute, plan, members.Claim(name + "Raw")));
         }
 

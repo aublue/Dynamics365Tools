@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Dataverse metadata snapshot, format version 1",
+  "title": "Dataverse metadata snapshot, format versions 1 and 2",
   "description": "One file of a metadata snapshot. A snapshot folder holds tables/<logical name>.json (kind table), optionsets.json (kind optionSets) and customapis.json (kind customApis). Files are sorted and carry no volatile values such as timestamps or ids, so a re-export without metadata changes produces no diff.",
   "oneOf": [
     {
@@ -15,8 +15,8 @@
   ],
   "$defs": {
     "formatVersion": {
-      "description": "Version of the snapshot format. Readers reject versions they do not know.",
-      "const": 1
+      "description": "Version of the snapshot format. Readers reject versions they do not know. Version 2 adds forms and navigation property names to table files; version 1 files stay valid.",
+      "enum": [1, 2]
     },
     "logicalName": {
       "description": "Lower-case name used by the platform at runtime.",
@@ -221,6 +221,10 @@
         },
         "referencingAttribute": {
           "$ref": "#/$defs/logicalName"
+        },
+        "navigationProperty": {
+          "description": "Web API navigation property of this table for the relationship (format version 2). Defaults to the lookup column for many-to-one relationships and to the schema name otherwise.",
+          "$ref": "#/$defs/schemaName"
         }
       }
     },
@@ -238,6 +242,10 @@
         },
         "referencingAttribute": {
           "$ref": "#/$defs/logicalName"
+        },
+        "navigationProperty": {
+          "description": "Web API navigation property of this table for the relationship (format version 2). Defaults to the lookup column for many-to-one relationships and to the schema name otherwise.",
+          "$ref": "#/$defs/schemaName"
         }
       }
     },
@@ -254,6 +262,10 @@
         },
         "otherTable": {
           "$ref": "#/$defs/logicalName"
+        },
+        "navigationProperty": {
+          "description": "Web API navigation property of this table for the relationship (format version 2). Defaults to the lookup column for many-to-one relationships and to the schema name otherwise.",
+          "$ref": "#/$defs/schemaName"
         }
       }
     },
@@ -345,6 +357,25 @@
           "items": {
             "$ref": "#/$defs/manyToMany"
           }
+        },
+        "forms": {
+          "description": "Forms of the table (format version 2).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/form"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "formatVersion": {
+            "const": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "forms": false
         }
       }
     },
@@ -470,6 +501,94 @@
                 "type": "array",
                 "items": {
                   "$ref": "#/$defs/customApiField"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "formControl": {
+      "description": "A control: bound to a column (\"column\") or an unbound control of a kind (\"kind\"), never both.",
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Control name as getControl takes it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "column": {
+          "description": "Logical name of the bound column of the table.",
+          "$ref": "#/$defs/logicalName"
+        },
+        "kind": {
+          "enum": ["subgrid", "webResource", "iframe", "quickView", "other"]
+        }
+      },
+      "oneOf": [
+        {
+          "required": ["column"]
+        },
+        {
+          "required": ["kind"]
+        }
+      ]
+    },
+    "form": {
+      "description": "A form of the table, with its tabs, sections and controls in form order.",
+      "type": "object",
+      "required": ["id", "name", "type", "tabs"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Form id as a lower-case GUID.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "enum": ["main", "quickCreate"]
+        },
+        "header": {
+          "description": "Controls in the form header.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/formControl"
+          }
+        },
+        "tabs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "sections"],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["name", "controls"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "controls": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/formControl"
+                      }
+                    }
+                  }
                 }
               }
             }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json.Serialization;
 
 namespace D365Tools.Generators.Metadata;
@@ -178,6 +179,92 @@ public enum CustomApiFieldType
     UniqueIdentifier,
 }
 
+/// <summary>The kinds of forms a snapshot describes.</summary>
+public enum FormType
+{
+    /// <summary>Main form.</summary>
+    Main,
+
+    /// <summary>Quick create form.</summary>
+    QuickCreate,
+}
+
+/// <summary>Controls that are not bound to a column.</summary>
+public enum FormControlKind
+{
+    /// <summary>Subgrid.</summary>
+    Subgrid,
+
+    /// <summary>Web resource.</summary>
+    WebResource,
+
+    /// <summary>IFRAME.</summary>
+    Iframe,
+
+    /// <summary>Quick view form.</summary>
+    QuickView,
+
+    /// <summary>Any other unbound control, for example the timeline.</summary>
+    Other,
+}
+
+/// <summary>A control of a form: bound to a column, or an unbound control of a given kind.</summary>
+public sealed record FormControlMetadata
+{
+    /// <summary>Gets the control name that <c>getControl</c> takes.</summary>
+    public required string Id { get; init; }
+
+    /// <summary>Gets the logical name of the column the control is bound to.</summary>
+    public string? Column { get; init; }
+
+    /// <summary>Gets the kind of an unbound control.</summary>
+    public FormControlKind? Kind { get; init; }
+}
+
+/// <summary>A section of a form tab.</summary>
+public sealed record FormSectionMetadata
+{
+    /// <summary>Gets the section name.</summary>
+    public required string Name { get; init; }
+
+    /// <summary>Gets the controls, in form order.</summary>
+    public required IReadOnlyList<FormControlMetadata> Controls { get; init; }
+}
+
+/// <summary>A tab of a form.</summary>
+public sealed record FormTabMetadata
+{
+    /// <summary>Gets the tab name.</summary>
+    public required string Name { get; init; }
+
+    /// <summary>Gets the sections, in form order.</summary>
+    public required IReadOnlyList<FormSectionMetadata> Sections { get; init; }
+}
+
+/// <summary>A form of a table.</summary>
+public sealed record FormMetadata
+{
+    /// <summary>Gets the form id.</summary>
+    public required string Id { get; init; }
+
+    /// <summary>Gets the form name.</summary>
+    public required string Name { get; init; }
+
+    /// <summary>Gets the form type.</summary>
+    public required FormType Type { get; init; }
+
+    /// <summary>Gets the controls in the form header.</summary>
+    public IReadOnlyList<FormControlMetadata> Header { get; init; } = [];
+
+    /// <summary>Gets the tabs, in form order.</summary>
+    public required IReadOnlyList<FormTabMetadata> Tabs { get; init; }
+
+    /// <summary>Gets every control of the form: header first, then tabs and sections in form order.</summary>
+    [JsonIgnore]
+    public IEnumerable<FormControlMetadata> Controls =>
+        Header.Concat(Tabs.SelectMany(tab => tab.Sections).SelectMany(section => section.Controls));
+}
+
 /// <summary>The envelope every snapshot file starts with.</summary>
 public abstract record SnapshotFile
 {
@@ -288,6 +375,13 @@ public sealed record OneToManyMetadata
 
     /// <summary>Gets the logical name of the lookup column on the referencing table.</summary>
     public required string ReferencingAttribute { get; init; }
+
+    /// <summary>
+    /// Gets the name of the Web API navigation property of this table for the relationship (format version 2).
+    /// When it is missing, the generator uses the lookup column for many-to-one relationships and the schema name
+    /// otherwise.
+    /// </summary>
+    public string? NavigationProperty { get; init; }
 }
 
 /// <summary>A relationship in which the table references a row of another table.</summary>
@@ -301,6 +395,13 @@ public sealed record ManyToOneMetadata
 
     /// <summary>Gets the logical name of the lookup column on this table.</summary>
     public required string ReferencingAttribute { get; init; }
+
+    /// <summary>
+    /// Gets the name of the Web API navigation property of this table for the relationship (format version 2).
+    /// When it is missing, the generator uses the lookup column for many-to-one relationships and the schema name
+    /// otherwise.
+    /// </summary>
+    public string? NavigationProperty { get; init; }
 }
 
 /// <summary>A many-to-many relationship.</summary>
@@ -314,6 +415,13 @@ public sealed record ManyToManyMetadata
 
     /// <summary>Gets the logical name of the table on the other side.</summary>
     public required string OtherTable { get; init; }
+
+    /// <summary>
+    /// Gets the name of the Web API navigation property of this table for the relationship (format version 2).
+    /// When it is missing, the generator uses the lookup column for many-to-one relationships and the schema name
+    /// otherwise.
+    /// </summary>
+    public string? NavigationProperty { get; init; }
 }
 
 /// <summary>A table; the content of <c>tables/&lt;logical name&gt;.json</c>.</summary>
@@ -360,6 +468,9 @@ public sealed record TableMetadata : SnapshotFile
 
     /// <summary>Gets the many-to-many relationships.</summary>
     public required IReadOnlyList<ManyToManyMetadata> ManyToMany { get; init; }
+
+    /// <summary>Gets the forms of the table (format version 2).</summary>
+    public IReadOnlyList<FormMetadata> Forms { get; init; } = [];
 }
 
 /// <summary>The content of <c>optionsets.json</c>.</summary>
@@ -428,8 +539,11 @@ public sealed record MetadataSnapshot(
     IReadOnlyList<OptionSetMetadata> OptionSets,
     IReadOnlyList<CustomApiMetadata> CustomApis)
 {
-    /// <summary>The snapshot format version this generator reads.</summary>
-    public const int SupportedFormatVersion = 1;
+    /// <summary>The oldest snapshot format version this generator reads.</summary>
+    public const int MinimumFormatVersion = 1;
+
+    /// <summary>The newest snapshot format version this generator reads; it adds forms and navigation properties.</summary>
+    public const int CurrentFormatVersion = 2;
 
     /// <summary>The name of the file with the global choices.</summary>
     public const string OptionSetsFileName = "optionsets.json";

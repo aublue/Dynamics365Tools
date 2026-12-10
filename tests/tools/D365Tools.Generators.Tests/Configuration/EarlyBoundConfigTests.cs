@@ -87,6 +87,35 @@ public sealed class EarlyBoundConfigTests
     }
 
     [TestMethod]
+    public void ModuleFactory_TypeScriptOutput_CreatesModuleWithNormalizedDirectoryAfterTheCSharpOne()
+    {
+        var (config, problems) = Read(
+            "\"snapshot\": \"metadata\", \"tables\": [\"account\"], \"labelLanguage\": 1031, " + ValidCSharp + ", \"typescript\": { \"output\": \"./web/../web/model/\" }");
+
+        var modules = ModuleFactory.Create(config!, InMemoryFileSystem.Root);
+
+        Assert.IsEmpty(problems);
+        Assert.AreEqual("./web/../web/model/", config!.EarlyBound!.TypeScript!.Output);
+        Assert.HasCount(2, modules);
+        Assert.IsInstanceOfType<CSharpEarlyBoundModule>(modules[0]);
+        Assert.IsInstanceOfType<TypeScriptEarlyBoundModule>(modules[1]);
+        Assert.AreEqual("web/model", modules[1].OutputDirectory);
+        var files = modules[1].Generate(new D365Tools.Generators.Output.GenerationModel(null)
+        {
+            Metadata = Snapshots.Of(Snapshots.Table("thing") with { DisplayName = Snapshots.Labels((1031, "Ding"), (1033, "Thing")) }),
+        });
+        StringAssert.Contains(files.Single(file => file.Path == "web/model/tables/Thing.ts").Content, "/** Ding (table thing). */", System.StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    public void Read_TypeScriptOutputOutsideTheConfigurationDirectory_IsRejected()
+    {
+        AssertProblem(
+            "\"snapshot\": \"metadata\", \"tables\": [\"account\"], \"typescript\": { \"output\": \"../web\" }",
+            "earlyBound.typescript.output \"../web\" must stay inside the directory of the configuration file.");
+    }
+
+    [TestMethod]
     public void Read_SnapshotOutsideTheConfigurationDirectory_IsRejected()
     {
         AssertProblem(

@@ -209,11 +209,11 @@ container/     Development container
 
 ### Common commands
 
-- `npm run check:fast`: format check, lint, typecheck, TypeScript tests, .NET build and tests. Use while working.
+- `npm run check:fast`: format check, lint, typecheck, TypeScript tests, .NET build, `gen:check` and .NET tests. Use while working.
 - `npm run check:full`: everything in `check:fast` plus the 90 % coverage gates (Vitest and .NET) and `mutate:changed`. Must be green before a change is done.
 - `npm test`: TypeScript tests with coverage thresholds.
 - `npm run lint` / `npm run format`: run ESLint / apply Prettier.
-- `npm run gen` / `npm run gen:check`: run the generators for `d365tools.config.json` in the repository root, or check that the generated files are up to date (exit code 1 and a list of differing files). Without a configuration file both report "nothing configured". Pass options after `--`, for example `npm run gen -- --root <dir>`; `npm run gen -- --help` lists them. A sample configuration lives in `tests/fixtures/generator/sample/`.
+- `npm run gen` / `npm run gen:check`: run the generators for the project template (`templates/dataverse-project/d365tools.config.json`), or check that the generated files are up to date (exit code 1 and a list of differing files). `check:fast` and `check:full` run `gen:check`. Pass further options after `--`; `npm run gen -- --help` lists them. Sample configurations live in `tests/fixtures/generator/sample/` (translations) and `tests/fixtures/generator/earlybound/` (early-bound C# and TypeScript).
 - `npm run mutate:changed`: mutation testing on changed files (placeholder until the Stryker setup lands).
 
 The check commands print one summary line on success and only the failing step's output on failure. Add `--json` (`node scripts/check.ts fast --json`) for machine-readable results.

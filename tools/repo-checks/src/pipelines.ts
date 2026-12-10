@@ -37,6 +37,8 @@ function fastSteps(): Step[] {
     npm("typecheck", "typecheck"),
     commandStep("ts tests", "npx", ["vitest", "run"]),
     commandStep("dotnet build", "dotnet", ["build", SOLUTION, "--nologo", "-v", "q"]),
+    // Generated code must match its sources; runs after the build so the generator is compiled.
+    npm("gen:check", "gen:check"),
     commandStep("dotnet test", "dotnet", ["test", SOLUTION, "--no-build", "--nologo", "-v", "q"]),
   ];
 }

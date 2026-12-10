@@ -9,7 +9,7 @@ import {
   type LoadEventContext,
 } from "@d365tools/form-runtime";
 import type { ILogger } from "@d365tools/logging";
-import { AccountFields, type AccountMainForm } from "./AccountMainForm.types.ts";
+import { Account, type AccountMainForm } from "../../generated/earlybound/index.ts";
 
 /** Keeps the account name free of leading and trailing blanks. */
 export class AccountNameScript implements IOnLoad<AccountMainForm>, IOnChange<AccountMainForm> {
@@ -18,12 +18,10 @@ export class AccountNameScript implements IOnLoad<AccountMainForm>, IOnChange<Ac
 
   constructor(readonly logger: ILogger) {}
 
-  readonly onChange: FieldHandlers<AccountMainForm> = [on([AccountFields.Name], this.trim)];
+  readonly onChange: FieldHandlers<AccountMainForm> = [on([Account.Fields.Name], this.trim)];
 
   onLoad(context: LoadEventContext<AccountMainForm>): void {
-    const attribute = context.formContext.getAttribute<Xrm.Attributes.StringAttribute>(
-      AccountFields.Name,
-    );
+    const attribute = context.formContext.getAttribute(Account.Fields.Name);
     if (attribute !== null) {
       this.trimAttribute(attribute);
     }

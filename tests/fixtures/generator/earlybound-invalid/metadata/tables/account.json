@@ -1,5 +1,5 @@
 {
-  "formatVersion": 1,
+  "formatVersion": 2,
   "kind": "table",
   "logicalName": "account",
   "schemaName": "1Account",
@@ -251,7 +251,8 @@
     {
       "schemaName": "one_many",
       "referencingTable": "contact",
-      "referencingAttribute": "x"
+      "referencingAttribute": "x",
+      "navigationProperty": "bad nav"
     },
     {
       "schemaName": "one_many",
@@ -268,7 +269,8 @@
     {
       "schemaName": "many_one",
       "referencedTable": "contact",
-      "referencingAttribute": "ghost2"
+      "referencingAttribute": "ghost2",
+      "navigationProperty": "ok_nav"
     },
     {
       "schemaName": "many_one",
@@ -290,7 +292,8 @@
     {
       "schemaName": "many_many",
       "intersectTable": "i",
-      "otherTable": "contact"
+      "otherTable": "contact",
+      "navigationProperty": "bad-nav"
     },
     {
       "schemaName": "many_many",
@@ -303,5 +306,81 @@
       "otherTable": "contact"
     }
   ],
-  "primaryNameAttribute": "nope"
+  "primaryNameAttribute": "nope",
+  "forms": [
+    {
+      "id": "not-a-guid",
+      "name": "Broken",
+      "type": "main",
+      "header": [
+        {
+          "id": "",
+          "column": "dup"
+        }
+      ],
+      "tabs": [
+        {
+          "name": "",
+          "sections": [
+            {
+              "name": "",
+              "controls": [
+                {
+                  "id": "c1"
+                },
+                {
+                  "id": "c2",
+                  "column": "ghost"
+                },
+                {
+                  "id": "c3",
+                  "column": "dup",
+                  "kind": "subgrid"
+                },
+                {
+                  "id": "c1",
+                  "kind": "other"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "t",
+          "sections": [
+            {
+              "name": "s",
+              "controls": []
+            },
+            {
+              "name": "s",
+              "controls": []
+            }
+          ]
+        },
+        {
+          "name": "t",
+          "sections": []
+        }
+      ]
+    },
+    {
+      "id": "8448B78F-8F42-454E-8E2A-F8196B0419AF",
+      "name": "Upper",
+      "type": "quickCreate",
+      "tabs": []
+    },
+    {
+      "id": "8448b78f-8f42-454e-8e2a-f8196b0419af",
+      "name": "First",
+      "type": "main",
+      "tabs": []
+    },
+    {
+      "id": "8448b78f-8f42-454e-8e2a-f8196b0419af",
+      "name": "Second",
+      "type": "main",
+      "tabs": []
+    }
+  ]
 }

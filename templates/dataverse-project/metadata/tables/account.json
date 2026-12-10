@@ -1,0 +1,96 @@
+{
+  "$schema": "../../../../schemas/metadata-snapshot.schema.json",
+  "formatVersion": 2,
+  "kind": "table",
+  "logicalName": "account",
+  "schemaName": "Account",
+  "entitySetName": "accounts",
+  "primaryIdAttribute": "accountid",
+  "primaryNameAttribute": "name",
+  "ownershipType": "userOwned",
+  "displayName": {
+    "1031": "Firma",
+    "1033": "Account"
+  },
+  "displayCollectionName": {
+    "1031": "Firmen",
+    "1033": "Accounts"
+  },
+  "attributes": [
+    {
+      "logicalName": "accountid",
+      "schemaName": "AccountId",
+      "type": "uniqueIdentifier",
+      "requiredLevel": "systemRequired",
+      "displayName": {
+        "1031": "Firma",
+        "1033": "Account"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": false,
+      "isValidForRead": true,
+      "isCustom": false
+    },
+    {
+      "logicalName": "creditlimit",
+      "schemaName": "CreditLimit",
+      "type": "money",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Kreditlimit",
+        "1033": "Credit Limit"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "precision": 2
+    },
+    {
+      "logicalName": "name",
+      "schemaName": "Name",
+      "type": "string",
+      "requiredLevel": "applicationRequired",
+      "displayName": {
+        "1031": "Firmenname",
+        "1033": "Account Name"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "maxLength": 160
+    }
+  ],
+  "keys": [],
+  "oneToMany": [],
+  "manyToOne": [],
+  "manyToMany": [],
+  "forms": [
+    {
+      "id": "8448b78f-8f42-454e-8e2a-f8196b0419af",
+      "name": "Account",
+      "type": "main",
+      "tabs": [
+        {
+          "name": "SUMMARY_TAB",
+          "sections": [
+            {
+              "name": "ACCOUNT_INFORMATION",
+              "controls": [
+                {
+                  "id": "name",
+                  "column": "name"
+                },
+                {
+                  "id": "creditlimit",
+                  "column": "creditlimit"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

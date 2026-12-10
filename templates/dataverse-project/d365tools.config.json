@@ -1,0 +1,10 @@
+{
+  "earlyBound": {
+    "snapshot": "metadata",
+    "tables": ["account"],
+    "labelLanguage": 1033,
+    "typescript": {
+      "output": "frontend/generated/earlybound"
+    }
+  }
+}
