@@ -138,6 +138,23 @@ public sealed class CompactQueryTests
     }
 
     [TestMethod]
+    public void ToFetchXml_ExplicitAnd_IsAccepted()
+    {
+        StringAssert.Contains(Build("""{"table":"t","columns":["c"],"filterType":"and","filter":[{"column":"c","value":1}]}"""), "<filter type=\"and\">");
+    }
+
+    [TestMethod]
+    [DataRow("""{"table":"t","columns":["c"],"filterType":"xor","filter":[{"column":"c","value":1}]}""", "filterType")]
+    [DataRow("""{"table":"t","columns":["c"],"filter":[{"column":"c"}]}""", "filter.value")]
+    [DataRow("""{"table":"t","columns":["c"],"filter":[{"column":"c","operator":"in","value":"a"}]}""", "filter.value")]
+    [DataRow("""{"table":"t","columns":["c"],"filter":[{"column":"c","value":{}}]}""", "filter.value")]
+    public void ToFetchXml_Errors_NameTheArgument(string json, string argument)
+    {
+        Assert.IsTrue(Fails(json).Error.Arguments.TryGetValue("argument", out var name));
+        Assert.AreEqual(argument, name);
+    }
+
+    [TestMethod]
     public void ToFetchXml_EmptyFilter_AddsNoFilterElement()
     {
         Assert.IsFalse(Build("""{"table":"t","columns":["c"],"filter":[],"filterType":"or"}""").Contains("<filter", StringComparison.Ordinal));

@@ -29,7 +29,7 @@ public static class DefaultServices
     /// <returns>The host.</returns>
     public static McpHost CreateHost(IEnvironmentVariables environment, TextWriter error, ILoggerFactory loggers)
     {
-        ArgumentNullException.ThrowIfNull(environment);
+        // ConfigurationPaths rejects a null environment.
         ArgumentNullException.ThrowIfNull(error);
         ArgumentNullException.ThrowIfNull(loggers);
         var logger = new RedactingLogger(loggers.CreateLogger("connection"));

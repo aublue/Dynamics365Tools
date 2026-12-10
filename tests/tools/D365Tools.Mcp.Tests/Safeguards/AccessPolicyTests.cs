@@ -67,6 +67,14 @@ public sealed class AccessPolicyTests
     }
 
     [TestMethod]
+    public void Pattern_WithEmptyTablePart_MatchesNoTable()
+    {
+        var policy = new AccessPolicy([], [], [".x"]);
+
+        Assert.IsFalse(policy.IsColumnDenied("t", "x"));
+    }
+
+    [TestMethod]
     public void Patterns_TreatRegexCharactersLiterally()
     {
         var policy = new AccessPolicy([], [], ["a+b"]);

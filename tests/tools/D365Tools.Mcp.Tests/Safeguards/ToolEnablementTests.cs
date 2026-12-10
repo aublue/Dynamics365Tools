@@ -84,7 +84,9 @@ public sealed class ToolEnablementTests
     [TestMethod]
     public void Descriptor_MissingDefinition_Throws()
     {
-        Assert.ThrowsExactly<InvalidOperationException>(() => ToolDescriptor.Load("missing", Toolset.Data, false));
+        var exception = Assert.ThrowsExactly<InvalidOperationException>(() => ToolDescriptor.Load("missing", Toolset.Data, false));
+
+        Assert.AreEqual("D365Tools.Mcp.Tools.Definitions.missing.json", exception.Message);
     }
 
     [TestMethod]

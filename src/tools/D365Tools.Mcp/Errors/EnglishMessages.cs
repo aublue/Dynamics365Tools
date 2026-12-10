@@ -47,7 +47,7 @@ public sealed class EnglishMessages
     internal static List<TranslationEntry> Load(Assembly assembly, string resource)
     {
         using var stream = assembly.GetManifestResourceStream(resource)
-            ?? throw new InvalidOperationException("Missing embedded resource " + resource + ".");
+            ?? throw new InvalidOperationException(resource);
         using var document = JsonDocument.Parse(stream);
         var entries = new List<TranslationEntry>();
         Flatten(document.RootElement, string.Empty, entries);

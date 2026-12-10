@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Pipelines;
+using System.Reflection;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -76,6 +77,9 @@ public sealed class McpHostTests
         {
             Assert.AreEqual(DataverseMcpServer.Name, client.ServerInfo!.Name);
             Assert.AreEqual(DataverseMcpServer.Instructions, client.ServerInstructions);
+            Assert.AreEqual(
+                typeof(DataverseMcpServer).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion,
+                client.ServerInfo.Version);
             var tools = await client.ListToolsAsync();
             CollectionAssert.AreEqual(new[] { "retrieve", "retrieve_multiple", "whoami" }, tools.Select(tool => tool.Name).ToArray());
 

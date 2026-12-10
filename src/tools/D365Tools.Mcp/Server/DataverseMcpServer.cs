@@ -33,21 +33,18 @@ public static class DataverseMcpServer
     /// <param name="connection">The Dataverse connection.</param>
     /// <param name="audit">Receives one audit entry per tool call.</param>
     /// <param name="logger">Receives redacted diagnostics.</param>
-    /// <param name="time">The clock; null uses the system clock.</param>
     /// <returns>The options for <see cref="McpServer.Create"/>.</returns>
     public static McpServerOptions CreateOptions(
         McpSettings settings,
         DataverseConnection connection,
         IAuditSink audit,
-        ILogger logger,
-        TimeProvider? time = null)
+        ILogger logger)
     {
-        var dispatcher = new ToolDispatcher(AllTools(), connection, settings, audit, logger, time ?? TimeProvider.System);
+        var dispatcher = new ToolDispatcher(AllTools(), connection, settings, audit, logger, TimeProvider.System);
         return new McpServerOptions
         {
             ServerInfo = new Implementation { Name = Name, Version = Version() },
             ServerInstructions = Instructions,
-            Capabilities = new ServerCapabilities { Tools = new ToolsCapability() },
             Handlers = new McpServerHandlers
             {
                 ListToolsHandler = (_, _) => ValueTask.FromResult(dispatcher.List()),
@@ -60,5 +57,5 @@ public static class DataverseMcpServer
     internal static IEnumerable<IMcpTool> AllTools() => [new RetrieveTool(), new RetrieveMultipleTool(), new WhoAmITool()];
 
     private static string Version() =>
-        typeof(DataverseMcpServer).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0";
+        typeof(DataverseMcpServer).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
 }

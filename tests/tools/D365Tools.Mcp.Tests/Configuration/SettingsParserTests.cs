@@ -178,6 +178,8 @@ public sealed class SettingsParserTests
     [DataRow("profile")]
     [DataRow("-p")]
     [DataRow("--")]
+    [DataRow("xxprofile")]
+    [DataRow("--=dev")]
     public void Parse_UnknownOption_Throws(string argument)
     {
         var exception = Assert.ThrowsExactly<D365Exception>(() => Parse([argument, "x", "--profile", "dev"]));

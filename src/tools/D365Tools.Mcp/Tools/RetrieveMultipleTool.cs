@@ -58,18 +58,16 @@ internal sealed class RetrieveMultipleTool : IMcpTool
         ResponseBudget budget)
     {
         var records = formatted.Select(record => (JsonNode)record.Record).ToList();
-        var cut = new PagingCursor(position.Page, position.Cookie, position.Skip + records.Count - 1, position.PageSize);
-        var envelope = Envelope(table, [], LongerOf(cut, next), truncated: true);
-        var taken = budget.Fit(records, McpJson.Text(envelope).Length);
+        // The reserve holds both possible cursors, so the response fits whichever one is sent.
+        var reserve = Envelope(table, [], new PagingCursor(position.Page, position.Cookie, position.PageSize, position.PageSize), truncated: true);
+        reserve["next"] = next?.Encode();
+        var taken = budget.Fit(records, McpJson.Text(reserve).Length);
         var budgetCut = taken < records.Count;
-        var cursor = budgetCut ? cut with { Skip = position.Skip + taken } : next;
+        var cursor = budgetCut ? new PagingCursor(position.Page, position.Cookie, position.Skip + taken, position.PageSize) : next;
         var truncated = budgetCut || formatted.Take(taken).Any(record => record.Truncated);
         var payload = Envelope(table, [.. records.Take(taken)], cursor, truncated);
         return new ToolResult(payload, table, taken, truncated);
     }
-
-    private static PagingCursor? LongerOf(PagingCursor cut, PagingCursor? next) =>
-        next is not null && next.Encode().Length > cut.Encode().Length ? next : cut;
 
     private static JsonObject Envelope(string table, JsonArray records, PagingCursor? cursor, bool truncated)
     {

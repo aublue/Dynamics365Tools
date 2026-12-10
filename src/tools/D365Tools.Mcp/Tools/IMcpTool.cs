@@ -30,7 +30,7 @@ internal sealed record ToolDescriptor(Toolset Toolset, bool IsWrite, Tool Defini
     {
         var resource = "D365Tools.Mcp.Tools.Definitions." + name + ".json";
         using var stream = typeof(ToolDescriptor).Assembly.GetManifestResourceStream(resource)
-            ?? throw new InvalidOperationException("Missing embedded tool definition " + resource + ".");
+            ?? throw new InvalidOperationException(resource);
         using var document = JsonDocument.Parse(stream);
         var root = document.RootElement;
         var definition = new Tool

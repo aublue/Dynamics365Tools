@@ -12,6 +12,7 @@ using D365Tools.Connection.Msal;
 using D365Tools.Mcp.Errors;
 using D365Tools.Mcp.Hosting;
 using D365Tools.Mcp.Safeguards;
+using D365Tools.Mcp.Tests.TestSupport;
 using D365Tools.Runtime.Errors;
 using D365Tools.Runtime.I18n;
 using Microsoft.Extensions.Logging;
@@ -41,6 +42,24 @@ public sealed class HostingSupportTests
         Assert.IsTrue(logger.IsEnabled(LogLevel.Critical));
         Assert.IsFalse(logger.IsEnabled(LogLevel.Information));
         Assert.IsNull(logger.BeginScope("scope"));
+    }
+
+    [TestMethod]
+    public async Task Writers_FlushEveryLine()
+    {
+        using var logWriter = new FlushCountingWriter();
+        using var auditWriter = new FlushCountingWriter();
+        using var promptWriter = new FlushCountingWriter();
+        using var factory = new TextWriterLoggerFactory(logWriter, LogLevel.Warning);
+
+        factory.CreateLogger("t").LogWarning("one");
+        new JsonLineAuditSink(auditWriter).Write(new AuditEntry(DateTimeOffset.UnixEpoch, "t", "dev", "ok", null, null, null, false, 0, 0));
+        await new TextWriterDeviceCodePresenter(promptWriter).PresentAsync(
+            new DeviceCodePrompt("C", new Uri("https://example.invalid/"), DateTimeOffset.UnixEpoch), CancellationToken.None);
+
+        Assert.AreEqual(1, logWriter.Flushes);
+        Assert.AreEqual(1, auditWriter.Flushes);
+        Assert.AreEqual(1, promptWriter.Flushes);
     }
 
     [TestMethod]
@@ -118,7 +137,9 @@ public sealed class HostingSupportTests
     [TestMethod]
     public void Messages_MissingResource_Throws()
     {
-        Assert.ThrowsExactly<InvalidOperationException>(() => EnglishMessages.Load(typeof(EnglishMessages).Assembly, "missing.json"));
+        var exception = Assert.ThrowsExactly<InvalidOperationException>(() => EnglishMessages.Load(typeof(EnglishMessages).Assembly, "missing.json"));
+
+        Assert.AreEqual("missing.json", exception.Message);
     }
 
     [TestMethod]

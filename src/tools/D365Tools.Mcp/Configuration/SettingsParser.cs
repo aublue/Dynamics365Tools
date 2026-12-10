@@ -86,15 +86,13 @@ public static class SettingsParser
 
     private static (string Name, string? Value) SplitOption(string argument)
     {
-        var body = argument.StartsWith("--", StringComparison.Ordinal) ? argument[2..] : null;
-        var equals = body?.IndexOf('=', StringComparison.Ordinal) ?? -1;
-        var name = equals < 0 ? body : body![..equals];
-        if (name is null || !Names.Contains(name))
+        var parts = argument.StartsWith("--", StringComparison.Ordinal) ? argument[2..].Split('=', 2) : [];
+        if (parts.Length == 0 || !Names.Contains(parts[0]))
         {
             throw new D365Exception(McpErrorKeys.SettingUnknown, new TranslationArgument("option", argument));
         }
 
-        return (name, equals < 0 ? null : body![(equals + 1)..]);
+        return (parts[0], parts.Length > 1 ? parts[1] : null);
     }
 
     private static string NextValue(IReadOnlyList<string> args, int index, string name)

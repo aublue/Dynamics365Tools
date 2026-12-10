@@ -251,6 +251,35 @@ public sealed class RetrieveMultipleToolTests
     }
 
     [TestMethod]
+    public async Task LongTextInAnyRecord_MarksTheResponseTruncated()
+    {
+        var service = Fixtures.Service();
+        var longText = new Entity("account", Fixtures.Account(2).Id) { ["description"] = new string('d', 2_500) };
+        var shortText = new Entity("account", Fixtures.Account(1).Id) { ["description"] = "short" };
+        Fixtures.ReturnPages(service, Fixtures.Page([shortText, longText]));
+
+        var json = JsonNode.Parse(await Call(Fixtures.Dispatcher(service), """{"table":"account","columns":["description"]}"""))!;
+
+        Assert.AreEqual(2, json["records"]!.AsArray().Count);
+        Assert.IsTrue(json["truncated"]!.GetValue<bool>());
+    }
+
+    [TestMethod]
+    public async Task Budget_ReservesRoomForALongNextCursor()
+    {
+        const int budget = 1_000;
+        var service = Fixtures.Service();
+        Fixtures.ReturnPages(service, Fixtures.Page(Accounts(1, 5), more: true, cookie: "<cookie>" + new string('k', 600) + "</cookie>"));
+
+        var text = await Call(Fixtures.Dispatcher(service, Fixtures.Settings(budget: budget)), Compact);
+        var json = JsonNode.Parse(text)!;
+
+        Assert.IsTrue(text.Length <= budget, text.Length.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        Assert.IsTrue(json["records"]!.AsArray().Count < 5);
+        Assert.IsTrue(json["truncated"]!.GetValue<bool>());
+    }
+
+    [TestMethod]
     public void Service_IsOnlyUsedForReads()
     {
         // The reader seam exposes no write operation; this documents the contract for read tools.
