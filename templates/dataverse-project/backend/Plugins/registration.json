@@ -1,0 +1,116 @@
+{
+  "formatVersion": 1,
+  "assembly": {
+    "id": "a1a89c92-9841-5a26-b19f-ddf646321d8a",
+    "name": "Acme.Plugins",
+    "version": "1.0.0.0",
+    "culture": "neutral",
+    "publicKeyToken": "7654fb169e89d042"
+  },
+  "pluginTypes": [
+    {
+      "id": "535fbf54-6970-5fde-8704-37286af4a91c",
+      "typeName": "Acme.Plugins.AccountNumberPlugin",
+      "steps": [
+        {
+          "id": "baa4dd40-b3e7-5b63-9ef3-9f0a7f5724b8",
+          "name": "Account number: create",
+          "description": "Normalises and checks the account number of a new account.",
+          "message": "Create",
+          "table": "account",
+          "stage": "preOperation",
+          "mode": "synchronous",
+          "executionOrder": 1,
+          "asyncAutoDelete": false,
+          "runAs": "callingUser",
+          "images": []
+        },
+        {
+          "id": "f30bc8aa-200a-5199-a7dd-657c514afccd",
+          "name": "Account number: update",
+          "description": "Normalises and checks the account number when it changes.",
+          "message": "Update",
+          "table": "account",
+          "stage": "preOperation",
+          "mode": "synchronous",
+          "executionOrder": 1,
+          "filteringAttributes": [
+            "accountnumber"
+          ],
+          "asyncAutoDelete": false,
+          "runAs": "callingUser",
+          "images": [
+            {
+              "id": "7a4de363-1538-5605-b41c-7dc0697d61dc",
+              "name": "PreImage",
+              "entityAlias": "PreImage",
+              "type": "pre",
+              "messagePropertyName": "Target",
+              "attributes": [
+                "accountnumber",
+                "name"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "908323e4-cf73-5fcb-8e24-0ba84aee06ec",
+      "typeName": "Acme.Plugins.CalculateScorePlugin",
+      "steps": []
+    }
+  ],
+  "customApis": [
+    {
+      "id": "50b8688e-ded6-54a5-8eda-7e3c42d78dfb",
+      "uniqueName": "acme_CalculateScore",
+      "pluginTypeId": "908323e4-cf73-5fcb-8e24-0ba84aee06ec",
+      "displayName": "Calculate score",
+      "description": "Calculates the score of an account.",
+      "bindingType": "global",
+      "isFunction": false,
+      "isPrivate": false,
+      "allowedStepType": "none",
+      "requestParameters": [
+        {
+          "id": "751b6eb0-4b21-5e8f-a49f-da8f78c4f454",
+          "uniqueName": "Account",
+          "type": "entityReference",
+          "isOptional": false,
+          "table": "account"
+        },
+        {
+          "id": "f7615340-a5f0-5a1e-8bbf-0025dc46c699",
+          "uniqueName": "IncludeCreditLimit",
+          "type": "boolean",
+          "isOptional": true
+        },
+        {
+          "id": "d67c2863-f72c-5648-953d-98c2218ae05c",
+          "uniqueName": "Weight",
+          "type": "decimal",
+          "isOptional": false,
+          "description": "Weight of the credit limit, above 0 and at most 10."
+        }
+      ],
+      "responseProperties": [
+        {
+          "id": "33fea3f0-ab8e-5bd7-858f-fe0d469812b3",
+          "uniqueName": "Rating",
+          "type": "string"
+        },
+        {
+          "id": "00c21066-9278-5cc3-bada-6e5b4a52e803",
+          "uniqueName": "Score",
+          "type": "decimal"
+        },
+        {
+          "id": "1fac824c-73fe-5921-b22c-bbcf66eeefa3",
+          "uniqueName": "Summary",
+          "type": "string"
+        }
+      ]
+    }
+  ]
+}

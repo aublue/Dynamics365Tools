@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { mkdir, readdir, rm } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { basename, join, sep } from "node:path";
 import { complianceSteps } from "./compliance.ts";
 import { assertDotnetCoverage } from "./coverage-gate.ts";
 import { commandStep, type Step } from "./runner.ts";
@@ -19,16 +19,36 @@ export interface TestProject {
   readonly path: string;
 }
 
-/** Finds test projects (`*.Tests.csproj`) below `tests/`; other projects there are fixtures. */
+/** Folders that hold test projects: the repository tests and the tests of the project template. */
+const TEST_ROOTS = ["tests", "templates"];
+const IGNORED_SEGMENTS = new Set(["node_modules", "bin", "obj"]);
+
+/**
+ * Finds test projects (`*.Tests.csproj`) below `tests/` and `templates/`; other projects there are fixtures or
+ * template sources.
+ */
 export async function findTestProjects(repoRoot: string): Promise<TestProject[]> {
-  const entries = await readdir(join(repoRoot, "tests"), { withFileTypes: true, recursive: true });
-  return entries
-    .filter((entry) => entry.isFile() && entry.name.endsWith(TEST_PROJECT_SUFFIX))
-    .map((entry) => ({
-      name: basename(entry.name, ".csproj"),
-      path: join(entry.parentPath, entry.name),
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const found: TestProject[] = [];
+  for (const folder of TEST_ROOTS) {
+    const entries = await readdir(join(repoRoot, folder), {
+      withFileTypes: true,
+      recursive: true,
+    }).catch(() => []);
+    for (const entry of entries) {
+      const segments = entry.parentPath.split(sep);
+      if (
+        entry.isFile() &&
+        entry.name.endsWith(TEST_PROJECT_SUFFIX) &&
+        !segments.some((segment) => IGNORED_SEGMENTS.has(segment))
+      ) {
+        found.push({
+          name: basename(entry.name, ".csproj"),
+          path: join(entry.parentPath, entry.name),
+        });
+      }
+    }
+  }
+  return found.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 function fastSteps(): Step[] {

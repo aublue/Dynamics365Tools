@@ -27,6 +27,10 @@
     <Project Path="src/tools/D365Tools.Mcp.Host/D365Tools.Mcp.Host.csproj" />
     <Project Path="src/tools/D365Tools.Registration/D365Tools.Registration.csproj" />
   </Folder>
+  <Folder Name="/templates/backend/">
+    <Project Path="templates/dataverse-project/backend/Plugins/Plugins.csproj" />
+    <Project Path="templates/dataverse-project/backend/Plugins.Tests/Plugins.Tests.csproj" />
+  </Folder>
   <Folder Name="/tests/architecture/">
     <Project Path="tests/architecture/D365Tools.Architecture.Tests/D365Tools.Architecture.Tests.csproj" />
   </Folder>

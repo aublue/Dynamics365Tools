@@ -119,6 +119,26 @@ describe("full pipeline commands", () => {
     ]);
   });
 
+  it("finds the test projects of the project template and skips build output", async () => {
+    await mkdir(join(root, "templates", "p", "backend", "T.Tests"), { recursive: true });
+    await writeFile(
+      join(root, "templates", "p", "backend", "T.Tests", "T.Tests.csproj"),
+      "<Project/>",
+    );
+    await mkdir(join(root, "templates", "p", "backend", "node_modules", "X"), { recursive: true });
+    await writeFile(
+      join(root, "templates", "p", "backend", "node_modules", "X", "X.Tests.csproj"),
+      "<Project/>",
+    );
+    expect((await findTestProjects(root)).map((p) => p.name)).toEqual([
+      "A.Tests",
+      "B.Tests",
+      "C.Tests",
+      "D.Tests",
+      "T.Tests",
+    ]);
+  });
+
   it("ignores directories and other file types when finding test projects", async () => {
     await mkdir(join(root, "tests", "Odd.csproj"), { recursive: true });
     await writeFile(join(root, "tests", "A.Tests", "A.Tests.csproj.bak"), "x");

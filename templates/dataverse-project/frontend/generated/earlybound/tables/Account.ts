@@ -19,6 +19,8 @@ export const Account = {
   Fields: {
     /** Account (uniqueIdentifier). */
     AccountId: "accountid",
+    /** Account Number (string). */
+    AccountNumber: "accountnumber",
     /** Credit Limit (money). */
     CreditLimit: "creditlimit",
     /** Account Name (string). */
@@ -29,6 +31,7 @@ export const Account = {
 /** Form attribute types of the columns of account, by logical name. */
 export interface AccountAttributes {
   readonly accountid: Xrm.Attributes.Attribute;
+  readonly accountnumber: Xrm.Attributes.StringAttribute;
   readonly creditlimit: Xrm.Attributes.NumberAttribute;
   readonly name: Xrm.Attributes.StringAttribute;
 }
@@ -40,6 +43,8 @@ export interface AccountAttributes {
 export interface AccountRow {
   /** Account */
   readonly accountid?: string;
+  /** Account Number */
+  readonly accountnumber?: string | null;
   /** Credit Limit */
   readonly creditlimit?: number | null;
   /** Account Name */

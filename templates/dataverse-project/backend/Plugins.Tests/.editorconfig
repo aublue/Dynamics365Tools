@@ -1,0 +1,5 @@
+[*.cs]
+# Tests use Method_Scenario style names.
+dotnet_diagnostic.CA1707.severity = none
+# Expected values in tests are inline array literals; caching them in static fields (CA1861) only hurts readability.
+dotnet_diagnostic.CA1861.severity = none

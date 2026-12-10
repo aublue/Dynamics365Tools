@@ -1,0 +1,17 @@
+{
+  "account": {
+    "number": {
+      "tooLong": "The account number of {name} must not be longer than {maximum} characters.",
+      "changeNotAllowed": "The account number of {name} cannot be changed once it is set."
+    }
+  },
+  "score": {
+    "weightInvalid": "The weight must be greater than 0 and at most {maximum}, but is {weight}.",
+    "summary": "{name} scores {score} ({rating})."
+  },
+  "rating": {
+    "high": "high",
+    "medium": "medium",
+    "low": "low"
+  }
+}

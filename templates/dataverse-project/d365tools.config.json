@@ -1,8 +1,27 @@
 {
+  "i18n": {
+    "source": "i18n",
+    "languages": ["en", "de"],
+    "defaultLanguage": "en",
+    "references": ["backend/Plugins/**/*.cs"],
+    "csharp": {
+      "output": "backend/Plugins/Generated/i18n",
+      "namespace": "Acme.Texts",
+      "keysClass": "TextKeys",
+      "catalogClass": "TextCatalog"
+    }
+  },
   "earlyBound": {
     "snapshot": "metadata",
     "tables": ["account"],
+    "customApis": ["acme_CalculateScore"],
     "labelLanguage": 1033,
+    "csharp": {
+      "output": "backend/EarlyBound",
+      "namespace": "Acme.Model",
+      "projectFile": "EarlyBound.projitems",
+      "proxyTypesAssembly": true
+    },
     "typescript": {
       "output": "frontend/generated/earlybound"
     }

@@ -23,9 +23,14 @@
     <ProjectReference Include="..\..\fixtures\plugins\D365Tools.Samples.Plugins\D365Tools.Samples.Plugins.csproj"
                       ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true"
                       SetTargetFramework="TargetFramework=net462" OutputItemType="SamplePluginAssembly" />
+    <!-- The reference plug-in of the project template, read the same way. -->
+    <ProjectReference Include="..\..\..\templates\dataverse-project\backend\Plugins\Plugins.csproj"
+                      ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true"
+                      SetTargetFramework="TargetFramework=net462" OutputItemType="TemplatePluginAssembly" />
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\..\..\templates\dataverse-project\backend\Plugins\registration.json" Link="template-plugins\registration.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\fixtures\plugins\D365Tools.Samples.Plugins\registration.json" Link="sample-plugins\registration.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\..\schemas\plugin-registration.schema.json" Link="plugin-registration.schema.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- The real attribute sources, compiled into the test assemblies of RegistrationCompiler. -->
@@ -43,6 +48,11 @@
     </ItemGroup>
     <Error Condition="'@(_SamplePluginFiles)' == ''" Text="The sample plug-in was not built." />
     <Copy SourceFiles="@(_SamplePluginFiles)" DestinationFolder="$(OutDir)sample-plugins/" SkipUnchangedFiles="true" />
+    <PropertyGroup>
+      <_TemplatePluginDirectory>@(TemplatePluginAssembly->'%(RootDir)%(Directory)')</_TemplatePluginDirectory>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(_TemplatePluginDirectory)Acme.Plugins.dll')" Text="The template plug-in was not built." />
+    <Copy SourceFiles="$(_TemplatePluginDirectory)Acme.Plugins.dll" DestinationFolder="$(OutDir)template-plugins/" SkipUnchangedFiles="true" />
   </Target>
 
 </Project>

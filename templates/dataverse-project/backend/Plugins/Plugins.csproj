@@ -1,0 +1,79 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Plug-in assembly of the project. It is built the way Dataverse loads it: net462, strong-name signed, the runtime
+    (D365Tools.Runtime.Plugins) and the early-bound model compiled in from shared items, so the assembly has no
+    dependency besides the plug-in SDK (docs/adr/0037). The net11.0 flavour exists only so the unit tests of
+    ../Plugins.Tests can reference this project; it is never registered.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net462;net11.0</TargetFrameworks>
+    <AssemblyName>Acme.Plugins</AssemblyName>
+    <RootNamespace>Acme.Plugins</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>false</IsTestProject>
+    <!-- The assembly version stays fixed so registrations keep working; only the file version changes. -->
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <!--
+      Dataverse only accepts signed plug-in assemblies. template.snk is a PUBLIC template key: every project made from
+      this template shares it. Create your own (see the backend README) and point PluginKeyFile at it.
+    -->
+    <PluginKeyFile Condition="'$(PluginKeyFile)' == ''">$(MSBuildThisFileDirectory)template.snk</PluginKeyFile>
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>$(PluginKeyFile)</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
+
+  <!--
+    Strong-name signing needs RSA-SHA1, which some Linux crypto policies refuse (error "invalid digest"). On Linux the
+    compiler gets an OpenSSL config that allows it, unless OPENSSL_CONF is set already. The in-process compiler server is
+    off because it would keep the environment it was started with.
+  -->
+  <PropertyGroup>
+    <UseSharedCompilation>false</UseSharedCompilation>
+  </PropertyGroup>
+  <UsingTask TaskName="AllowSha1Signing" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <ConfigFile ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Code Type="Fragment" Language="cs">Environment.SetEnvironmentVariable("OPENSSL_CONF", ConfigFile);</Code>
+    </Task>
+  </UsingTask>
+  <Target Name="AllowSha1Signing" BeforeTargets="CoreCompile"
+          Condition="'$(SignAssembly)' == 'true' and $([MSBuild]::IsOSPlatform('Linux')) and '$(OPENSSL_CONF)' == ''">
+    <AllowSha1Signing ConfigFile="$(MSBuildThisFileDirectory)openssl-allow-sha1.cnf" />
+  </Target>
+
+  <!-- The Xrm SDK flavour follows the target framework; never both in one graph. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
+    <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != 'net462'">
+    <PackageReference Include="Microsoft.PowerPlatform.Dataverse.Client" />
+  </ItemGroup>
+
+  <!--
+    A signed assembly can only reference signed assemblies, and the sandbox loads one assembly per plug-in. So the
+    net462 plug-in assembly contains the error and translation runtime as source (a single, self-contained file);
+    the net11.0 test flavour references the projects instead.
+  -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
+    <Compile Include="..\..\..\..\src\runtime\dotnet\D365Tools.Runtime.Errors\*.cs" Link="Runtime\Errors\%(Filename)%(Extension)" />
+    <Compile Include="..\..\..\..\src\runtime\dotnet\D365Tools.Runtime.I18n\*.cs" Link="Runtime\I18n\%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != 'net462'">
+    <ProjectReference Include="..\..\..\..\src\runtime\dotnet\D365Tools.Runtime.Errors\D365Tools.Runtime.Errors.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\src\runtime\dotnet\D365Tools.Analyzers\D365Tools.Analyzers.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false"
+                      SetTargetFramework="TargetFramework=netstandard2.0" />
+  </ItemGroup>
+
+  <Import Project="..\..\..\..\src\runtime\dotnet\D365Tools.Runtime.Plugins\D365Tools.Runtime.Plugins.projitems" Label="Shared" />
+  <Import Project="..\EarlyBound\EarlyBound.projitems" Label="Shared" />
+
+</Project>

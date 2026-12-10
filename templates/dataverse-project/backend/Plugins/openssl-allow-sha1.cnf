@@ -1,0 +1,10 @@
+# OpenSSL settings for strong-name signing on Linux. The C# compiler signs strong names with RSA-SHA1, which strict
+# crypto policies (for example Fedora with OpenSSL 3/4) refuse. Plugins.csproj points OPENSSL_CONF at this file for
+# the compiler process only when the variable is not set already.
+openssl_conf = openssl_init
+
+[openssl_init]
+alg_section = evp_properties
+
+[evp_properties]
+rh-allow-sha1-signatures = yes

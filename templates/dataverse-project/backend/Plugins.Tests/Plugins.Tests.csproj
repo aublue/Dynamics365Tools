@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Unit tests of the plug-ins. They run the real plug-in classes against the fake execution context
+    (D365Tools.Testing) and the in-memory organization service (D365Tools.Testing.Data); no Dataverse is needed.
+    The tests reference the net11.0 flavour of the Plugins project.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>Acme.Plugins.Tests</RootNamespace>
+    <RunSettingsFilePath>$(MSBuildProjectDirectory)/coverage.runsettings</RunSettingsFilePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="MSTest.TestFramework" />
+    <PackageReference Include="MSTest.TestAdapter" />
+    <PackageReference Include="coverlet.collector" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Plugins\Plugins.csproj" />
+    <ProjectReference Include="..\..\..\..\src\testing\dotnet\D365Tools.Testing\D365Tools.Testing.csproj" />
+    <ProjectReference Include="..\..\..\..\src\testing\dotnet\D365Tools.Testing.Data\D365Tools.Testing.Data.csproj" />
+  </ItemGroup>
+
+</Project>

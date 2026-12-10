@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Coverage is gated per project: this test project measures the project's own plug-in code only. The runtime and
+     the generated early-bound model are compiled into the plug-in assembly, but they are tested where they live. -->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage" enabled="false">
+        <Configuration>
+          <Include>[Acme.Plugins]*</Include>
+          <ExcludeByFile>**/src/runtime/**,**/backend/EarlyBound/**,**/backend/Plugins/Generated/**</ExcludeByFile>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

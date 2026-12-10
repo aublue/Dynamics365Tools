@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../schemas/metadata-snapshot.schema.json",
+  "formatVersion": 1,
+  "kind": "customApis",
+  "customApis": [
+    {
+      "uniqueName": "acme_CalculateScore",
+      "bindingType": "global",
+      "isFunction": false,
+      "requestParameters": [
+        {
+          "uniqueName": "Account",
+          "type": "entityReference",
+          "table": "account"
+        },
+        {
+          "uniqueName": "Weight",
+          "type": "decimal"
+        },
+        {
+          "uniqueName": "IncludeCreditLimit",
+          "type": "boolean",
+          "isOptional": true
+        }
+      ],
+      "responseProperties": [
+        {
+          "uniqueName": "Score",
+          "type": "decimal"
+        },
+        {
+          "uniqueName": "Rating",
+          "type": "string"
+        },
+        {
+          "uniqueName": "Summary",
+          "type": "string"
+        }
+      ]
+    }
+  ]
+}

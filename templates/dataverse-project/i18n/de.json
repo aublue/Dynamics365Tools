@@ -1,0 +1,17 @@
+{
+  "account": {
+    "number": {
+      "tooLong": "Die Firmennummer von {name} darf höchstens {maximum} Zeichen lang sein.",
+      "changeNotAllowed": "Die Firmennummer von {name} kann nach der Vergabe nicht mehr geändert werden."
+    }
+  },
+  "score": {
+    "weightInvalid": "Das Gewicht muss größer als 0 und höchstens {maximum} sein, ist aber {weight}.",
+    "summary": "{name} erreicht {score} Punkte ({rating})."
+  },
+  "rating": {
+    "high": "hoch",
+    "medium": "mittel",
+    "low": "niedrig"
+  }
+}
