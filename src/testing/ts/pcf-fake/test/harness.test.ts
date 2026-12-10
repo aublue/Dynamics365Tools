@@ -156,6 +156,15 @@ describe("simulated platform changes", () => {
     expect(control.updated.at(-1)).toEqual(["text", "count"]);
   });
 
+  it("commitOutputs leaves inputs without an output alone", () => {
+    const harness = render();
+    const control = recording(harness);
+    control.outputs = { text: "typed" };
+    harness.commitOutputs();
+    expect(harness.context.parameters.count.raw).toBe(1);
+    expect(control.updated.at(-1)).toEqual(["text"]);
+  });
+
   it("commitOutputs ignores outputs that no input is bound to", () => {
     const harness = renderControl<IInputs, IOutputs>(
       RecordingControl,
@@ -179,15 +188,23 @@ describe("destroy", () => {
     expect(() => {
       harness.destroy();
     }).toThrow(message);
+    let called = false;
     expect(() => {
-      harness.updateInputs((builder) => builder);
+      harness.updateInputs((builder) => {
+        called = true;
+        return builder.singleLine("text", "late");
+      });
     }).toThrow(message);
+    expect(called).toBe(false);
+    expect(harness.context.parameters.text.raw).toBe("abc");
     expect(() => {
       harness.resize(1, 1);
     }).toThrow(message);
+    expect(harness.context.mode.allocatedWidth).toBe(-1);
     expect(() => {
-      harness.updateMode({});
+      harness.updateMode({ isControlDisabled: true });
     }).toThrow(message);
+    expect(harness.context.mode.isControlDisabled).toBe(false);
     expect(() => {
       harness.view([]);
     }).toThrow(message);

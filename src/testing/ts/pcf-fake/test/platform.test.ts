@@ -12,6 +12,14 @@ import {
   createContext,
 } from "../src/index.ts";
 
+describe("PcfFakeError", () => {
+  it("is an error with its own name", () => {
+    const error = new PcfFakeError("x");
+    expect(error).toBeInstanceOf(Error);
+    expect([error.name, error.message]).toEqual(["PcfFakeError", "x"]);
+  });
+});
+
 describe("FakeMode", () => {
   it("has the platform defaults", () => {
     const mode = new FakeMode();

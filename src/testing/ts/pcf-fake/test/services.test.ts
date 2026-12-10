@@ -215,6 +215,11 @@ describe("FakeNavigation", () => {
       ),
     );
     expect(navigation.calls).toHaveLength(3);
+    expect(navigation.callsOf("openConfirmDialog")).toEqual([
+      [{ text: "Sure?" }],
+      [{ text: "Sure?" }],
+      [{ text: "Delete?" }, { width: 1 }],
+    ]);
   });
 
   it("hands out a copy of the call log", () => {

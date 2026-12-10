@@ -41,6 +41,15 @@ describe("registerWebApi", () => {
     ).rejects.toThrow();
   });
 
+  it("names the missing platform API when there is no Xrm or no Xrm.WebApi", () => {
+    const transport = createXrmTransport();
+    const id = "0f8fad5b-d9cb-469f-a165-70867728950e";
+    expect(() => transport.deleteRecord("account", id)).toThrow("Xrm.WebApi is not available.");
+    Object.defineProperty(globalThis, "Xrm", { value: {}, configurable: true });
+    uninstall = () => Reflect.deleteProperty(globalThis, "Xrm");
+    expect(() => transport.deleteRecord("account", id)).toThrow("Xrm.WebApi is not available.");
+  });
+
   it("reads Xrm.WebApi on every call, not when the transport is created", async () => {
     const transport = createXrmTransport();
     const installation = installXrm(globalThis, createXrm());

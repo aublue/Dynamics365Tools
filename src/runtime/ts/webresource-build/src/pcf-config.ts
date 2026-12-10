@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { globSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { join, posix, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import TerserPlugin from "terser-webpack-plugin";
 import webpack, { type Configuration, type EntryObject } from "webpack";
 
@@ -33,15 +33,15 @@ export interface PcfControl {
 
 const require = createRequire(import.meta.url);
 
-function attribute(tag: string, name: string): string | undefined {
-  return new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];
+/** Value of an attribute of the `<control>` start tag, or undefined. */
+function attribute(manifest: string, name: string): string | undefined {
+  return new RegExp(`<control\\b[^>]*?\\s${name}="([^"]*)"`).exec(manifest)?.[1];
 }
 
 /** Reads namespace and constructor from the `<control>` element of a manifest. */
 export function describeControl(folder: string, manifest: string): PcfControl {
-  const tag = /<control\b[^>]*>/.exec(manifest)?.[0];
-  const namespace = tag === undefined ? undefined : attribute(tag, "namespace");
-  const ctor = tag === undefined ? undefined : attribute(tag, "constructor");
+  const namespace = attribute(manifest, "namespace");
+  const ctor = attribute(manifest, "constructor");
   if (namespace === undefined || ctor === undefined || namespace === "" || ctor === "") {
     throw new Error(`${folder}/${PCF_MANIFEST} has no <control> with namespace and constructor.`);
   }
@@ -56,12 +56,15 @@ export function describeControl(folder: string, manifest: string): PcfControl {
 
 /** Finds the controls below `root`, sorted by folder name. */
 export function discoverControls(root: string): PcfControl[] {
-  return globSync(`*/${PCF_MANIFEST}`, { cwd: root })
-    .map((file) => posix.dirname(file.split("\\").join("/")))
-    .sort((a, b) => a.localeCompare(b, "en"))
-    .map((folder) =>
-      describeControl(folder, readFileSync(join(root, folder, PCF_MANIFEST), "utf8")),
-    );
+  return (
+    globSync(`*/${PCF_MANIFEST}`, { cwd: root })
+      // The pattern has one folder level, so the folder is the path without the manifest name.
+      .map((file) => file.slice(0, -(PCF_MANIFEST.length + 1)))
+      .sort((a, b) => a.localeCompare(b, "en"))
+      .map((folder) =>
+        describeControl(folder, readFileSync(join(root, folder, PCF_MANIFEST)).toString()),
+      )
+  );
 }
 
 /** The code appended to a bundle: it hands the control class to the platform. */
@@ -130,7 +133,6 @@ export function createPcfConfig(options: PcfConfigOptions): Configuration {
         new webpack.BannerPlugin({
           raw: true,
           footer: true,
-          entryOnly: true,
           include: `${control.folder}/bundle.js`,
           banner: registrationSnippet(control),
         }),

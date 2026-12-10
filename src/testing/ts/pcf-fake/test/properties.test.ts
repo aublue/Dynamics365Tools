@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
+  FakeDataSet,
   PcfFakeError,
   dataSetProperty,
   dateTimeProperty,
@@ -16,14 +17,14 @@ import type { IInputs } from "./fixtures.ts";
 
 describe("property factories", () => {
   it("builds a string property", () => {
-    expect(stringProperty("abc")).toEqual({
+    expect(stringProperty("abc")).toStrictEqual({
       type: "SingleLine.Text",
       raw: "abc",
       formatted: "abc",
       error: false,
       errorMessage: "",
     });
-    expect(stringProperty(null)).toEqual({
+    expect(stringProperty(null)).toStrictEqual({
       type: "SingleLine.Text",
       raw: null,
       error: false,
@@ -137,15 +138,18 @@ describe("dataSetProperty", () => {
     { id: "r1", values: { name: "A", amount: 5 }, formatted: { amount: "5.00" }, name: "Row A" },
     { id: "r2", values: { name: "B", tags: [1, 2], flag: false } },
   ];
-  const dataSet = dataSetProperty({
-    rows,
-    columns: [
-      { name: "name", displayName: "Name", dataType: "SingleLine.Text" },
-      { name: "amount" },
-    ],
-    targetEntityType: "account",
-    viewId: "view",
-    title: "Accounts",
+  let dataSet: FakeDataSet;
+  beforeEach(() => {
+    dataSet = dataSetProperty({
+      rows,
+      columns: [
+        { name: "name", displayName: "Name", dataType: "SingleLine.Text" },
+        { name: "amount" },
+      ],
+      targetEntityType: "account",
+      viewId: "view",
+      title: "Accounts",
+    });
   });
 
   it("exposes records, columns and metadata", () => {
@@ -223,6 +227,7 @@ describe("dataSetProperty", () => {
   });
 
   it("tracks the selection with copies", () => {
+    expect(dataSet.getSelectedRecordIds()).toEqual([]);
     const ids = ["r1"];
     dataSet.setSelectedRecordIds(ids);
     ids.push("r2");

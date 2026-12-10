@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { afterAll, describe, expect, it } from "vitest";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { runInNewContext } from "node:vm";
 import {
@@ -93,6 +94,9 @@ describe("createPcfConfig", () => {
   it("configures one unhashed entry per control", () => {
     const root = project();
     const config = createPcfConfig({ root, mode: "production" });
+    expect(config.name).toBe("pcf");
+    expect(config.target).toEqual(["web", "es2022"]);
+    expect(config.module?.parser).toEqual({ javascript: { dynamicImportMode: "eager" } });
     expect(config.mode).toBe("production");
     expect(config.devtool).toBe(false);
     expect(config.optimization).toMatchObject({
@@ -148,11 +152,24 @@ describe("build", () => {
     };
     runInNewContext(read(root, "dist", "CounterControl", "bundle.js"), sandbox);
     expect(registered.map(([name]) => name)).toEqual(["Acme.Counter"]);
-    expect(new (registered[0]?.[1] ?? Object)()).toMatchObject({ label: "counter" });
+    const control = registered[0]?.[1];
+    expect(control?.name).toBe("Counter");
+    expect(new (control ?? Object)()).toMatchObject({ label: "counter" });
 
     const other = read(root, "dist", "Other", "bundle.js");
     expect(other).toContain('registerControl?.("Acme.Other"');
     expect(other).not.toContain("Acme.Counter");
+  });
+
+  it("leaves no comments, license files or other files next to the bundle", async () => {
+    const root = project({
+      [`CounterControl/${PCF_ENTRY}`]: `/*! license banner */\n// line comment\n${CONTROL_SOURCE}`,
+    });
+    await build(createPcfConfig({ root, mode: "production" }));
+    const code = read(root, "dist", "CounterControl", "bundle.js");
+    expect(code).not.toContain("license banner");
+    expect(code).not.toContain("line comment");
+    expect(readdirSync(join(root, "dist", "CounterControl"))).toEqual(["bundle.js"]);
   });
 
   it("runs outside the platform without failing", async () => {

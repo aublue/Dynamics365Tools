@@ -9,6 +9,7 @@ export default defineConfig({
       "src/testing/ts/*/vitest.config.ts",
       "tools/*/vitest.config.ts",
       "templates/dataverse-project/frontend/vitest.config.ts",
+      "templates/dataverse-project/pcf/vitest.config.ts",
     ],
   },
 });
