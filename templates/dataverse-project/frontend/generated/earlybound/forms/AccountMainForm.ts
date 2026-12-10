@@ -23,13 +23,16 @@ export const AccountMainForm = {
   Controls: {
     Name: "name",
     CreditLimit: "creditlimit",
+    AccountNumber: "accountnumber",
+    Revenue: "revenue",
+    NumberOfEmployees: "numberofemployees",
   },
 } as const;
 
 /** Names on the form for the form runtime: handler lists accept only these names. */
 export interface AccountMainForm extends FormTypeBase {
-  readonly attributes: "creditlimit" | "name";
-  readonly controls: "creditlimit" | "name";
+  readonly attributes: "accountnumber" | "creditlimit" | "name" | "numberofemployees" | "revenue";
+  readonly controls: "accountnumber" | "creditlimit" | "name" | "numberofemployees" | "revenue";
   readonly lookups: never;
   readonly tabs: "SUMMARY_TAB";
   readonly subgrids: never;
@@ -40,6 +43,9 @@ export interface AccountMainForm extends FormTypeBase {
 export interface AccountMainFormControls {
   readonly name: Xrm.Controls.StringControl;
   readonly creditlimit: Xrm.Controls.NumberControl;
+  readonly accountnumber: Xrm.Controls.StringControl;
+  readonly revenue: Xrm.Controls.NumberControl;
+  readonly numberofemployees: Xrm.Controls.NumberControl;
 }
 
 /** The form context, with getAttribute and getControl limited to the names on the form. */

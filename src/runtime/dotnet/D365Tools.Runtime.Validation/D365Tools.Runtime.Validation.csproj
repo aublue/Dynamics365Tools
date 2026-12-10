@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Runs the unified validation rules (the JavaScript bundle built from @d365tools/validation) in plug-ins through
+    Jint (see docs/adr/0042). Ships in the plug-in package together with Jint and its dependencies; never ILMerged.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net462;net11.0</TargetFrameworks>
+    <RootNamespace>D365Tools.Runtime.Validation</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageId>D365Tools.Runtime.Validation</PackageId>
+    <Description>Runs the unified TypeScript validation rules in Dataverse plug-ins through Jint, with engine limits and keyed errors.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="D365Tools.Runtime.Validation.Tests" />
+  </ItemGroup>
+
+  <!--
+    The Xrm SDK flavour follows the target framework; never both in one graph. On net462 the plug-in project
+    references the SDK itself and the sandbox provides it, so it is not passed on.
+  -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
+    <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != 'net462'">
+    <PackageReference Include="Microsoft.PowerPlatform.Dataverse.Client" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Jint" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\D365Tools.Runtime.Errors\D365Tools.Runtime.Errors.csproj" />
+  </ItemGroup>
+
+</Project>

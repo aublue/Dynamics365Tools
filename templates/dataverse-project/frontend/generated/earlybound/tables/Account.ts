@@ -25,6 +25,10 @@ export const Account = {
     CreditLimit: "creditlimit",
     /** Account Name (string). */
     Name: "name",
+    /** Number of Employees (integer). */
+    NumberOfEmployees: "numberofemployees",
+    /** Annual Revenue (money). */
+    Revenue: "revenue",
   },
 } as const;
 
@@ -34,6 +38,8 @@ export interface AccountAttributes {
   readonly accountnumber: Xrm.Attributes.StringAttribute;
   readonly creditlimit: Xrm.Attributes.NumberAttribute;
   readonly name: Xrm.Attributes.StringAttribute;
+  readonly numberofemployees: Xrm.Attributes.NumberAttribute;
+  readonly revenue: Xrm.Attributes.NumberAttribute;
 }
 
 /**
@@ -49,4 +55,8 @@ export interface AccountRow {
   readonly creditlimit?: number | null;
   /** Account Name */
   readonly name?: string | null;
+  /** Number of Employees */
+  readonly numberofemployees?: number | null;
+  /** Annual Revenue */
+  readonly revenue?: number | null;
 }

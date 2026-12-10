@@ -1,0 +1,94 @@
+{
+  "description": "The account rules of the project template (templates/dataverse-project/frontend/validation/account.rules.ts).",
+  "bundle": "account-rules.js",
+  "table": "account",
+  "catalog": {},
+  "cases": [
+    {
+      "description": "a complete, valid account",
+      "record": {
+        "name": "Contoso",
+        "accountnumber": "DE-1234",
+        "creditlimit": 250000,
+        "revenue": 2500000,
+        "numberofemployees": 40
+      },
+      "expected": []
+    },
+    {
+      "description": "the name is required",
+      "record": { "name": null },
+      "expected": [{ "key": "validation.required", "args": {}, "field": "name" }]
+    },
+    {
+      "description": "an absent name counts as missing",
+      "record": {},
+      "expected": [{ "key": "validation.required", "args": {}, "field": "name" }]
+    },
+    {
+      "description": "the name has at most 160 characters",
+      "record": {
+        "name": "Contoso Contoso Contoso Contoso Contoso Contoso Contoso Contoso Contoso Contoso Contoso Contoso Contoso Contoso Contoso Contoso Contoso Contoso Contoso Contoso Contoso"
+      },
+      "expected": [{ "key": "validation.maxLength", "args": { "max": 160 }, "field": "name" }]
+    },
+    {
+      "description": "the account number has two capital letters, a dash and four digits",
+      "record": { "name": "Contoso", "accountnumber": "de-12345" },
+      "expected": [{ "key": "validation.pattern", "args": {}, "field": "accountnumber" }]
+    },
+    {
+      "description": "the credit limit lies between 0 and 1,000,000",
+      "record": { "name": "Contoso", "creditlimit": 1000000.01 },
+      "expected": [
+        { "key": "validation.range", "args": { "min": 0, "max": 1000000 }, "field": "creditlimit" }
+      ]
+    },
+    {
+      "description": "the revenue is not negative",
+      "record": { "name": "Contoso", "revenue": -1 },
+      "expected": [{ "key": "validation.min", "args": { "min": 0 }, "field": "revenue" }]
+    },
+    {
+      "description": "a large account needs the number of employees",
+      "record": { "name": "Contoso", "revenue": 1000000 },
+      "expected": [{ "key": "validation.required", "args": {}, "field": "numberofemployees" }]
+    },
+    {
+      "description": "a smaller account does not",
+      "record": { "name": "Contoso", "revenue": 999999.99 },
+      "expected": []
+    },
+    {
+      "description": "all failures in rule order",
+      "record": { "accountnumber": "X", "creditlimit": -5, "revenue": 5000000 },
+      "expected": [
+        { "key": "validation.required", "args": {}, "field": "name" },
+        { "key": "validation.pattern", "args": {}, "field": "accountnumber" },
+        { "key": "validation.range", "args": { "min": 0, "max": 1000000 }, "field": "creditlimit" },
+        { "key": "validation.required", "args": {}, "field": "numberofemployees" }
+      ]
+    },
+    {
+      "description": "contacts have no rules in this bundle",
+      "table": "contact",
+      "record": {},
+      "known": false,
+      "expected": []
+    }
+  ],
+  "messages": [
+    {
+      "key": "validation.range",
+      "args": { "min": 0, "max": 1000000 },
+      "en": "Enter a value from 0 to 1000000.",
+      "de": "Geben Sie einen Wert von 0 bis 1000000 ein."
+    },
+    {
+      "key": "validation.maxLength",
+      "args": { "max": 160 },
+      "en": "Enter at most 160 characters.",
+      "de": "Geben Sie höchstens 160 Zeichen ein."
+    }
+  ]
+}

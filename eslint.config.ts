@@ -5,6 +5,7 @@ import { recommended } from "@d365tools/eslint-plugin";
 import powerApps from "@microsoft/eslint-plugin-power-apps";
 import tseslint from "typescript-eslint";
 import { formScriptLintConfig } from "./src/runtime/ts/form-runtime/src/eslint.ts";
+import { validationRulesLintConfig } from "./src/runtime/ts/validation/src/eslint.ts";
 
 const powerAppsRules = Object.fromEntries(
   Object.keys(powerApps.configs.paCheckerHosted.rules).map((name) => [name, "error" as const]),
@@ -50,7 +51,12 @@ export default defineConfig(
     },
   },
   // Handler lists name unbound script methods; the runtime tests declare such lists too.
-  formScriptLintConfig(["src/runtime/ts/form-runtime/test/**/*.ts"]),
+  formScriptLintConfig([
+    "src/runtime/ts/form-runtime/test/**/*.ts",
+    "src/runtime/ts/validation/src/form/validation-script.ts",
+  ]),
+  // Validation rules run in Jint too: deterministic, no globals, Jint-compatible regular expressions.
+  validationRulesLintConfig(["src/runtime/ts/validation/src/core/**/*.ts"]),
   {
     // Client-side code (form scripts, web resources, PCF) must pass the Power Apps checker rules.
     files: ["src/runtime/ts/**/*.ts", "templates/**/frontend/**/*.ts"],

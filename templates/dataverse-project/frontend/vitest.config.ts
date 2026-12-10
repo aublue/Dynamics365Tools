@@ -7,6 +7,6 @@ export default mergeConfig(sharedConfig, {
     name: "@d365tools/template-frontend",
     testTimeout: 60000,
     hookTimeout: 60000,
-    coverage: { include: ["forms/**/*.ts", "services/**/*.ts"] },
+    coverage: { include: ["forms/**/*.ts", "services/**/*.ts", "validation/**/*.ts"] },
   },
 });

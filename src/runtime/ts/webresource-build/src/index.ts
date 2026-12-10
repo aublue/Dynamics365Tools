@@ -7,3 +7,14 @@ export type { FormDescriptor } from "./naming.ts";
 export { SCRIPT_SUFFIX } from "./form-assets.ts";
 export { SUMMARY_FILE } from "./plugins.ts";
 export type { RegistrationSummary, SummaryEntry } from "./plugins.ts";
+export {
+  DEFAULT_VALIDATION_BUDGET_BYTES,
+  VALIDATION_BUNDLE_FILE,
+  VALIDATION_BUNDLE_TARGET,
+  VALIDATION_GLOBAL,
+  ValidationBannerPlugin,
+  ValidationBudgetPlugin,
+  createValidationBundleConfig,
+  validationBudgetMessage,
+} from "./validation-bundle.ts";
+export type { ValidationBundleOptions } from "./validation-bundle.ts";

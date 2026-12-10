@@ -1,5 +1,5 @@
 {
   "extends": "../../../tsconfig.base.json",
-  "include": ["forms", "services", "test", "webpack.config.ts", "vitest.config.ts"],
+  "include": ["forms", "services", "validation", "test", "webpack.config.ts", "vitest.config.ts"],
   "compilerOptions": { "types": ["node", "xrm"] }
 }

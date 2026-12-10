@@ -4,7 +4,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runInNewContext } from "node:vm";
 import { DEFAULT_BUDGET_BYTES, type RegistrationSummary } from "@d365tools/webresource-build";
-import { createFormContext, type FakeAttribute, type FakeFormContext } from "@d365tools/xrm-fake";
+import {
+  createFormContext,
+  type FakeAttribute,
+  type FakeControl,
+  type FakeFormContext,
+} from "@d365tools/xrm-fake";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import webpack, { type Configuration } from "webpack";
 import { onLoad as sourceOnLoad } from "../forms/account/AccountMainForm.entry.ts";
@@ -18,8 +23,17 @@ function accountForm(name: string, creditLimit: number): FakeFormContext {
     attributes: {
       name: { type: "string", value: name },
       creditlimit: { type: "money", value: creditLimit },
+      accountnumber: { type: "string", value: null },
+      revenue: { type: "money", value: null },
+      numberofemployees: { type: "integer", value: null },
     },
   });
+}
+
+/** Texts of the notifications shown on the control of a column. */
+function notifications(form: FakeFormContext, name: string): string[] {
+  const control = form.getControl<FakeControl>(name);
+  return (control?.getNotifications() ?? []).flatMap((notification) => notification.messages);
 }
 
 function attribute(form: FakeFormContext, name: string): FakeAttribute {
@@ -85,6 +99,48 @@ function describeBehavior(entry: () => OnLoad): void {
     expect(attribute(form, "creditlimit").getValue()).toBe(expected);
   });
 
+  it("shows a rule failure on the changed column and clears it once fixed", async () => {
+    const form = accountForm("Contoso", 0);
+    await load(entry(), form);
+
+    attribute(form, "accountnumber").simulateUserInput("12");
+    const shown = notifications(form, "accountnumber");
+    attribute(form, "accountnumber").simulateUserInput("DE-1234");
+
+    expect(shown).toEqual(["The value does not have the expected format. (validation.pattern)"]);
+    expect(notifications(form, "accountnumber")).toEqual([]);
+  });
+
+  it("blocks the save while a rule fails and shows every failing column", async () => {
+    const form = accountForm("Contoso", 0);
+    await load(entry(), form);
+    attribute(form, "name").setValue(null);
+    attribute(form, "revenue").setValue(2_000_000);
+
+    const result = await form.triggerSave();
+
+    expect(result.saved).toBe(false);
+    expect(notifications(form, "name")).toEqual(["Enter a value. (validation.required)"]);
+    expect(notifications(form, "numberofemployees")).toEqual([
+      "Enter a value. (validation.required)",
+    ]);
+    expect(form.ui.getFormNotifications().map((notification) => notification.message)).toEqual([
+      "Enter a value. (validation.required)",
+    ]);
+  });
+
+  it("saves a valid account", async () => {
+    const form = accountForm("Contoso", 0);
+    await load(entry(), form);
+    attribute(form, "revenue").setValue(2_000_000);
+    attribute(form, "numberofemployees").setValue(12);
+
+    const result = await form.triggerSave();
+
+    expect(result.saved).toBe(true);
+    expect(notifications(form, "numberofemployees")).toEqual([]);
+  });
+
   it("leaves a cleared credit limit alone", async () => {
     const form = accountForm("Contoso", 10);
     await load(entry(), form);
@@ -105,8 +161,8 @@ describe("account main form as built web resource", () => {
   let builtOnLoad: OnLoad | undefined;
 
   beforeAll(async () => {
-    const config = createConfig(undefined, { mode: "production" });
-    const target: Configuration = { ...config, output: { ...config.output, path: output } };
+    const [config] = createConfig(undefined, { mode: "production" });
+    const target: Configuration = { ...config, output: { ...config?.output, path: output } };
     const errors = await new Promise<string[]>((resolve, reject) => {
       webpack(target, (error, stats) => {
         if (error instanceof Error || stats === undefined) {
@@ -118,7 +174,7 @@ describe("account main form as built web resource", () => {
     });
     expect(errors).toEqual([]);
     // The globals a browser provides and the runtime reads.
-    const sandbox: Record<string, unknown> = { URLSearchParams, console, crypto };
+    const sandbox: Record<string, unknown> = { URLSearchParams, console, crypto, performance };
     runInNewContext(readFileSync(file, "utf8"), sandbox);
     const namespace = sandbox["acme"] as {
       forms: { account: { AccountMainForm: { onLoad: OnLoad } } };
@@ -159,8 +215,20 @@ describe("account main form as built web resource", () => {
 
 describe("webpack configuration", () => {
   it("builds for production unless development is requested", () => {
-    expect(createConfig(undefined, {}).mode).toBe("production");
-    expect(createConfig(undefined, { mode: "development" }).mode).toBe("development");
-    expect(createConfig(undefined, {}).output?.path).toMatch(/dist[\\/]Main[\\/]WebResources$/);
+    expect(createConfig(undefined, {}).map((config) => config.mode)).toEqual([
+      "production",
+      "production",
+    ]);
+    expect(createConfig(undefined, { mode: "development" }).map((config) => config.mode)).toEqual([
+      "development",
+      "development",
+    ]);
+  });
+
+  it("writes the web resources and the rules bundle to their own folders", () => {
+    const paths = createConfig(undefined, {}).map((config) => config.output?.path);
+
+    expect(paths[0]).toMatch(/dist[\\/]Main[\\/]WebResources$/);
+    expect(paths[1]).toMatch(/dist[\\/]validation$/);
   });
 });

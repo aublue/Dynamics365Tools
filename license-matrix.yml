@@ -147,7 +147,7 @@ exceptions:
   - ecosystem: nuget
     package: System.Buffers
     license: MIT
-    justification: Declares only a license URL; the linked repository license (corefx) is MIT. Pulled in by the Roslyn analyzer packages for netstandard2.0 and by the analyzer test framework; not redistributed in our source.
+    justification: Declares only a license URL; the linked repository license (corefx) is MIT. Pulled in by the Roslyn analyzer packages for netstandard2.0 and by the analyzer test framework; not redistributed in our source. Versions from 4.6 on, which Jint pulls into plug-in packages on net462, declare the MIT expression themselves (ADR 0042).
   - ecosystem: nuget
     package: System.ComponentModel.Composition
     license: MIT
@@ -155,11 +155,11 @@ exceptions:
   - ecosystem: nuget
     package: System.Memory
     license: MIT
-    justification: Declares only a license URL; the linked repository license (corefx) is MIT. Pulled in by the Roslyn analyzer packages for netstandard2.0 and by the analyzer test framework; not redistributed in our source.
+    justification: Declares only a license URL; the linked repository license (corefx) is MIT. Pulled in by the Roslyn analyzer packages for netstandard2.0 and by the analyzer test framework; not redistributed in our source. Versions from 4.6 on, which Jint pulls into plug-in packages on net462, declare the MIT expression themselves (ADR 0042).
   - ecosystem: nuget
     package: System.Numerics.Vectors
     license: MIT
-    justification: Declares only a license URL; the linked repository license (corefx) is MIT. Pulled in by the Roslyn analyzer packages for netstandard2.0 and by the analyzer test framework; not redistributed in our source.
+    justification: Declares only a license URL; the linked repository license (corefx) is MIT. Pulled in by the Roslyn analyzer packages for netstandard2.0 and by the analyzer test framework; not redistributed in our source. Versions from 4.6 on, which Jint pulls into plug-in packages on net462, declare the MIT expression themselves (ADR 0042).
   - ecosystem: nuget
     package: System.Security.Permissions
     license: MIT

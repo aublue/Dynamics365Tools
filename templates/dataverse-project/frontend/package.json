@@ -16,7 +16,8 @@
     "@d365tools/errors": "*",
     "@d365tools/form-runtime": "*",
     "@d365tools/i18n": "*",
-    "@d365tools/logging": "*"
+    "@d365tools/logging": "*",
+    "@d365tools/validation": "*"
   },
   "devDependencies": {
     "@d365tools/webresource-build": "*",

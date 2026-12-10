@@ -1,0 +1,33 @@
+{
+  "name": "@d365tools/validation",
+  "version": "0.0.0",
+  "description": "Unified validation rules: pure TypeScript rules that run in form scripts and, as a standalone bundle, in plug-ins through Jint.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./form": "./src/form/index.ts",
+    "./eslint": "./src/eslint.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@d365tools/errors": "*",
+    "@d365tools/form-runtime": "*",
+    "@d365tools/i18n": "*",
+    "@d365tools/logging": "*"
+  },
+  "peerDependencies": {
+    "@types/xrm": "9.0.97"
+  },
+  "devDependencies": {
+    "@d365tools/webresource-build": "*",
+    "@d365tools/xrm-fake": "*",
+    "@types/xrm": "9.0.97",
+    "webpack": "5.113.0"
+  }
+}

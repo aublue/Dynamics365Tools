@@ -126,7 +126,7 @@ export class AddressScript implements IFormScript<AccountMainFormContext> {
 
 ### Unified validation
 
-Validation logic is written **once in TypeScript**. It runs directly in the browser and on the backend through the JavaScript engine [Jint](https://github.com/sebastienros/jint), behind a generated, typed C# facade. Shared test vectors make sure both sides validate identically.
+Validation logic is written **once in TypeScript**. It runs directly in the browser and on the backend through the JavaScript engine [Jint](https://github.com/sebastienros/jint), behind a typed C# host (a generated facade per rule set will follow). Shared test vectors make sure both sides validate identically.
 
 ### Translations
 

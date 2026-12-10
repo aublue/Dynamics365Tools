@@ -1,6 +1,6 @@
 # 19. Unified validation written in TypeScript, executed via Jint
 
-- Status: Proposed
+- Status: Superseded by [ADR 42](0042-unified-validation-runtime.md)
 - Date: 2026-12-09
 
 ## Context

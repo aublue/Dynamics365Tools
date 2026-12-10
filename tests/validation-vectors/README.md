@@ -1,0 +1,39 @@
+# Validation vectors
+
+Shared test cases for the unified validation (ADR 0042). The TypeScript rules (Vitest) and the .NET
+host with Jint (MSTest) run every file here and must give the same results.
+
+| File           | Rules                                                                       |
+| -------------- | --------------------------------------------------------------------------- |
+| `vector.json`  | `src/runtime/ts/validation/test/vectors/vector.rules.ts` (every combinator) |
+| `account.json` | `templates/dataverse-project/frontend/validation/account.rules.ts`          |
+
+## Format
+
+```jsonc
+{
+  "description": "…",
+  "bundle": "vector-rules.js", // committed bundle in generated/
+  "table": "acme_vector", // default table of the cases
+  "catalog": { "en": { "vector": { "amountTooHigh": "…" } }, "de": { … } }, // project texts
+  "cases": [
+    {
+      "description": "…",
+      "table": "other", // optional
+      "record": { "title": "x" }, // snapshot: strings, numbers, booleans, lists, { id, logicalName }
+      "known": false, // optional, default true
+      "expected": [{ "key": "validation.required", "args": {}, "field": "code" }],
+    },
+  ],
+  "messages": [{ "key": "validation.maxLength", "args": { "max": 3 }, "en": "…", "de": "…" }],
+}
+```
+
+`expected` is compared exactly and in order. `messages` must cover every key the rules use, in every
+language.
+
+## Bundles
+
+`generated/*.js` are the built rule bundles that the .NET tests embed. They are written by the Vitest
+file snapshots; when rules change, run the tests with `-u` and commit the new bundles. Do not edit
+them by hand.

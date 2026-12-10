@@ -47,6 +47,21 @@
       "isCustom": false
     },
     {
+      "logicalName": "accountnumber",
+      "schemaName": "AccountNumber",
+      "type": "string",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Kontonummer",
+        "1033": "Account Number"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "maxLength": 20
+    },
+    {
       "logicalName": "creditlimit",
       "schemaName": "CreditLimit",
       "type": "money",
@@ -75,6 +90,35 @@
       "isValidForRead": true,
       "isCustom": false,
       "maxLength": 160
+    },
+    {
+      "logicalName": "numberofemployees",
+      "schemaName": "NumberOfEmployees",
+      "type": "integer",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Mitarbeiter",
+        "1033": "Number of Employees"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false
+    },
+    {
+      "logicalName": "revenue",
+      "schemaName": "Revenue",
+      "type": "money",
+      "requiredLevel": "none",
+      "displayName": {
+        "1031": "Jahresumsatz",
+        "1033": "Annual Revenue"
+      },
+      "isValidForCreate": true,
+      "isValidForUpdate": true,
+      "isValidForRead": true,
+      "isCustom": false,
+      "precision": 2
     }
   ],
   "keys": [],
@@ -100,6 +144,18 @@
                 {
                   "id": "creditlimit",
                   "column": "creditlimit"
+                },
+                {
+                  "id": "accountnumber",
+                  "column": "accountnumber"
+                },
+                {
+                  "id": "revenue",
+                  "column": "revenue"
+                },
+                {
+                  "id": "numberofemployees",
+                  "column": "numberofemployees"
                 }
               ]
             }

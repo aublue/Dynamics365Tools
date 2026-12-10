@@ -13,6 +13,7 @@
     <Project Path="src/runtime/dotnet/D365Tools.Runtime.Errors/D365Tools.Runtime.Errors.csproj" />
     <Project Path="src/runtime/dotnet/D365Tools.Runtime.I18n/D365Tools.Runtime.I18n.csproj" />
     <Project Path="src/runtime/dotnet/D365Tools.Runtime.Plugins/D365Tools.Runtime.Plugins.csproj" />
+    <Project Path="src/runtime/dotnet/D365Tools.Runtime.Validation/D365Tools.Runtime.Validation.csproj" />
   </Folder>
   <Folder Name="/src/testing/">
     <Project Path="src/testing/dotnet/D365Tools.Testing/D365Tools.Testing.csproj" />
@@ -39,6 +40,7 @@
     <Project Path="tests/runtime/D365Tools.Runtime.Errors.Tests/D365Tools.Runtime.Errors.Tests.csproj" />
     <Project Path="tests/runtime/D365Tools.Runtime.I18n.Tests/D365Tools.Runtime.I18n.Tests.csproj" />
     <Project Path="tests/runtime/D365Tools.Runtime.Plugins.Tests/D365Tools.Runtime.Plugins.Tests.csproj" />
+    <Project Path="tests/runtime/D365Tools.Runtime.Validation.Tests/D365Tools.Runtime.Validation.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/testing/">
     <Project Path="tests/testing/D365Tools.Testing.Tests/D365Tools.Testing.Tests.csproj" />
