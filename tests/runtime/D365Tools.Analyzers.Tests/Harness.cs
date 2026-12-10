@@ -1,0 +1,108 @@
+// SPDX-License-Identifier: MIT
+
+using System.Threading.Tasks;
+using Microsoft.CodeAnalysis.CSharp.Testing;
+using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Testing;
+
+namespace D365Tools.Analyzers.Tests;
+
+/// <summary>
+/// Runs an analyzer over a source text that is compiled together with minimal Dataverse SDK stubs. Expected
+/// diagnostics are marked in the source with <c>{|D365T001:code|}</c>.
+/// </summary>
+internal static class Harness
+{
+    /// <summary>The Dataverse SDK types the analyzers look at, reduced to the members the tests use.</summary>
+    public const string Stubs = """
+        using System;
+
+        namespace Microsoft.Xrm.Sdk
+        {
+            public class DataCollection<TKey, TValue>
+            {
+                public TValue this[TKey key] { get => default!; set { } }
+                public bool Contains(TKey key) => false;
+            }
+
+            public sealed class AttributeCollection : DataCollection<string, object> { }
+            public sealed class ParameterCollection : DataCollection<string, object> { }
+            public sealed class EntityImageCollection : DataCollection<string, Entity> { }
+
+            public class Entity
+            {
+                public Entity() { }
+                public Entity(string logicalName) { }
+                public Entity(string logicalName, Guid id) { }
+                public object this[string name] { get => null!; set { } }
+                public AttributeCollection Attributes { get; } = new AttributeCollection();
+                public T GetAttributeValue<T>(string name) => default!;
+                public void SetAttributeValue(string name, object value) { }
+                public bool Contains(string name) => false;
+            }
+
+            public interface IExecutionContext
+            {
+                ParameterCollection InputParameters { get; }
+                ParameterCollection OutputParameters { get; }
+                EntityImageCollection PreEntityImages { get; }
+                EntityImageCollection PostEntityImages { get; }
+            }
+
+            public interface IPlugin { void Execute(IServiceProvider serviceProvider); }
+
+            public class OrganizationRequest { }
+
+            public interface IOrganizationService
+            {
+                Guid Create(Entity entity);
+                void Update(Entity entity);
+                void Delete(string entityName, Guid id);
+                Entity Retrieve(string entityName, Guid id, Microsoft.Xrm.Sdk.Query.ColumnSet columns);
+                object Execute(OrganizationRequest request);
+                void Associate(string entityName, Guid id);
+            }
+        }
+
+        namespace Microsoft.Xrm.Sdk.Query
+        {
+            public class ColumnSet
+            {
+                public ColumnSet() { }
+                public ColumnSet(bool allColumns) { AllColumns = allColumns; }
+                public ColumnSet(params string[] columns) { }
+                public bool AllColumns { get; set; }
+            }
+        }
+        """;
+
+    /// <summary>Verifies the marked diagnostics of <typeparamref name="TAnalyzer"/> in a file named Test0.cs.</summary>
+    public static Task VerifyAsync<TAnalyzer>(string source)
+        where TAnalyzer : DiagnosticAnalyzer, new() =>
+        VerifyFileAsync<TAnalyzer>("Test0.cs", source);
+
+    /// <summary>Verifies the marked diagnostics for a source that is added under the given file name.</summary>
+    public static Task VerifyFileAsync<TAnalyzer>(string fileName, string source)
+        where TAnalyzer : DiagnosticAnalyzer, new()
+    {
+        var test = new CSharpAnalyzerTest<TAnalyzer, DefaultVerifier>
+        {
+            ReferenceAssemblies = ReferenceAssemblies.NetStandard.NetStandard20,
+        };
+        test.TestState.Sources.Add(("Stubs.cs", Stubs));
+        test.TestState.Sources.Add((fileName, source));
+        return test.RunAsync();
+    }
+
+    /// <summary>Verifies a source without Dataverse SDK types, where the analyzer must stay silent.</summary>
+    public static Task VerifyWithoutSdkAsync<TAnalyzer>(string source)
+        where TAnalyzer : DiagnosticAnalyzer, new()
+    {
+        var test = new CSharpAnalyzerTest<TAnalyzer, DefaultVerifier>
+        {
+            ReferenceAssemblies = ReferenceAssemblies.NetStandard.NetStandard20,
+            TestCode = source,
+        };
+        return test.RunAsync();
+    }
+}

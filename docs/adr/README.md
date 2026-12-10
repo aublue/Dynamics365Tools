@@ -47,3 +47,4 @@ Status values: Proposed (depends on a spike or review), Accepted, Superseded.
 | 0031   | [Metadata snapshot format and early-bound C# output](0031-metadata-snapshot-and-early-bound.md)              | Accepted |
 | 0032   | [MSAL.NET only for authentication](0032-msal-only-authentication.md)                                         | Accepted |
 | 0033   | [No ConfigureAwait in tool libraries](0033-no-configureawait-in-tools.md)                                    | Accepted |
+| 0034   | [Analyzers and lint rules](0034-analyzers-and-lint-rules.md)                                                 | Accepted |

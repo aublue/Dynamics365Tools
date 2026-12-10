@@ -9,6 +9,7 @@
     <File Path="nuget.config" />
   </Folder>
   <Folder Name="/src/runtime/">
+    <Project Path="src/runtime/dotnet/D365Tools.Analyzers/D365Tools.Analyzers.csproj" />
     <Project Path="src/runtime/dotnet/D365Tools.Runtime.Errors/D365Tools.Runtime.Errors.csproj" />
     <Project Path="src/runtime/dotnet/D365Tools.Runtime.I18n/D365Tools.Runtime.I18n.csproj" />
   </Folder>
@@ -26,6 +27,7 @@
     <Project Path="tests/architecture/D365Tools.Architecture.Tests/D365Tools.Architecture.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/runtime/">
+    <Project Path="tests/runtime/D365Tools.Analyzers.Tests/D365Tools.Analyzers.Tests.csproj" />
     <Project Path="tests/runtime/D365Tools.Runtime.Errors.Tests/D365Tools.Runtime.Errors.Tests.csproj" />
     <Project Path="tests/runtime/D365Tools.Runtime.I18n.Tests/D365Tools.Runtime.I18n.Tests.csproj" />
   </Folder>
