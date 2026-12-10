@@ -78,7 +78,15 @@ export const onLoad = (context: Xrm.Events.EventContext): string => {
 };
 `;
 
-export const SCRIPT_SOURCE = `export const greet = (text: string): string => "hello " + text;\n`;
+/** Uses syntax that a type stripper cannot handle (enum, parameter property), so the loader is needed. */
+export const SCRIPT_SOURCE = `
+export enum Mood { Friendly = "hello" }
+export class Greeter {
+  constructor(private readonly mood: Mood) {}
+  greet(text: string): string { return this.mood + " " + text; }
+}
+export const greet = (text: string): string => new Greeter(Mood.Friendly).greet(text);
+`;
 
 /** A project with one account form. */
 export function accountProject(extra: Readonly<Record<string, string>> = {}): string {

@@ -20,7 +20,8 @@ interface MaybeConcatenated {
 
 /** Source files behind a module, including the ones merged into a concatenated module. */
 export function moduleResources(module: MaybeConcatenated): string[] {
-  const own = typeof module.resource === "string" ? [module.resource.replace(/\?.*$/, "")] : [];
+  const own =
+    typeof module.resource === "string" ? [module.resource.split("?").slice(0, 1).join("")] : [];
   const merged = [...(module.modules ?? [])].flatMap(moduleResources);
   return [...own, ...merged];
 }
@@ -42,8 +43,10 @@ export function collectFormAssets(
   for (const [name, entrypoint] of compilation.entrypoints) {
     const form = forms.get(name);
     const chunk = entrypoint.getEntrypointChunk();
-    const file = [...chunk.files].find((candidate) => candidate.endsWith(".js"));
-    const asset = file === undefined ? undefined : compilation.getAsset(file);
+    const asset = [...chunk.files]
+      .filter((file) => file.endsWith(".js"))
+      .map((file) => compilation.getAsset(file))
+      .find((candidate) => candidate !== undefined);
     if (form !== undefined && asset !== undefined) {
       const modules: Iterable<Module> = compilation.chunkGraph.getChunkModulesIterable(chunk);
       const resources = [...modules].flatMap((module) =>

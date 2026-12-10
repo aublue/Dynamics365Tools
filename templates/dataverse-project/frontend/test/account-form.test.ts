@@ -161,5 +161,6 @@ describe("webpack configuration", () => {
   it("builds for production unless development is requested", () => {
     expect(createConfig(undefined, {}).mode).toBe("production");
     expect(createConfig(undefined, { mode: "development" }).mode).toBe("development");
+    expect(createConfig(undefined, {}).output?.path).toMatch(/dist[\\/]Main[\\/]WebResources$/);
   });
 });
