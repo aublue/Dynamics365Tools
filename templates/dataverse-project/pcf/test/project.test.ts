@@ -83,7 +83,7 @@ describe("build", () => {
       });
       expect(stats?.hasErrors()).toBe(false);
       const bundle = readFileSync(join(out, "CharacterCounter", "bundle.js"), "utf8");
-      expect(bundle).toContain('registerControl?.("Acme.CharacterCounter"');
+      expect(bundle).toContain('registerControl("Acme.CharacterCounter"');
       expect(bundle).not.toContain("\n");
     } finally {
       rmSync(out, { recursive: true, force: true });

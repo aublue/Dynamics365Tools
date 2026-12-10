@@ -85,7 +85,7 @@ describe("registrationSnippet", () => {
   it("registers the exported class under the manifest name", () => {
     const control = describeControl("F", manifest("Acme", "Counter"));
     expect(registrationSnippet(control)).toBe(
-      '\n;globalThis.ComponentFramework?.registerControl?.("Acme.Counter",pcf_tools_Acme_Counter.Counter);',
+      '\n;(function(g){var c=g.ComponentFramework;if(c&&c.registerControl){c.registerControl("Acme.Counter",pcf_tools_Acme_Counter.Counter);}else{var o=g;for(var p of ["Acme"]){o[p]=o[p]||{};o=o[p];}o["Counter"]=pcf_tools_Acme_Counter.Counter;}})(globalThis);',
     );
   });
 });
@@ -157,7 +157,7 @@ describe("build", () => {
     expect(new (control ?? Object)()).toMatchObject({ label: "counter" });
 
     const other = read(root, "dist", "Other", "bundle.js");
-    expect(other).toContain('registerControl?.("Acme.Other"');
+    expect(other).toContain('registerControl("Acme.Other"');
     expect(other).not.toContain("Acme.Counter");
   });
 
@@ -170,6 +170,23 @@ describe("build", () => {
     expect(code).not.toContain("license banner");
     expect(code).not.toContain("line comment");
     expect(readdirSync(join(root, "dist", "CounterControl"))).toEqual(["bundle.js"]);
+  });
+
+  it("falls back to the namespace on the global object without registerControl", async () => {
+    const root = project({
+      [`Deep/${PCF_MANIFEST}`]: manifest("Acme.Sub.Area", "Deep"),
+      [`Deep/${PCF_ENTRY}`]: "export class Deep { readonly label = 'deep'; }\n",
+    });
+    await build(createPcfConfig({ root, mode: "production" }));
+    for (const platform of [{}, { ComponentFramework: {} }]) {
+      const sandbox: Record<string, unknown> = { ...platform, Acme: { keep: 1 } };
+      runInNewContext(read(root, "dist", "Deep", "bundle.js"), sandbox);
+      const area = (sandbox["Acme"] as Record<string, Record<string, Record<string, unknown>>>)[
+        "Sub"
+      ]?.["Area"];
+      expect(new (area?.["Deep"] as new () => object)()).toMatchObject({ label: "deep" });
+      expect(sandbox["Acme"]).toMatchObject({ keep: 1 });
+    }
   });
 
   it("runs outside the platform without failing", async () => {

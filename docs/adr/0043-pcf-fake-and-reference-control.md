@@ -29,10 +29,12 @@ but it depended on `@d365tools/form-runtime`, which is form-script specific.
   LICENSE"), and it pulls babel, sass, application insights and about 200 MB of dependencies (see the pac
   spike). `createPcfConfig` in `@d365tools/webresource-build` builds every folder that has a
   `ControlManifest.Input.xml` into `dist/<Control>/bundle.js` with the webpack and `ts-loader` setup the
-  form scripts already use. The bundle ends with a call that registers the class under
-  `<namespace>.<constructor>`. That registration call follows the documented behaviour of the platform
-  loader but could not be checked against a real environment here; check it when the first control is
-  imported.
+  form scripts already use. The bundle ends with a small block that registers the class: if `ComponentFramework.registerControl`
+  exists it is called with `<namespace>.<constructor>` and the class, otherwise the class is stored at
+  that path on the global object (namespace objects created as needed). This contract was read from the
+  webpack setup of the published `pcf-scripts` 1.51.1 (`webpackConfig.js`, function `generateStub`;
+  read only, not a dependency, nothing copied). It has not been run against a real environment; verify
+  it when the first control is imported into Dev.
 - **Types.** `generated/ManifestTypes.d.ts` (`IInputs`, `IOutputs`) is hand-written to the shape `pac pcf`
   generates, with a test that it matches the manifest. It can be replaced by real tool output.
 - **Texts.** Texts a control shows to users use the repo's TypeScript i18n (typed entries, tree-shaken,

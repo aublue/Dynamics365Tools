@@ -67,10 +67,20 @@ export function discoverControls(root: string): PcfControl[] {
   );
 }
 
-/** The code appended to a bundle: it hands the control class to the platform. */
+/**
+ * The code appended to a bundle: it hands the control class to the platform. When the platform exposes
+ * `ComponentFramework.registerControl` the class is registered under `<namespace>.<constructor>`;
+ * otherwise it is stored at that path on the global object (namespace objects are created as needed).
+ */
 export function registrationSnippet(control: PcfControl): string {
   const target = `${control.library}.${control.constructor}`;
-  return `\n;globalThis.ComponentFramework?.registerControl?.(${JSON.stringify(control.name)},${target});`;
+  const name = JSON.stringify(control.name);
+  const path = JSON.stringify(control.namespace.split("."));
+  const ctor = JSON.stringify(control.constructor);
+  return (
+    `\n;(function(g){var c=g.ComponentFramework;if(c&&c.registerControl){c.registerControl(${name},${target});}` +
+    `else{var o=g;for(var p of ${path}){o[p]=o[p]||{};o=o[p];}o[${ctor}]=${target};}})(globalThis);`
+  );
 }
 
 /**
