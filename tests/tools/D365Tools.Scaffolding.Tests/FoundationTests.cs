@@ -254,6 +254,16 @@ public sealed class ProjectConfigTests
     }
 
     [TestMethod]
+    public void Parse_ExplicitValues_ReplaceTheDefaults()
+    {
+        var config = ProjectConfig.Parse("""{"i18n":{"source":"texts","languages":["de","en"],"defaultLanguage":"en"},"earlyBound":{"snapshot":"snap","csharp":{"namespace":"X"}}}""");
+
+        Assert.AreEqual("texts", config.I18n!.Source);
+        Assert.AreEqual("en", config.I18n.DefaultLanguage);
+        Assert.AreEqual("snap", config.EarlyBound!.Snapshot);
+    }
+
+    [TestMethod]
     public void Parse_IgnoresNonTextEntries()
     {
         var config = ProjectConfig.Parse("""{"i18n":{"source":4,"languages":["en",2],"defaultLanguage":null,"csharp":{"keysClass":1}},"earlyBound":{"snapshot":1,"tables":["a",7],"csharp":{"namespace":"N"}}}""");

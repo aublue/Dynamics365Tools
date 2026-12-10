@@ -154,6 +154,7 @@ public static class I18nKeyScaffolder
         var index = 0;
         foreach (var sibling in parent)
         {
+            // Stryker disable once Equality : the name is never equal to a sibling here, so > and >= behave the same.
             if (string.CompareOrdinal(sibling.Key, name) > 0)
             {
                 return index;

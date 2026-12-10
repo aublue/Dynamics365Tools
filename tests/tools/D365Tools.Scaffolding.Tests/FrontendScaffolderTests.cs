@@ -72,6 +72,26 @@ public sealed class FormScriptScaffolderTests
     }
 
     [TestMethod]
+    public void Plan_NameOnlyMentionedOrPrefixOfAnotherImport_IsNotRegistered()
+    {
+        var files = Repository.Template();
+        files.Files[Entry] = files.Files[Entry].Replace("// dvt:imports", "// FooScript } is planned\nimport { FooScriptExtra } from \"./x.ts\";\n// dvt:imports", StringComparison.Ordinal);
+
+        var plan = Plan(files);
+
+        Assert.AreEqual(3, plan.Operations.Count);
+    }
+
+    [TestMethod]
+    public void Plan_MarkerOnTheFirstLine_IsFound()
+    {
+        var files = Repository.Template();
+        files.Files[Entry] = "// dvt:imports\n  // dvt:scripts\n";
+
+        Assert.AreEqual("import { FooScript } from \"./Foo.script.ts\";\n// dvt:imports\n  FooScript,\n  // dvt:scripts\n", Plan(files).Operations[2].Content);
+    }
+
+    [TestMethod]
     public void Plan_ExistingScriptFile_IsNeverOverwritten()
     {
         var files = Repository.Template();
