@@ -1,0 +1,42 @@
+{
+  "alm": {
+    "build": {
+      "outputMissing": "The build output {path} does not exist. Build the project first.",
+      "stale": "The source file {source} is newer than the build output {output}. Build the project first."
+    },
+    "deploy": {
+      "importFailed": "The solution import failed ({status}): {message}",
+      "importTimeout": "The solution import did not finish within {minutes} minute(s); check the import job in the environment.",
+      "notManaged": "{path} is not a managed solution zip; pipeline deployments import managed solutions only."
+    },
+    "export": {
+      "binaryMismatch": "The exported files {files} differ from the build output. Push the current build first (push:web, push:plugin), then export again."
+    },
+    "guard": {
+      "environmentNotAllowed": "The profile {name} points to a {type} environment; {operation} is only allowed against Dev. Test and production get artifacts from the pipeline only."
+    },
+    "lock": {
+      "changed": "The deployment lock of {owner} changed while it was released; check it with dvt lock status.",
+      "confirmationMismatch": "The deployment lock is held by {owner}; pass exactly this owner with --confirm to release it.",
+      "held": "The Dev deployment lock is held by {owner} until {expiresOn}. Wait, or release it with dvt lock release --confirm <owner>.",
+      "notHeld": "The deployment lock is held by {owner}, not by this caller.",
+      "variableMissing": "The environment variable definition {name} for the deployment lock does not exist in the environment."
+    },
+    "packager": {
+      "failed": "The solution packager failed: {command} exited with code {exitCode}.",
+      "notInstalled": "The solution packager could not be started ({command}). Restore the local .NET tools with dotnet tool restore."
+    },
+    "plugin": {
+      "assemblyMismatch": "The manifest describes the assembly {expected}, but the file is {actual}.",
+      "idConflict": "{name} exists in the environment with the id {id}, which differs from the manifest. Remove the old registration first.",
+      "messageUnknown": "The environment has no message {message} for the table {table}.",
+      "settingUnsupported": "The step {step} uses {setting}, which push cannot resolve yet."
+    },
+    "push": {
+      "webResourceMissing": "The web resources {names} do not exist in the environment. Deploy the solution that contains them first."
+    },
+    "solution": {
+      "uniqueNameMissing": "The solution manifest {path} has no unique name."
+    }
+  }
+}

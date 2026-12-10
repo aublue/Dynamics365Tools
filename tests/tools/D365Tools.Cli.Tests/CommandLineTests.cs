@@ -43,6 +43,16 @@ public sealed class CommandLineTests
     [DataRow("new-pcf", new[] { "new", "pcf" })]
     [DataRow("plugin", new[] { "plugin" })]
     [DataRow("plugin-manifest", new[] { "plugin", "manifest" })]
+    [DataRow("solution-export", new[] { "solution", "export" })]
+    [DataRow("solution-deploy", new[] { "solution", "deploy" })]
+    [DataRow("push", new[] { "push" })]
+    [DataRow("push-web", new[] { "push", "web" })]
+    [DataRow("push-plugin", new[] { "push", "plugin" })]
+    [DataRow("env", new[] { "env" })]
+    [DataRow("env-diff", new[] { "env", "diff" })]
+    [DataRow("lock", new[] { "lock" })]
+    [DataRow("lock-status", new[] { "lock", "status" })]
+    [DataRow("lock-release", new[] { "lock", "release" })]
     public async Task Help_MatchesSnapshot(string snapshot, string[] command)
     {
         using var harness = new CliHarness();

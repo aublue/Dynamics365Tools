@@ -23,13 +23,39 @@ dvt solution version <folder> --set x.y.z.w | --bump major|minor|build|revision
 dvt solution mapping <out-file> --solution-folder <dir> [--plugin-assembly name=path]... [--webresources <dir>]
 dvt solution normalize-zip <zip> [--check]
 dvt plugin manifest <assembly> [--out <file>] [--check]
+dvt solution export <solution> --out <folder> [--plugin-assembly name=path]... [--webresources <dir>]
+                    [--source <dir>]... [--profile dev] [--allow-non-dev]
+dvt solution deploy <folder> [--plugin-assembly name=path]... [--webresources <dir>] [--profile dev] [lock options]
+dvt solution deploy <managed zip> --environment-url <url> --tenant <id> --client-id <id> --federated-token-file <path>
+                    [--stage-and-upgrade]
+dvt push web --webresources <dir> [--dry-run] [--profile dev] [lock options]
+dvt push plugin --manifest <file> --assembly <dll> [--apply] [--profile dev] [lock options]
+dvt env diff --solution-folder <dir> [--manifest <file>]... [--plugin-assembly name=path]... [--webresources <dir>]
+             [--profile dev] [--allow-non-dev]
+dvt lock status [--profile dev] [--lock-variable <name>]
+dvt lock release --confirm <owner> [--profile dev] [--lock-variable <name>]
 ```
+
+Lock options: `--lock-owner <name>` (default `DVT_LOCK_OWNER`), `--lock-minutes <n>` (default 15),
+`--lock-variable <schema name>` (default `dvt_DeploymentLock`).
+
+The ALM commands (ADR 0046) work against the shared Dev environment. `solution deploy`, `push` and `lock` refuse every
+profile that is not of type `dev` (exit code 4); `solution export` and `env diff` only read and accept other types with
+`--allow-non-dev`. `solution export` first checks that the build outputs exist and are newer than the `--source`
+folders, exports the unmanaged and managed solution, unpacks, normalizes, removes binaries the pack mapping replaces
+(they must equal the build output) and updates the folder, printing the added, changed and removed files.
+`solution deploy` packs the unmanaged solution with the build outputs and imports it while holding the deployment
+lock. With `--environment-url` it runs in pipeline mode instead: it imports a managed zip into Test or production
+with a federated credential given on the command line (no profile, no prompt, no lock), optionally as stage and
+upgrade; the release workflow of the template uses it. `push web` uploads and publishes only changed web resources; `push plugin` prints the registration plan and
+executes it with `--apply`. `env diff` exits with 1 when the solution source, the registration or the web resources
+differ from Dev. Root npm scripts: `push:web`, `push:plugin`, `env:diff` (they need a `dev` profile).
 
 `plugin manifest` reads the registration attributes (`[PluginStep]`, `[PluginImage]`, `[CustomApi]` and its
 parameters) of a compiled plug-in assembly through a metadata-only load context, so no plug-in code runs, and
 writes the registration manifest (`schemas/plugin-registration.schema.json`, ADR 0041). Without `--out` the
 manifest goes to standard output. With `--check` the `--out` file is compared instead of written: exit code 0 when
-it is up to date, 1 when it differs or is missing. Registering the manifest in Dataverse is not part of `dvt` yet.
+it is up to date, 1 when it differs or is missing. `dvt push plugin` registers the manifest in Dev.
 
 Global options: `--json`, `--verbose`, `--no-color` (also `NO_COLOR`). Profiles never contain secrets; a secret
 is only given as a reference.
@@ -42,13 +68,13 @@ Diagnostics (`--verbose`, warnings, the device code prompt) always go to standar
 
 ## Exit codes
 
-| Code | Meaning                                                                                        |
-| ---- | ---------------------------------------------------------------------------------------------- |
-| 0    | Success                                                                                        |
-| 1    | Operational error (missing profile, connection failure, generator findings, outdated manifest) |
-| 2    | Usage error (invalid command line, plain secret instead of a reference)                        |
-| 3    | Authentication error (sign-in, secret, certificate, token file, token cache)                   |
-| 4    | Guard refused the operation (for example a write to a production environment)                  |
+| Code | Meaning                                                                                                  |
+| ---- | -------------------------------------------------------------------------------------------------------- |
+| 0    | Success                                                                                                  |
+| 1    | Operational error (missing profile, connection failure, generator findings, outdated manifest, env diff) |
+| 2    | Usage error (invalid command line, plain secret instead of a reference)                                  |
+| 3    | Authentication error (sign-in, secret, certificate, token file, token cache)                             |
+| 4    | Guard refused the operation (for example a write to a production environment)                            |
 
 Errors are printed as `error <key>: <English text>`; texts come from the embedded catalog and never contain
 tokens or secrets.

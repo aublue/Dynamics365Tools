@@ -119,6 +119,14 @@
           "System.Drawing.Common": "6.0.0"
         }
       },
+      "d365tools.alm": {
+        "type": "Project",
+        "dependencies": {
+          "D365Tools.Connection": "[1.0.0, )",
+          "D365Tools.Registration": "[1.0.0, )",
+          "D365Tools.Solutions": "[1.0.0, )"
+        }
+      },
       "d365tools.connection": {
         "type": "Project",
         "dependencies": {

@@ -17,4 +17,7 @@ Commands:
   new       Scaffold new artifacts of a project made from the template.
   plugin    Plug-in registration.
   solution  Work on unpacked solution source and solution zips.
+  push      Upload build outputs to Dev.
+  env       Compare the repository with an environment.
+  lock      The Dev deployment lock.
 

@@ -1,0 +1,16 @@
+Description:
+  The Dev deployment lock.
+
+Usage:
+  dvt lock [command] [options]
+
+Options:
+  -?, -h, --help  Show help and usage information
+  --json          Write machine-readable JSON instead of text.
+  --verbose       Write diagnostics to standard error.
+  --no-color      Do not use colors.
+
+Commands:
+  status   Show who holds the deployment lock.
+  release  Release the deployment lock of any owner; --confirm must name the current owner.
+

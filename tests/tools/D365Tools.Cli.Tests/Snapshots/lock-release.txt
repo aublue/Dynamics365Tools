@@ -1,0 +1,15 @@
+Description:
+  Release the deployment lock of any owner; --confirm must name the current owner.
+
+Usage:
+  dvt lock release [options]
+
+Options:
+  --confirm <confirm> (REQUIRED)   The current owner of the lock, as confirmation.
+  --profile <profile>              The connection profile. [default: dev]
+  --lock-variable <lock-variable>  The environment variable that stores the deployment lock. [default: dvt_DeploymentLock]
+  -?, -h, --help                   Show help and usage information
+  --json                           Write machine-readable JSON instead of text.
+  --verbose                        Write diagnostics to standard error.
+  --no-color                       Do not use colors.
+

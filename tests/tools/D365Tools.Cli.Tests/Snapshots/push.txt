@@ -1,0 +1,16 @@
+Description:
+  Upload build outputs to Dev.
+
+Usage:
+  dvt push [command] [options]
+
+Options:
+  -?, -h, --help  Show help and usage information
+  --json          Write machine-readable JSON instead of text.
+  --verbose       Write diagnostics to standard error.
+  --no-color      Do not use colors.
+
+Commands:
+  web     Upload and publish the changed web resources of a build.
+  plugin  Update a plug-in assembly and sync its steps from the manifest (dry run unless --apply).
+

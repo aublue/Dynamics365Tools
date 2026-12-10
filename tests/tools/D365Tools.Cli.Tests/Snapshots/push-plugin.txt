@@ -1,0 +1,19 @@
+Description:
+  Update a plug-in assembly and sync its steps from the manifest (dry run unless --apply).
+
+Usage:
+  dvt push plugin [options]
+
+Options:
+  --manifest <manifest> (REQUIRED)  The registration manifest (registration.json).
+  --assembly <assembly> (REQUIRED)  The built plug-in assembly.
+  --profile <profile>               The connection profile. [default: dev]
+  --apply                           Execute the plan; without it the plan is only shown.
+  --lock-owner <lock-owner>         The owner name for the deployment lock (default: DVT_LOCK_OWNER).
+  --lock-minutes <lock-minutes>     How long the deployment lock lives at most. [default: 15]
+  --lock-variable <lock-variable>   The environment variable that stores the deployment lock. [default: dvt_DeploymentLock]
+  -?, -h, --help                    Show help and usage information
+  --json                            Write machine-readable JSON instead of text.
+  --verbose                         Write diagnostics to standard error.
+  --no-color                        Do not use colors.
+

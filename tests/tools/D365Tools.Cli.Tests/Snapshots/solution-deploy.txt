@@ -1,0 +1,26 @@
+Description:
+  Pack a developer solution with the build outputs and import it into Dev, holding the deployment lock; with --environment-url, import a managed zip from a pipeline.
+
+Usage:
+  dvt solution deploy <source> [options]
+
+Arguments:
+  <source>  The unpacked developer solution; in pipeline mode the managed solution zip.
+
+Options:
+  --profile <profile>                            The connection profile. [default: dev]
+  --plugin-assembly <plugin-assembly>            A built plug-in assembly as name=path; repeatable.
+  --webresources <webresources>                  The web resource build output folder with registration-summary.json.
+  --lock-owner <lock-owner>                      The owner name for the deployment lock (default: DVT_LOCK_OWNER).
+  --lock-minutes <lock-minutes>                  How long the deployment lock lives at most. [default: 15]
+  --lock-variable <lock-variable>                The environment variable that stores the deployment lock. [default: dvt_DeploymentLock]
+  --environment-url <environment-url>            Pipeline mode: the URL of the target environment.
+  --tenant <tenant>                              Pipeline mode: the tenant id of the app registration.
+  --client-id <client-id>                        Pipeline mode: the client id of the app registration.
+  --federated-token-file <federated-token-file>  Pipeline mode: the file with the federated (OIDC) token.
+  --stage-and-upgrade                            Pipeline mode: import the managed zip with stage and upgrade.
+  -?, -h, --help                                 Show help and usage information
+  --json                                         Write machine-readable JSON instead of text.
+  --verbose                                      Write diagnostics to standard error.
+  --no-color                                     Do not use colors.
+

@@ -2,6 +2,10 @@
 
 using System;
 using System.Collections.Generic;
+using D365Tools.Alm;
+using D365Tools.Alm.Deploy;
+using D365Tools.Alm.Locking;
+using D365Tools.Alm.Packaging;
 using D365Tools.Connection.Authentication;
 using D365Tools.Connection.Dataverse;
 using D365Tools.Connection.Logging;
@@ -37,6 +41,7 @@ internal static class CompositionRoot
         services.AddSingleton<PluginCommand>();
         services.AddSingleton<IWorkingDirectory, ProcessWorkingDirectory>();
         services.AddSingleton<NewCommand>();
+        AddAlm(services);
         services.AddSingleton<CommandTree>();
         configure?.Invoke(services);
         return services.BuildServiceProvider();
@@ -55,6 +60,16 @@ internal static class CompositionRoot
             new LoggerFactory([new StderrLoggerProvider(provider.GetRequiredService<CliStreams>(), provider.GetRequiredService<CliRuntime>())]));
         services.AddSingleton<ILogger>(provider => new RedactingLogger(provider.GetRequiredService<ILoggerFactory>().CreateLogger("dvt")));
         services.AddSingleton<IDeviceCodePresenter, ConsoleDeviceCodePresenter>();
+    }
+
+    private static void AddAlm(ServiceCollection services)
+    {
+        services.AddSingleton<ISolutionPackager>(provider => new PacSolutionPackager(provider.GetRequiredService<IProcessRunner>()));
+        services.AddSingleton<ILockStoreFactory, EnvironmentVariableLockStoreFactory>();
+        services.AddSingleton<IAlmClock, SystemAlmClock>();
+        services.AddSingleton(ImportPolling.Default);
+        services.AddSingleton<IAlmService, AlmService>();
+        services.AddSingleton<AlmCommands>();
     }
 
     private static void AddConnection(ServiceCollection services)

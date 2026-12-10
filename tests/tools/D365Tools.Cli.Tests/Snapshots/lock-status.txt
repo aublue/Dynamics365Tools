@@ -1,0 +1,14 @@
+Description:
+  Show who holds the deployment lock.
+
+Usage:
+  dvt lock status [options]
+
+Options:
+  --profile <profile>              The connection profile. [default: dev]
+  --lock-variable <lock-variable>  The environment variable that stores the deployment lock. [default: dvt_DeploymentLock]
+  -?, -h, --help                   Show help and usage information
+  --json                           Write machine-readable JSON instead of text.
+  --verbose                        Write diagnostics to standard error.
+  --no-color                       Do not use colors.
+

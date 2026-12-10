@@ -14,7 +14,7 @@ namespace D365Tools.Solutions;
 /// Reads <c>registration-summary.json</c> of the web resource build: <c>{ "version": 1, "forms": [ { "webResourceName": "..." } ] }</c>.
 /// Only version 1 is supported. The built file of a web resource has the web resource name as its path below the output folder.
 /// </summary>
-internal static class WebResourceSummary
+public static class WebResourceSummary
 {
     /// <summary>Reads the summary.</summary>
     /// <param name="path">The summary file.</param>

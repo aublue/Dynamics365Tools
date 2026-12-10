@@ -88,6 +88,26 @@ public sealed class ManifestJsonTests
     }
 
     [TestMethod]
+    [DataRow("template-plugins")]
+    [DataRow("sample-plugins")]
+    public void Deserialize_ReadsCommittedManifests_BackToTheSameText(string folder)
+    {
+        var text = System.IO.File.ReadAllText(System.IO.Path.Combine(AppContext.BaseDirectory, folder, "registration.json"));
+
+        var manifest = ManifestJson.Deserialize(text);
+
+        Assert.IsTrue(ManifestJson.AreEqual(text, ManifestJson.Serialize(manifest)));
+    }
+
+    [TestMethod]
+    public void Deserialize_Null_IsAJsonError()
+    {
+        var error = Assert.ThrowsExactly<JsonException>(() => ManifestJson.Deserialize("null"));
+
+        Assert.AreEqual("The manifest is empty.", error.Message);
+    }
+
+    [TestMethod]
     public void AreEqual_IgnoresCrLf_ButNothingElse()
     {
         Assert.IsTrue(ManifestJson.AreEqual("a\r\nb\n", "a\nb\n"));

@@ -1,0 +1,18 @@
+Description:
+  Compare solution source, registration and web resources with Dev; exit code 1 on a difference.
+
+Usage:
+  dvt env diff [options]
+
+Options:
+  --solution-folder <solution-folder> (REQUIRED)  The unpacked developer solution.
+  --profile <profile>                             The connection profile. [default: dev]
+  --plugin-assembly <plugin-assembly>             A built plug-in assembly as name=path; repeatable.
+  --webresources <webresources>                   The web resource build output folder with registration-summary.json.
+  --manifest <manifest>                           A registration manifest to compare; repeatable.
+  --allow-non-dev                                 Allow this read-only command against a non-Dev environment.
+  -?, -h, --help                                  Show help and usage information
+  --json                                          Write machine-readable JSON instead of text.
+  --verbose                                       Write diagnostics to standard error.
+  --no-color                                      Do not use colors.
+

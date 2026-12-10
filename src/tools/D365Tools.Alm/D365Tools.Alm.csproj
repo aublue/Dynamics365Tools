@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    ALM commands for developer solutions in the shared Dev environment: export with build check, Dev deploy with a
+    deployment lock, push of web resources and plug-ins, and the environment diff. See docs/adr/0046.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>D365Tools.Alm</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="D365Tools.Alm.Tests" />
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\D365Tools.Connection\D365Tools.Connection.csproj" />
+    <ProjectReference Include="..\D365Tools.Solutions\D365Tools.Solutions.csproj" />
+    <ProjectReference Include="..\D365Tools.Registration\D365Tools.Registration.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="i18n\en.json" LogicalName="D365Tools.Alm.i18n.en.json" />
+  </ItemGroup>
+
+</Project>

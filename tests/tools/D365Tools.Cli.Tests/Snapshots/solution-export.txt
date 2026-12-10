@@ -1,0 +1,21 @@
+Description:
+  Check the build, export a developer solution from Dev, unpack, normalize and update the repository folder.
+
+Usage:
+  dvt solution export <solution> [options]
+
+Arguments:
+  <solution>  The unique name of the developer solution.
+
+Options:
+  --out <out> (REQUIRED)               The unpacked solution folder in the repository.
+  --profile <profile>                  The connection profile. [default: dev]
+  --plugin-assembly <plugin-assembly>  A built plug-in assembly as name=path; repeatable.
+  --webresources <webresources>        The web resource build output folder with registration-summary.json.
+  --source <source>                    A source folder the build outputs must be newer than; repeatable.
+  --allow-non-dev                      Allow this read-only command against a non-Dev environment.
+  -?, -h, --help                       Show help and usage information
+  --json                               Write machine-readable JSON instead of text.
+  --verbose                            Write diagnostics to standard error.
+  --no-color                           Do not use colors.
+

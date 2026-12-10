@@ -1,0 +1,18 @@
+Description:
+  Upload and publish the changed web resources of a build.
+
+Usage:
+  dvt push web [options]
+
+Options:
+  --webresources <webresources> (REQUIRED)  The web resource build output folder with registration-summary.json.
+  --profile <profile>                       The connection profile. [default: dev]
+  --dry-run                                 Only compare; upload nothing.
+  --lock-owner <lock-owner>                 The owner name for the deployment lock (default: DVT_LOCK_OWNER).
+  --lock-minutes <lock-minutes>             How long the deployment lock lives at most. [default: 15]
+  --lock-variable <lock-variable>           The environment variable that stores the deployment lock. [default: dvt_DeploymentLock]
+  -?, -h, --help                            Show help and usage information
+  --json                                    Write machine-readable JSON instead of text.
+  --verbose                                 Write diagnostics to standard error.
+  --no-color                                Do not use colors.
+

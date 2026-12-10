@@ -27,6 +27,13 @@ public static class ManifestJson
     /// <returns>The file content.</returns>
     public static string Serialize(PluginManifest manifest) => JsonSerializer.Serialize(manifest, _options) + "\n";
 
+    /// <summary>Reads a manifest file content.</summary>
+    /// <param name="text">The file content.</param>
+    /// <returns>The manifest.</returns>
+    /// <exception cref="JsonException">The text is not a manifest.</exception>
+    public static PluginManifest Deserialize(string text) =>
+        JsonSerializer.Deserialize<PluginManifest>(text, _options) ?? throw new JsonException("The manifest is empty.");
+
     /// <summary>True when a committed file has the same content as a generated one; line ends are ignored.</summary>
     /// <param name="committed">The committed file content.</param>
     /// <param name="generated">The generated content.</param>
