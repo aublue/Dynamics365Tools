@@ -17,6 +17,9 @@ backend/
 
 ## Add a plug-in
 
+Shortcut: `dvt new plugin <Name> --table <logical> --message <Message>` (or `dvt new custom-api <unique_name>`) writes the class, the
+attribute, the expectation and a test from the reference implementations; the steps below explain what to add by hand.
+
 1. **Model.** Add the table or custom API to `metadata/` (snapshot) and to `d365tools.config.json`
    (`earlyBound.tables`, `earlyBound.customApis`). Run `npm run gen`. Never type a schema name as a string.
 2. **Texts.** Add every message the plug-in can show to `i18n/en.json` and `i18n/de.json` (a placeholder is written

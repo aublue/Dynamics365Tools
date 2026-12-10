@@ -1,0 +1,19 @@
+Description:
+  Add a form script with a test and register it in the form entry.
+
+Usage:
+  dvt new form-script <table> <form> <name> [options]
+
+Arguments:
+  <table>  Logical name of the table; it names the folder.
+  <form>   PascalCase name of the generated form type, for example AccountMainForm.
+  <name>   PascalCase name of the script; Script is appended.
+
+Options:
+  --dry-run       Print the planned file operations and write nothing.
+  --root <root>   Directory with d365tools.config.json (default: found upwards from the current directory).
+  -?, -h, --help  Show help and usage information
+  --json          Write machine-readable JSON instead of text.
+  --verbose       Write diagnostics to standard error.
+  --no-color      Do not use colors.
+

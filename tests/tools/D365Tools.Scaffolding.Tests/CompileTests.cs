@@ -73,11 +73,24 @@ public sealed class CompileTests
         FormScriptScaffolder.Plan(new FormScriptRequest("account", "AccountMainForm", "Foo"), project).Apply();
         FormScriptScaffolder.Plan(new FormScriptRequest("account", "AccountMainForm", "BarBaz"), project).Apply();
 
+        TypeCheck(files, "frontend");
+    }
+
+    [TestMethod]
+    public void PcfScaffold_PassesTheTypeCheckOfTheTemplatePcfProject()
+    {
+        var files = Repository.Template();
+        PcfScaffolder.Plan(new PcfRequest("Contoso", "Greeter"), Repository.Project(files)).Apply();
+
+        TypeCheck(files, "pcf");
+    }
+
+    private static void TypeCheck(MemoryFiles files, string folder)
+    {
         var temp = Path.Combine(Repository.Root, "tests", "TestResults", "scaffold-ts-" + Guid.NewGuid().ToString("N"));
         try
         {
-            var frontend = Path.Combine(temp, "templates", "dataverse-project", "frontend");
-            foreach (var (path, content) in files.Files.Where(file => file.Key.StartsWith("frontend/", StringComparison.Ordinal)))
+            foreach (var (path, content) in files.Files.Where(file => file.Key.StartsWith(folder + "/", StringComparison.Ordinal)))
             {
                 var target = Path.Combine(temp, "templates", "dataverse-project", path);
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
@@ -90,7 +103,8 @@ public sealed class CompileTests
             }
 
             var tsc = Path.Combine(Repository.Root, "node_modules", "typescript", "bin", "tsc");
-            var (exitCode, output) = Run("node", tsc, "-p", Path.Combine(frontend, "tsconfig.json"), "--noEmit");
+            var configuration = Path.Combine(temp, "templates", "dataverse-project", folder, "tsconfig.json");
+            var (exitCode, output) = Run("node", tsc, "-p", configuration, "--noEmit");
 
             Assert.AreEqual(0, exitCode, output);
         }

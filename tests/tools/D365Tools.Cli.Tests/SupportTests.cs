@@ -99,6 +99,7 @@ public sealed class SupportTests
             .Concat(typeof(ConnectionErrorKeys).GetFields(BindingFlags.Public | BindingFlags.Static))
             .Concat(typeof(D365Tools.Solutions.SolutionErrorKeys).GetFields(BindingFlags.Public | BindingFlags.Static))
             .Concat(typeof(D365Tools.Registration.RegistrationErrorKeys).GetFields(BindingFlags.Public | BindingFlags.Static))
+            .Concat(typeof(D365Tools.Scaffolding.ScaffoldErrorKeys).GetFields(BindingFlags.Public | BindingFlags.Static))
             .Select(field => ((TranslationKey)field.GetValue(null)!).Value)
             .Order(StringComparer.Ordinal)
             .ToArray();

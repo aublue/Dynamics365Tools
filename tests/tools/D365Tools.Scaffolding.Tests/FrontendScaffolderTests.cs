@@ -351,13 +351,13 @@ public sealed class PcfScaffolderTests
     [TestMethod]
     public void Plan_UsesNamespaceAndNameInTheManifest()
     {
-        var plan = Plan(Repository.Template(), "Contoso", "CharacterCounter");
+        var plan = Plan(Repository.Template(), "Contoso", "WordCounter");
 
         var manifest = plan.Operations[0].Content;
         StringAssert.Contains(manifest, "namespace=\"Contoso\"", StringComparison.Ordinal);
-        StringAssert.Contains(manifest, "constructor=\"CharacterCounter\"", StringComparison.Ordinal);
-        StringAssert.Contains(plan.Operations[4].Content, "translationKey(\"characterCounter.summary\")", StringComparison.Ordinal);
-        Assert.AreEqual("pcf/test/character-counter.test.ts", plan.Operations[9].Path);
+        StringAssert.Contains(manifest, "constructor=\"WordCounter\"", StringComparison.Ordinal);
+        StringAssert.Contains(plan.Operations[4].Content, "translationKey(\"wordCounter.summary\")", StringComparison.Ordinal);
+        Assert.AreEqual("pcf/test/word-counter.test.ts", plan.Operations[9].Path);
     }
 
     [TestMethod]

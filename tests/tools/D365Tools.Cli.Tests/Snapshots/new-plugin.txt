@@ -1,0 +1,21 @@
+Description:
+  Add a plug-in class with its step attribute, expectation and test.
+
+Usage:
+  dvt new plugin <name> [options]
+
+Arguments:
+  <name>  PascalCase name of the plug-in; Plugin is appended.
+
+Options:
+  --table <table> (REQUIRED)      Logical name of the table.
+  --message <message> (REQUIRED)  Message of the step: Create, Update, Upsert, Assign, Delete, SetState.
+  --stage <stage>                 Stage: PreValidation, PreOperation or PostOperation. [default: PreOperation]
+  --mode <mode>                   Mode: Synchronous or Asynchronous (PostOperation only). [default: Synchronous]
+  --dry-run                       Print the planned file operations and write nothing.
+  --root <root>                   Directory with d365tools.config.json (default: found upwards from the current directory).
+  -?, -h, --help                  Show help and usage information
+  --json                          Write machine-readable JSON instead of text.
+  --verbose                       Write diagnostics to standard error.
+  --no-color                      Do not use colors.
+

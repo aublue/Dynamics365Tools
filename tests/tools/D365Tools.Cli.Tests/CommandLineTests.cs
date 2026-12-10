@@ -35,6 +35,12 @@ public sealed class CommandLineTests
     [DataRow("solution-version", new[] { "solution", "version" })]
     [DataRow("solution-mapping", new[] { "solution", "mapping" })]
     [DataRow("solution-normalize-zip", new[] { "solution", "normalize-zip" })]
+    [DataRow("new", new[] { "new" })]
+    [DataRow("new-plugin", new[] { "new", "plugin" })]
+    [DataRow("new-custom-api", new[] { "new", "custom-api" })]
+    [DataRow("new-form-script", new[] { "new", "form-script" })]
+    [DataRow("new-i18n-key", new[] { "new", "i18n-key" })]
+    [DataRow("new-pcf", new[] { "new", "pcf" })]
     [DataRow("plugin", new[] { "plugin" })]
     [DataRow("plugin-manifest", new[] { "plugin", "manifest" })]
     public async Task Help_MatchesSnapshot(string snapshot, string[] command)

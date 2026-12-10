@@ -14,6 +14,7 @@ Options:
 Commands:
   auth      Connection profiles and sign-in.
   gen       Run the code generators.
+  new       Scaffold new artifacts of a project made from the template.
   plugin    Plug-in registration.
   solution  Work on unpacked solution source and solution zips.
 

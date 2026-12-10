@@ -1,0 +1,19 @@
+Description:
+  Add the plug-in class and test of a custom API from the metadata snapshot.
+
+Usage:
+  dvt new custom-api <unique-name> [options]
+
+Arguments:
+  <unique-name>  Unique name with publisher prefix, for example acme_CalculateScore; it must be in the metadata snapshot and the configuration.
+
+Options:
+  --display-name <display-name>  Display name of the API.
+  --description <description>    Description of the API.
+  --dry-run                      Print the planned file operations and write nothing.
+  --root <root>                  Directory with d365tools.config.json (default: found upwards from the current directory).
+  -?, -h, --help                 Show help and usage information
+  --json                         Write machine-readable JSON instead of text.
+  --verbose                      Write diagnostics to standard error.
+  --no-color                     Do not use colors.
+

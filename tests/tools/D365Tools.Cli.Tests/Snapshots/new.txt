@@ -1,0 +1,19 @@
+Description:
+  Scaffold new artifacts of a project made from the template.
+
+Usage:
+  dvt new [command] [options]
+
+Options:
+  -?, -h, --help  Show help and usage information
+  --json          Write machine-readable JSON instead of text.
+  --verbose       Write diagnostics to standard error.
+  --no-color      Do not use colors.
+
+Commands:
+  plugin <name>                      Add a plug-in class with its step attribute, expectation and test.
+  custom-api <unique-name>           Add the plug-in class and test of a custom API from the metadata snapshot.
+  form-script <table> <form> <name>  Add a form script with a test and register it in the form entry.
+  i18n-key <key>                     Add a translation key to every language file.
+  pcf <namespace> <name>             Add a PCF control skeleton.
+

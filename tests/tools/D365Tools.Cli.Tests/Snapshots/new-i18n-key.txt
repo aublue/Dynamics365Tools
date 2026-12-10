@@ -1,0 +1,19 @@
+Description:
+  Add a translation key to every language file.
+
+Usage:
+  dvt new i18n-key <key> [options]
+
+Arguments:
+  <key>  The dotted key, for example account.number.tooLong.
+
+Options:
+  --en <en>       English text.
+  --de <de>       German text.
+  --dry-run       Print the planned file operations and write nothing.
+  --root <root>   Directory with d365tools.config.json (default: found upwards from the current directory).
+  -?, -h, --help  Show help and usage information
+  --json          Write machine-readable JSON instead of text.
+  --verbose       Write diagnostics to standard error.
+  --no-color      Do not use colors.
+

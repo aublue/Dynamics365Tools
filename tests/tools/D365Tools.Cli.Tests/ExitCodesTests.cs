@@ -20,6 +20,8 @@ public sealed class ExitCodesTests
     [DataRow("connection.tokenCache.keyringUnavailable", 3)]
     [DataRow("connection.profile.notFound", 1)]
     [DataRow("connection.dataverse.connectFailed", 1)]
+    [DataRow("scaffold.name.notPascalCase", 2)]
+    [DataRow("scaffold.file.exists", 1)]
     [DataRow("cli.profile.exists", 1)]
     [DataRow("cli.unexpected", 1)]
     [DataRow("other.thing", 1)]
