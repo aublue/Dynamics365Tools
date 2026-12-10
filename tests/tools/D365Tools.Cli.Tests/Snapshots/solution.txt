@@ -1,0 +1,18 @@
+Description:
+  Work on unpacked solution source and solution zips.
+
+Usage:
+  dvt solution [command] [options]
+
+Options:
+  -?, -h, --help  Show help and usage information
+  --json          Write machine-readable JSON instead of text.
+  --verbose       Write diagnostics to standard error.
+  --no-color      Do not use colors.
+
+Commands:
+  normalize <folder>   Normalize the XML files of an unpacked solution (preliminary).
+  version <folder>     Set or bump the solution version in Other/Solution.xml.
+  mapping <out-file>   Write the pack mapping file for built plug-in assemblies and web resources.
+  normalize-zip <zip>  Make a solution zip byte-reproducible.
+

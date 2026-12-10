@@ -1,0 +1,17 @@
+Description:
+  Set or bump the solution version in Other/Solution.xml.
+
+Usage:
+  dvt solution version <folder> [options]
+
+Arguments:
+  <folder>  The unpacked solution folder.
+
+Options:
+  --set <set>                          Set the version, x.y.z.w.
+  --bump <build|major|minor|revision>  Increase major, minor, build or revision.
+  -?, -h, --help                       Show help and usage information
+  --json                               Write machine-readable JSON instead of text.
+  --verbose                            Write diagnostics to standard error.
+  --no-color                           Do not use colors.
+

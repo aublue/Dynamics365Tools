@@ -140,6 +140,12 @@
       "d365tools.runtime.i18n": {
         "type": "Project"
       },
+      "d365tools.solutions": {
+        "type": "Project",
+        "dependencies": {
+          "D365Tools.Runtime.Errors": "[1.0.0, )"
+        }
+      },
       "Microsoft.Identity.Client": {
         "type": "CentralTransitive",
         "requested": "[4.93.0, )",

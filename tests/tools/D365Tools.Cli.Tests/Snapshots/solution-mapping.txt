@@ -1,0 +1,18 @@
+Description:
+  Write the pack mapping file for built plug-in assemblies and web resources.
+
+Usage:
+  dvt solution mapping <out-file> [options]
+
+Arguments:
+  <out-file>  The mapping file to write.
+
+Options:
+  --solution-folder <solution-folder> (REQUIRED)  The unpacked solution folder.
+  --plugin-assembly <plugin-assembly>             A built plug-in assembly as name=path; repeatable.
+  --webresources <webresources>                   The web resource build output folder with registration-summary.json.
+  -?, -h, --help                                  Show help and usage information
+  --json                                          Write machine-readable JSON instead of text.
+  --verbose                                       Write diagnostics to standard error.
+  --no-color                                      Do not use colors.
+

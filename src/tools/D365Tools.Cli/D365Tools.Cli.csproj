@@ -29,6 +29,7 @@
   <ItemGroup>
     <ProjectReference Include="..\D365Tools.Connection\D365Tools.Connection.csproj" />
     <ProjectReference Include="..\D365Tools.Generators\D365Tools.Generators.csproj" />
+    <ProjectReference Include="..\D365Tools.Solutions\D365Tools.Solutions.csproj" />
   </ItemGroup>
 
   <ItemGroup>

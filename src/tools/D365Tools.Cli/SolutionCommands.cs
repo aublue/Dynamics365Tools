@@ -1,0 +1,141 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+using System;
+using System.CommandLine;
+using System.Linq;
+using System.Threading.Tasks;
+using D365Tools.Runtime.Errors;
+using D365Tools.Runtime.I18n;
+using D365Tools.Solutions;
+
+namespace D365Tools.Cli;
+
+/// <summary>The <c>solution</c> commands: normalize, version, mapping and normalize-zip. All work offline on files.</summary>
+internal sealed class SolutionCommands
+{
+    private readonly CommandRunner _runner;
+
+    private readonly Argument<string> _folder = new("folder") { Description = "The unpacked solution folder." };
+    private readonly Argument<string> _zip = new("zip") { Description = "The solution zip file." };
+    private readonly Argument<string> _outFile = new("out-file") { Description = "The mapping file to write." };
+    private readonly Option<bool> _check = new("--check") { Description = "Report only; exit code 1 when a file would change." };
+    private readonly Option<string?> _set = new("--set") { Description = "Set the version, x.y.z.w." };
+    private readonly Option<string?> _bump = new("--bump") { Description = "Increase major, minor, build or revision." };
+    private readonly Option<string> _solutionFolder = new("--solution-folder") { Description = "The unpacked solution folder.", Required = true };
+    private readonly Option<string[]> _plugins = new("--plugin-assembly") { Description = "A built plug-in assembly as name=path; repeatable." };
+    private readonly Option<string?> _webResources = new("--webresources") { Description = "The web resource build output folder with registration-summary.json." };
+
+    /// <summary>Creates the commands.</summary>
+    /// <param name="runner">Binds the handlers.</param>
+    public SolutionCommands(CommandRunner runner)
+    {
+        _runner = runner;
+        _bump.AcceptOnlyFromAmong("major", "minor", "build", "revision");
+    }
+
+    /// <summary>Creates the <c>solution</c> command.</summary>
+    /// <returns>The command with its subcommands.</returns>
+    public Command Create() =>
+        new("solution", "Work on unpacked solution source and solution zips.")
+        {
+            Build("normalize", "Normalize the XML files of an unpacked solution (preliminary).", Normalize, [_folder], [_check]),
+            Build("version", "Set or bump the solution version in Other/Solution.xml.", Version, [_folder], [_set, _bump]),
+            Build("mapping", "Write the pack mapping file for built plug-in assemblies and web resources.", Mapping, [_outFile], [_solutionFolder, _plugins, _webResources]),
+            Build("normalize-zip", "Make a solution zip byte-reproducible.", NormalizeZip, [_zip], [_check]),
+        };
+
+    private Command Build(string name, string description, Func<CommandContext, Task<int>> handler, Argument[] arguments, Option[] options)
+    {
+        var command = new Command(name, description);
+        foreach (var argument in arguments)
+        {
+            command.Arguments.Add(argument);
+        }
+
+        foreach (var option in options)
+        {
+            command.Options.Add(option);
+        }
+
+        _runner.Bind(command, handler);
+        return command;
+    }
+
+    private Task<int> Normalize(CommandContext context)
+    {
+        var check = context.Result.GetValue(_check);
+        var result = SolutionNormalizer.Normalize(context.Result.GetValue(_folder)!, check);
+        context.Output.Result(
+            new NormalizeDocument(result.FilesChecked, result.Changed, check),
+            check ? writer => result.Changed.ToList().ForEach(file => writer.WriteLine("would change " + file)) : null);
+        return Task.FromResult(check && result.Changed.Count > 0 ? ExitCodes.Failure : ExitCodes.Success);
+    }
+
+    private Task<int> Version(CommandContext context)
+    {
+        var set = context.Result.GetValue(_set);
+        var bump = context.Result.GetValue(_bump);
+        if ((set is null) == (bump is null))
+        {
+            throw Usage("exactly one of --set and --bump is required");
+        }
+
+        var folder = context.Result.GetValue(_folder)!;
+        var change = set is not null
+            ? SolutionManifest.SetVersion(folder, SolutionVersion.Parse(set))
+            : SolutionManifest.BumpVersion(folder, Enum.Parse<VersionPart>(bump!, ignoreCase: true));
+        context.Output.Result(new VersionDocument(change.Previous.ToString(), change.Current.ToString()));
+        return Task.FromResult(ExitCodes.Success);
+    }
+
+    private Task<int> Mapping(CommandContext context)
+    {
+        var plugins = context.Result.GetValue(_plugins)!;
+        var webResources = context.Result.GetValue(_webResources);
+        if (plugins.Length == 0 && webResources is null)
+        {
+            throw Usage("give at least one --plugin-assembly or --webresources");
+        }
+
+        var request = new MappingRequest(context.Result.GetValue(_solutionFolder)!, plugins.Select(PluginAssemblyInput.Parse).ToList(), webResources);
+        var entries = PackMapping.Write(context.Result.GetValue(_outFile)!, request);
+        context.Output.Result(new MappingDocument(entries.Select(entry => new MappingView(entry.Map, entry.To)).ToList()));
+        return Task.FromResult(ExitCodes.Success);
+    }
+
+    private Task<int> NormalizeZip(CommandContext context)
+    {
+        var check = context.Result.GetValue(_check);
+        var path = context.Result.GetValue(_zip)!;
+        var changed = ZipNormalizer.NormalizeFile(path, check);
+        context.Output.Result(new ZipDocument(changed, check), check && changed ? writer => writer.WriteLine("would change " + path) : null);
+        return Task.FromResult(check && changed ? ExitCodes.Failure : ExitCodes.Success);
+    }
+
+    private static D365Exception Usage(string reason) => new(CliKeys.UsageInvalid, new TranslationArgument("reason", reason));
+}
+
+/// <summary>Result of <c>solution normalize --json</c>.</summary>
+/// <param name="FilesChecked">The number of XML files looked at.</param>
+/// <param name="Changed">The files that were or would be changed.</param>
+/// <param name="CheckOnly">Whether nothing was written.</param>
+internal sealed record NormalizeDocument(int FilesChecked, System.Collections.Generic.IReadOnlyList<string> Changed, bool CheckOnly);
+
+/// <summary>Result of <c>solution version --json</c>.</summary>
+/// <param name="Previous">The old version.</param>
+/// <param name="Version">The new version.</param>
+internal sealed record VersionDocument(string Previous, string Version);
+
+/// <summary>Result of <c>solution mapping --json</c>.</summary>
+/// <param name="Entries">The directives.</param>
+internal sealed record MappingDocument(System.Collections.Generic.IReadOnlyList<MappingView> Entries);
+
+/// <summary>One mapping directive in JSON.</summary>
+/// <param name="Map">The file inside the solution.</param>
+/// <param name="To">The file packed instead.</param>
+internal sealed record MappingView(string Map, string To);
+
+/// <summary>Result of <c>solution normalize-zip --json</c>.</summary>
+/// <param name="Changed">Whether the zip was or would be changed.</param>
+/// <param name="CheckOnly">Whether nothing was written.</param>
+internal sealed record ZipDocument(bool Changed, bool CheckOnly);

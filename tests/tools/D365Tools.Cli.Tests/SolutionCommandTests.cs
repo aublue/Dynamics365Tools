@@ -1,0 +1,245 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+using System;
+using System.IO;
+using System.IO.Compression;
+using System.Threading.Tasks;
+using D365Tools.Cli.Tests.TestSupport;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace D365Tools.Cli.Tests;
+
+[TestClass]
+public sealed class SolutionCommandTests
+{
+    private const string Manifest = "<ImportExportXml><SolutionManifest><Version>1.2.3.4</Version></SolutionManifest></ImportExportXml>";
+
+    private static string Write(CliHarness harness, string relative, string content)
+    {
+        var path = Path.Combine(harness.Directory, relative);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, content);
+        return path;
+    }
+
+    private static string Lines(StringWriter writer) => writer.ToString().Replace("\r\n", "\n", StringComparison.Ordinal);
+
+    [TestMethod]
+    public async Task Normalize_Check_ListsFilesAndExitsWithOne()
+    {
+        using var harness = new CliHarness();
+        Write(harness, "sol/b.xml", "<a/>");
+        Write(harness, "sol/a.xml", "<a/>");
+
+        var exitCode = await harness.RunAsync("solution", "normalize", Path.Combine(harness.Directory, "sol"), "--check");
+
+        Assert.AreEqual(1, exitCode);
+        Assert.AreEqual("would change a.xml\nwould change b.xml\n", Lines(harness.Out));
+    }
+
+    [TestMethod]
+    public async Task Normalize_Check_CleanFolder_PrintsNothingAndSucceeds()
+    {
+        using var harness = new CliHarness();
+        Write(harness, "sol/a.xml", "﻿<a/>");
+        File.WriteAllBytes(Path.Combine(harness.Directory, "sol/a.xml"), [0xEF, 0xBB, 0xBF, (byte)'<', (byte)'a', (byte)'/', (byte)'>']);
+
+        var exitCode = await harness.RunAsync("solution", "normalize", Path.Combine(harness.Directory, "sol"), "--check");
+
+        Assert.AreEqual(0, exitCode);
+        Assert.AreEqual(string.Empty, harness.Out.ToString());
+    }
+
+    [TestMethod]
+    public async Task Normalize_Writes_PrintsNothing_AndSucceeds()
+    {
+        using var harness = new CliHarness();
+        var file = Write(harness, "sol/a.xml", "<a/>\r\n");
+
+        var exitCode = await harness.RunAsync("solution", "normalize", Path.Combine(harness.Directory, "sol"));
+
+        Assert.AreEqual(0, exitCode);
+        Assert.AreEqual(string.Empty, harness.Out.ToString());
+        CollectionAssert.AreEqual(new byte[] { 0xEF, 0xBB, 0xBF, (byte)'<', (byte)'a', (byte)'/', (byte)'>' }, File.ReadAllBytes(file));
+    }
+
+    [TestMethod]
+    public async Task Normalize_Json_ReportsTheResult()
+    {
+        using var harness = new CliHarness();
+        Write(harness, "sol/a.xml", "<a/>");
+
+        var exitCode = await harness.RunAsync("solution", "normalize", Path.Combine(harness.Directory, "sol"), "--check", "--json");
+
+        Assert.AreEqual(1, exitCode);
+        Assert.AreEqual("{\"filesChecked\":1,\"changed\":[\"a.xml\"],\"checkOnly\":true}", harness.Out.ToString().Trim());
+    }
+
+    [TestMethod]
+    public async Task Normalize_MissingFolder_FailsWithErrorKey()
+    {
+        using var harness = new CliHarness();
+
+        var exitCode = await harness.RunAsync("solution", "normalize", Path.Combine(harness.Directory, "none"));
+
+        Assert.AreEqual(1, exitCode);
+        StringAssert.StartsWith(harness.Error.ToString(), "error solution.folder.notFound: The solution folder ", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    public async Task Version_Set_WritesTheVersion()
+    {
+        using var harness = new CliHarness();
+        var file = Write(harness, "sol/Other/Solution.xml", Manifest);
+
+        var exitCode = await harness.RunAsync("solution", "version", Path.Combine(harness.Directory, "sol"), "--set", "2.0.0.1", "--json");
+
+        Assert.AreEqual(0, exitCode);
+        Assert.AreEqual("{\"previous\":\"1.2.3.4\",\"version\":\"2.0.0.1\"}", harness.Out.ToString().Trim());
+        StringAssert.Contains(File.ReadAllText(file), "<Version>2.0.0.1</Version>", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    [DataRow("major", "2.0.0.0")]
+    [DataRow("minor", "1.3.0.0")]
+    [DataRow("build", "1.2.4.0")]
+    [DataRow("revision", "1.2.3.5")]
+    public async Task Version_Bump_IncreasesThePart(string part, string expected)
+    {
+        using var harness = new CliHarness();
+        var file = Write(harness, "sol/Other/Solution.xml", Manifest);
+
+        var exitCode = await harness.RunAsync("solution", "version", Path.Combine(harness.Directory, "sol"), "--bump", part);
+
+        Assert.AreEqual(0, exitCode);
+        Assert.AreEqual(string.Empty, harness.Out.ToString());
+        StringAssert.Contains(File.ReadAllText(file), $"<Version>{expected}</Version>", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    public async Task Version_NeitherOrBothOptions_IsAUsageError()
+    {
+        using var harness = new CliHarness();
+        Write(harness, "sol/Other/Solution.xml", Manifest);
+        var folder = Path.Combine(harness.Directory, "sol");
+
+        Assert.AreEqual(2, await harness.RunAsync("solution", "version", folder));
+        Assert.AreEqual(2, await harness.RunAsync("solution", "version", folder, "--set", "1.0.0.0", "--bump", "major"));
+        StringAssert.Contains(harness.Error.ToString(), "error cli.usage.invalid: Invalid command line: exactly one of --set and --bump is required", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    public async Task Version_UnknownBumpPartOrBadVersion_Fails()
+    {
+        using var harness = new CliHarness();
+        Write(harness, "sol/Other/Solution.xml", Manifest);
+        var folder = Path.Combine(harness.Directory, "sol");
+
+        Assert.AreEqual(2, await harness.RunAsync("solution", "version", folder, "--bump", "patch"));
+        Assert.AreEqual(1, await harness.RunAsync("solution", "version", folder, "--set", "1.0"));
+        StringAssert.Contains(harness.Error.ToString(), "error solution.version.invalid", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    public async Task Mapping_WritesTheFile_AndListsEntriesInJson()
+    {
+        using var harness = new CliHarness();
+        Write(harness, "sol/WebResources/spk_a.js.data.xml", "<a/>");
+        Write(harness, "dist/a.js", "x");
+        Write(harness, "dist/registration-summary.json", "{\"webResources\":[{\"name\":\"spk_a.js\",\"file\":\"a.js\"}]}");
+        var outFile = Path.Combine(harness.Directory, "out", "map.xml");
+
+        var exitCode = await harness.RunAsync(
+            "solution", "mapping", outFile, "--solution-folder", Path.Combine(harness.Directory, "sol"), "--webresources", Path.Combine(harness.Directory, "dist"), "--json");
+
+        Assert.AreEqual(0, exitCode);
+        Assert.AreEqual("{\"entries\":[{\"map\":\"WebResources/spk_a.js\",\"to\":\"../dist/a.js\"}]}", harness.Out.ToString().Trim());
+        StringAssert.Contains(File.ReadAllText(outFile), "<FileToFile map=\"WebResources/spk_a.js\" to=\"../dist/a.js\" />", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    public async Task Mapping_PluginAssemblyOption_IsParsed()
+    {
+        using var harness = new CliHarness();
+        Write(harness, "sol/PluginAssemblies/P-1/P.dll.data.xml", "<a/>");
+        Write(harness, "bin/P.dll", "x");
+        var outFile = Path.Combine(harness.Directory, "map.xml");
+
+        var exitCode = await harness.RunAsync(
+            "solution", "mapping", outFile, "--solution-folder", Path.Combine(harness.Directory, "sol"), "--plugin-assembly", "P=" + Path.Combine(harness.Directory, "bin", "P.dll"));
+
+        Assert.AreEqual(0, exitCode);
+        StringAssert.Contains(File.ReadAllText(outFile), "map=\"PluginAssemblies/P-1/P.dll\" to=\"../bin/P.dll\"", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    public async Task Mapping_WithoutInputs_IsAUsageError()
+    {
+        using var harness = new CliHarness();
+
+        var exitCode = await harness.RunAsync("solution", "mapping", Path.Combine(harness.Directory, "m.xml"), "--solution-folder", harness.Directory);
+
+        Assert.AreEqual(2, exitCode);
+        StringAssert.Contains(harness.Error.ToString(), "Invalid command line: give at least one --plugin-assembly or --webresources", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    public async Task Mapping_InvalidPluginOption_Fails()
+    {
+        using var harness = new CliHarness();
+
+        var exitCode = await harness.RunAsync("solution", "mapping", Path.Combine(harness.Directory, "m.xml"), "--solution-folder", harness.Directory, "--plugin-assembly", "nonsense");
+
+        Assert.AreEqual(1, exitCode);
+        StringAssert.Contains(harness.Error.ToString(), "error solution.mapping.pluginSpecInvalid", StringComparison.Ordinal);
+    }
+
+    private static string CreateZip(CliHarness harness, string name, string first, string second)
+    {
+        var path = Path.Combine(harness.Directory, name);
+        using (var archive = ZipFile.Open(path, ZipArchiveMode.Create))
+        {
+            archive.CreateEntry(first);
+            archive.CreateEntry(second);
+        }
+
+        return path;
+    }
+
+    [TestMethod]
+    public async Task NormalizeZip_Check_ReportsAndKeepsTheFile()
+    {
+        using var harness = new CliHarness();
+        var zip = CreateZip(harness, "s.zip", "b", "a");
+        var before = File.ReadAllBytes(zip);
+
+        var exitCode = await harness.RunAsync("solution", "normalize-zip", zip, "--check");
+
+        Assert.AreEqual(1, exitCode);
+        Assert.AreEqual("would change " + zip + "\n", Lines(harness.Out));
+        CollectionAssert.AreEqual(before, File.ReadAllBytes(zip));
+    }
+
+    [TestMethod]
+    public async Task NormalizeZip_Rewrites_ThenCheckIsClean()
+    {
+        using var harness = new CliHarness();
+        var zip = CreateZip(harness, "s.zip", "b", "a");
+
+        Assert.AreEqual(0, await harness.RunAsync("solution", "normalize-zip", zip));
+        Assert.AreEqual(string.Empty, harness.Out.ToString());
+        Assert.AreEqual(0, await harness.RunAsync("solution", "normalize-zip", zip, "--check", "--json"));
+        Assert.AreEqual("{\"changed\":false,\"checkOnly\":true}", harness.Out.ToString().Trim());
+    }
+
+    [TestMethod]
+    public async Task NormalizeZip_MissingFile_Fails()
+    {
+        using var harness = new CliHarness();
+
+        var exitCode = await harness.RunAsync("solution", "normalize-zip", Path.Combine(harness.Directory, "none.zip"));
+
+        Assert.AreEqual(1, exitCode);
+        StringAssert.Contains(harness.Error.ToString(), "error solution.file.notFound", StringComparison.Ordinal);
+    }
+}

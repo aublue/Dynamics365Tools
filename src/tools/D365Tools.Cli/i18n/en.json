@@ -18,5 +18,36 @@
     "whoami": {
       "connected": "Connected to {host}."
     }
+  },
+  "solution": {
+    "file": {
+      "notFound": "The file {path} does not exist."
+    },
+    "folder": {
+      "notFound": "The solution folder {path} does not exist."
+    },
+    "manifest": {
+      "notFound": "The solution manifest {path} does not exist.",
+      "versionMissing": "The solution manifest {path} has no version."
+    },
+    "mapping": {
+      "duplicateWebResource": "The web resource {name} is listed twice in the registration summary.",
+      "pluginAmbiguous": "The solution folder has more than one plug-in assembly named {name}.",
+      "pluginNotFound": "The solution folder has no plug-in assembly named {name}.",
+      "pluginSpecInvalid": "The plug-in assembly option {value} is not name=path.",
+      "summaryInvalid": "The registration summary {path} is not valid.",
+      "summaryMissing": "The registration summary {path} does not exist.",
+      "webResourceNotInSolution": "The web resource {name} is not part of the solution folder."
+    },
+    "version": {
+      "invalid": "The version {value} is not valid; use four numbers, x.y.z.w."
+    },
+    "xml": {
+      "encodingUnsupported": "The XML file {path} is not UTF-8.",
+      "invalid": "The XML file {path} is not well-formed: {reason}"
+    },
+    "zip": {
+      "invalid": "The file {path} is not a valid zip archive."
+    }
   }
 }

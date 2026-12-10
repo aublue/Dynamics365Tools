@@ -22,3 +22,5 @@ spikes
 tests/fixtures/generator/invalid-files
 # Roslyn release tracking files need the exact table layout.
 **/AnalyzerReleases.*.md
+# Hand-made and pac-written solution fixtures keep their exact bytes (BOM, CRLF).
+tests/fixtures/solutions

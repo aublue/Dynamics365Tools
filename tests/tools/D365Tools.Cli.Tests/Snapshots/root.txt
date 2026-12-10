@@ -12,6 +12,7 @@ Options:
   --version       Show version information
 
 Commands:
-  auth  Connection profiles and sign-in.
-  gen   Run the code generators.
+  auth      Connection profiles and sign-in.
+  gen       Run the code generators.
+  solution  Work on unpacked solution source and solution zips.
 

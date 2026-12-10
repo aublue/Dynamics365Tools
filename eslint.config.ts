@@ -21,6 +21,7 @@ export default defineConfig(
       "!tools/**",
       "!scripts/**",
       "!tests/**",
+      "tests/fixtures/solutions/**",
       "**/node_modules/**",
       "**/coverage/**",
       "**/dist/**",

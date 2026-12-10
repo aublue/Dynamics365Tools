@@ -1,0 +1,16 @@
+Description:
+  Normalize the XML files of an unpacked solution (preliminary).
+
+Usage:
+  dvt solution normalize <folder> [options]
+
+Arguments:
+  <folder>  The unpacked solution folder.
+
+Options:
+  --check         Report only; exit code 1 when a file would change.
+  -?, -h, --help  Show help and usage information
+  --json          Write machine-readable JSON instead of text.
+  --verbose       Write diagnostics to standard error.
+  --no-color      Do not use colors.
+

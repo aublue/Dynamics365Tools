@@ -30,6 +30,11 @@ public sealed class CommandLineTests
     [DataRow("auth-login", new[] { "auth", "login" })]
     [DataRow("auth-whoami", new[] { "auth", "whoami" })]
     [DataRow("gen", new[] { "gen" })]
+    [DataRow("solution", new[] { "solution" })]
+    [DataRow("solution-normalize", new[] { "solution", "normalize" })]
+    [DataRow("solution-version", new[] { "solution", "version" })]
+    [DataRow("solution-mapping", new[] { "solution", "mapping" })]
+    [DataRow("solution-normalize-zip", new[] { "solution", "normalize-zip" })]
     public async Task Help_MatchesSnapshot(string snapshot, string[] command)
     {
         using var harness = new CliHarness();

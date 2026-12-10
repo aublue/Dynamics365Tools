@@ -18,6 +18,10 @@ dvt auth profile remove <name>
 dvt auth login <profile>        sign in and cache the token
 dvt auth whoami <profile>       WhoAmI through the connection (read-only)
 dvt gen [--check] [--root <dir>] [--config <file>]...
+dvt solution normalize <folder> [--check]       preliminary, see D365Tools.Solutions
+dvt solution version <folder> --set x.y.z.w | --bump major|minor|build|revision
+dvt solution mapping <out-file> --solution-folder <dir> [--plugin-assembly name=path]... [--webresources <dir>]
+dvt solution normalize-zip <zip> [--check]
 ```
 
 Global options: `--json`, `--verbose`, `--no-color` (also `NO_COLOR`). Profiles never contain secrets; a secret

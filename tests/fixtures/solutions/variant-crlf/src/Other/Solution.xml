@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml version="9.1.0.643" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" languagecode="1033" SolutionPackageVersion="9.1">
+  <SolutionManifest>
+    <!-- hand-made variant: CRLF, no BOM, unsorted attributes and root components -->
+    <UniqueName>Variant</UniqueName>
+    <Version>1.2.3.4</Version>
+    <Managed>2</Managed>
+    <Publisher>
+      <UniqueName>spike</UniqueName>
+      <EMailAddress xsi:nil="true"></EMailAddress>
+    </Publisher>
+    <RootComponents>
+      <RootComponent type="61" schemaName="spk_/main.js" behavior="0" />
+      <RootComponent type="91" schemaName="Contoso.Plugins, Version=1.0.0.0, Culture=neutral, PublicKeyToken=0123456789abcdef" behavior="0" />
+      <RootComponent type="61" schemaName="spk_/lib.js" behavior="0" />
+    </RootComponents>
+    <MissingDependencies />
+  </SolutionManifest>
+</ImportExportXml>
