@@ -20,3 +20,5 @@ spikes
 .config/dotnet-tools.json
 # Deliberately invalid JSON (generator diagnostics fixture)
 tests/fixtures/generator/invalid-files
+# Roslyn release tracking files need the exact table layout.
+**/AnalyzerReleases.*.md
