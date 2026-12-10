@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using D365Tools.Connection.Dataverse;
 using D365Tools.Mcp.Configuration;
 using D365Tools.Mcp.Formatting;
+using D365Tools.Mcp.Metadata;
 using ModelContextProtocol.Protocol;
 
 namespace D365Tools.Mcp.Tools;
@@ -65,12 +66,14 @@ internal sealed record ToolResult(JsonObject Payload, string? Table = null, int?
 /// <param name="ProfileName">The connection profile name.</param>
 /// <param name="Capabilities">What the session may do.</param>
 /// <param name="Formatter">The record formatter.</param>
+/// <param name="Metadata">The metadata cache of the connection.</param>
 internal sealed record ToolContext(
     IDataverseReader Reader,
     McpSettings Settings,
     string ProfileName,
     ConnectionCapabilities Capabilities,
-    RecordFormatter Formatter);
+    RecordFormatter Formatter,
+    MetadataCache Metadata);
 
 /// <summary>A tool. It reads its arguments, calls Dataverse through the context and shapes the response.</summary>
 internal interface IMcpTool

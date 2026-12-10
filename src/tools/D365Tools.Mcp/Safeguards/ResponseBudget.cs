@@ -47,4 +47,26 @@ internal sealed class ResponseBudget
 
         return records.Count;
     }
+
+    /// <summary>
+    /// Builds the largest response that fits: starts with the items that fit on their own, then takes fewer until
+    /// the whole response fits or only <paramref name="minimum"/> items are left.
+    /// </summary>
+    /// <param name="items">The candidate items in output order.</param>
+    /// <param name="build">Builds the response from the first n items.</param>
+    /// <param name="minimum">The fewest items to take (when there are that many).</param>
+    /// <returns>The response and the number of items it holds.</returns>
+    public (JsonObject Payload, int Taken) Shape(IReadOnlyList<JsonNode> items, Func<int, JsonObject> build, int minimum)
+    {
+        ArgumentNullException.ThrowIfNull(build);
+        var taken = Fit(items, 0);
+        var payload = build(taken);
+        while (!Allows(McpJson.Text(payload).Length) && taken > minimum)
+        {
+            taken--;
+            payload = build(taken);
+        }
+
+        return (payload, taken);
+    }
 }

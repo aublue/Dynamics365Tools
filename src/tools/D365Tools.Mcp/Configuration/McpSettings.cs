@@ -23,6 +23,12 @@ public sealed record McpSettings
     /// <summary>Highest configurable response budget.</summary>
     public const int MaxResponseBudget = 1_000_000;
 
+    /// <summary>Default lifetime of cached metadata in seconds.</summary>
+    public const int DefaultMetadataTtl = 900;
+
+    /// <summary>Highest configurable metadata lifetime in seconds (one day).</summary>
+    public const int MaxMetadataTtl = 86_400;
+
     /// <summary>Gets the name of the connection profile.</summary>
     public required string ProfileName { get; init; }
 
@@ -43,4 +49,19 @@ public sealed record McpSettings
 
     /// <summary>Gets the table and column access policy.</summary>
     public AccessPolicy Access { get; init; } = AccessPolicy.Default;
+
+    /// <summary>
+    /// Gets the folder of a local metadata snapshot. When set, metadata comes from the snapshot instead of the
+    /// environment. Default: live metadata.
+    /// </summary>
+    public string? MetadataSnapshot { get; init; }
+
+    /// <summary>Gets how long cached metadata is used before it is refreshed, in seconds.</summary>
+    public int MetadataTtl { get; init; } = DefaultMetadataTtl;
+
+    /// <summary>Gets a value indicating whether live metadata is also cached on disk. Default: memory only.</summary>
+    public bool MetadataDiskCache { get; init; }
+
+    /// <summary>Gets a value indicating whether queries are checked against the metadata before they run.</summary>
+    public bool ValidateQueries { get; init; } = true;
 }

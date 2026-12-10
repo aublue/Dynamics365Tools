@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using D365Tools.Mcp.Configuration;
+using D365Tools.Mcp.Metadata;
 using Microsoft.Xrm.Sdk.Query;
 
 namespace D365Tools.Mcp.Tools;
@@ -24,6 +25,16 @@ internal sealed class RetrieveTool : IMcpTool
         foreach (var column in columns)
         {
             context.Settings.Access.EnsureColumn(table, column);
+        }
+
+        if (context.Settings.ValidateQueries)
+        {
+            var validator = await MetadataLookup.ValidatorAsync(context, cancellationToken);
+            var known = validator.Table(table);
+            foreach (var column in columns)
+            {
+                validator.Column(known, column);
+            }
         }
 
         var entity = await context.Reader.RetrieveAsync(table, id, new ColumnSet([.. columns]), cancellationToken);

@@ -12,6 +12,7 @@ using D365Tools.Connection.Logging;
 using D365Tools.Mcp.Configuration;
 using D365Tools.Mcp.Errors;
 using D365Tools.Mcp.Formatting;
+using D365Tools.Mcp.Metadata;
 using D365Tools.Mcp.Safeguards;
 using D365Tools.Mcp.Tools;
 using D365Tools.Runtime.Errors;
@@ -33,15 +34,18 @@ internal sealed partial class ToolDispatcher
     private readonly ILogger _logger;
     private readonly TimeProvider _time;
     private readonly RecordFormatter _formatter;
+    private readonly MetadataCache _metadata;
 
     public ToolDispatcher(
         IEnumerable<IMcpTool> tools,
         DataverseConnection connection,
         McpSettings settings,
+        MetadataCache metadata,
         IAuditSink audit,
         ILogger logger,
         TimeProvider time)
     {
+        _metadata = metadata ?? throw new ArgumentNullException(nameof(metadata));
         _connection = connection ?? throw new ArgumentNullException(nameof(connection));
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
@@ -64,7 +68,7 @@ internal sealed partial class ToolDispatcher
     {
         var started = _time.GetTimestamp();
         var reader = new OrganizationServiceReader(_connection.Service);
-        var context = new ToolContext(reader, _settings, _connection.ProfileName, _connection.Capabilities, _formatter);
+        var context = new ToolContext(reader, _settings, _connection.ProfileName, _connection.Capabilities, _formatter, _metadata);
         try
         {
             var tool = _tools.GetValueOrDefault(name)
@@ -111,6 +115,11 @@ internal sealed partial class ToolDispatcher
         if (error.Key == McpErrorKeys.Throttled && error.Arguments.TryGetValue("seconds", out var seconds))
         {
             details["retryAfterSeconds"] = JsonValue.Create((int)seconds!);
+        }
+
+        if (error.Arguments.TryGetValue(QueryValidator.SuggestionsArgument, out var suggestions))
+        {
+            details["suggestions"] = new JsonArray([.. ((string)suggestions!).Split(", ").Select(name => (JsonNode)JsonValue.Create(name))]);
         }
 
         return new CallToolResult

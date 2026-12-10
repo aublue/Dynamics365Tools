@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using D365Tools.Mcp.Configuration;
 using D365Tools.Mcp.Formatting;
+using D365Tools.Mcp.Metadata;
 using D365Tools.Mcp.Queries;
 using D365Tools.Mcp.Safeguards;
 using D365Tools.Runtime.Errors;
@@ -28,6 +29,11 @@ internal sealed class RetrieveMultipleTool : IMcpTool
     {
         var settings = context.Settings;
         var query = FetchQuery.Parse(QueryText(arguments), settings.Access);
+        if (settings.ValidateQueries)
+        {
+            (await MetadataLookup.ValidatorAsync(context, cancellationToken)).Validate(query.Definition);
+        }
+
         var cursor = arguments.OptionalString("cursor") is { } text ? PagingCursor.Decode(text, settings.RowLimit) : null;
         var (fetchXml, pageSize) = query.Render(settings.RowLimit, cursor);
         var page = await context.Reader.RetrieveMultipleAsync(new FetchExpression(fetchXml), cancellationToken);

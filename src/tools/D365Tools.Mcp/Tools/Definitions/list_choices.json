@@ -1,0 +1,20 @@
+{
+  "name": "list_choices",
+  "title": "List the values of a Dataverse choice",
+  "description": "Returns the values and labels of a choice column (table and column; also status and status reason) or of a global choice (optionSet). Use the numeric value in query filters.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "type": "string",
+        "description": "Logical name of the table of the choice column."
+      },
+      "column": { "type": "string", "description": "Logical name of the choice column." },
+      "optionSet": {
+        "type": "string",
+        "description": "Alternative to table and column: name of a global choice."
+      }
+    },
+    "additionalProperties": false
+  }
+}

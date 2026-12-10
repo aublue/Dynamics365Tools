@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -10,6 +11,7 @@ using System.Threading.Tasks;
 using D365Tools.Connection.Dataverse;
 using D365Tools.Connection.Profiles;
 using D365Tools.Mcp.Configuration;
+using D365Tools.Mcp.Metadata;
 using D365Tools.Mcp.Safeguards;
 using D365Tools.Mcp.Server;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -24,8 +26,20 @@ namespace D365Tools.Mcp.Tests.TestSupport;
 /// <summary>Invented test data and a dispatcher over a substituted organization service.</summary>
 internal static class Fixtures
 {
-    public static McpSettings Settings(int rowLimit = McpSettings.DefaultRowLimit, int budget = McpSettings.DefaultResponseBudget) =>
-        new() { ProfileName = "dev", RowLimit = rowLimit, ResponseBudget = budget };
+    /// <summary>Settings for tests; query validation is off unless a test asks for it.</summary>
+    public static McpSettings Settings(int rowLimit = McpSettings.DefaultRowLimit, int budget = McpSettings.DefaultResponseBudget, bool validate = false) =>
+        new() { ProfileName = "dev", RowLimit = rowLimit, ResponseBudget = budget, ValidateQueries = validate };
+
+    /// <summary>The hand-made metadata snapshot shared with the generator tests.</summary>
+    public static string SnapshotFolder => Path.Combine(RepositoryRoot(), "tests", "fixtures", "metadata");
+
+    /// <summary>A metadata cache over the fixture snapshot.</summary>
+    public static MetadataCache SnapshotMetadata(TimeProvider? time = null) =>
+        new(new SnapshotMetadataSource(SnapshotFolder), TimeSpan.FromMinutes(15), time ?? TimeProvider.System);
+
+    /// <summary>A metadata cache whose source must not be used.</summary>
+    public static MetadataCache NoMetadata() =>
+        new(Substitute.For<IMetadataSource>(), TimeSpan.Zero, TimeProvider.System);
 
     public static IOrganizationServiceAsync2 Service() => Substitute.For<IOrganizationServiceAsync2>();
 
@@ -63,8 +77,31 @@ internal static class Fixtures
     public static ToolDispatcher Dispatcher(
         IOrganizationServiceAsync2 service,
         McpSettings? settings = null,
-        RecordingAuditSink? audit = null) =>
-        new(DataverseMcpServer.AllTools(), Connection(service), settings ?? Settings(), audit ?? new RecordingAuditSink(), NullLogger.Instance, TimeProvider.System);
+        RecordingAuditSink? audit = null,
+        MetadataCache? metadata = null) =>
+        new(
+            DataverseMcpServer.AllTools(),
+            Connection(service),
+            settings ?? Settings(),
+            metadata ?? SnapshotMetadata(),
+            audit ?? new RecordingAuditSink(),
+            NullLogger.Instance,
+            TimeProvider.System);
+
+    /// <summary>Settings with every toolset, the given budget and query validation.</summary>
+    public static McpSettings AllToolsets(int budget = McpSettings.DefaultResponseBudget) =>
+        Settings(budget: budget, validate: true) with { Toolsets = new HashSet<Toolset> { Toolset.Data, Toolset.Metadata, Toolset.Dev } };
+
+    private static string RepositoryRoot()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(directory.FullName, "Dynamics365Tools.slnx")))
+        {
+            directory = directory.Parent!;
+        }
+
+        return directory.FullName;
+    }
 
     public static string Text(CallToolResult result) => ((TextContentBlock)result.Content.Single()).Text;
 

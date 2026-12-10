@@ -27,11 +27,18 @@ public static class SettingsParser
     private const string DenyTables = "deny-tables";
     private const string DenyColumns = "deny-columns";
     private const string NoDefaultDeny = "no-default-deny";
+    private const string MetadataSnapshot = "metadata-snapshot";
+    private const string MetadataTtl = "metadata-ttl";
+    private const string MetadataDiskCache = "metadata-disk-cache";
+    private const string NoQueryValidation = "no-query-validation";
 
-    private static readonly string[] Flags = [AllowWrite, AllowProductionWrite, NoDefaultDeny];
+    private static readonly string[] Flags = [AllowWrite, AllowProductionWrite, NoDefaultDeny, MetadataDiskCache, NoQueryValidation];
 
     private static readonly string[] Names =
-        [Profile, Toolsets, AllowWrite, AllowProductionWrite, RowLimit, ResponseBudget, AllowTables, DenyTables, DenyColumns, NoDefaultDeny];
+    [
+        Profile, Toolsets, AllowWrite, AllowProductionWrite, RowLimit, ResponseBudget, AllowTables, DenyTables, DenyColumns, NoDefaultDeny,
+        MetadataSnapshot, MetadataTtl, MetadataDiskCache, NoQueryValidation,
+    ];
 
     /// <summary>Gets the environment variable that backs an option, for example <c>DVT_MCP_ROW_LIMIT</c>.</summary>
     /// <param name="option">The option name without dashes.</param>
@@ -123,6 +130,10 @@ public static class SettingsParser
             ResponseBudget = ParseNumber(
                 values, ResponseBudget, McpSettings.DefaultResponseBudget, McpSettings.MinResponseBudget, McpSettings.MaxResponseBudget),
             Access = ParseAccess(values),
+            MetadataSnapshot = ParsePath(values, MetadataSnapshot),
+            MetadataTtl = ParseNumber(values, MetadataTtl, McpSettings.DefaultMetadataTtl, 0, McpSettings.MaxMetadataTtl),
+            MetadataDiskCache = ParseFlag(values, MetadataDiskCache),
+            ValidateQueries = !ParseFlag(values, NoQueryValidation),
         };
     }
 
@@ -174,6 +185,17 @@ public static class SettingsParser
         }
 
         return number;
+    }
+
+    private static string? ParsePath(Dictionary<string, string> values, string name)
+    {
+        if (!values.TryGetValue(name, out var text))
+        {
+            return null;
+        }
+
+        var path = text.Trim();
+        return path.Length > 0 ? path : throw Invalid(name, text);
     }
 
     private static AccessPolicy ParseAccess(Dictionary<string, string> values)

@@ -8,7 +8,7 @@ public enum Toolset
     /// <summary>Record access: retrieve, query, identity of the signed-in user.</summary>
     Data,
 
-    /// <summary>Table, column, option set and relationship metadata (no tools yet).</summary>
+    /// <summary>Table, column, choice and relationship metadata, plus the schema resources.</summary>
     Metadata,
 
     /// <summary>Developer diagnostics such as solutions, plug-in steps and trace logs (no tools yet).</summary>

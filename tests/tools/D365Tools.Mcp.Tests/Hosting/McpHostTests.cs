@@ -72,7 +72,7 @@ public sealed class McpHostTests
         var toServer = new Pipe();
         var toClient = new Pipe();
 
-        var run = host.RunAsync(["--profile", "dev"], NoVariables, toServer.Reader.AsStream(), toClient.Writer.AsStream(), CancellationToken.None);
+        var run = host.RunAsync(["--profile", "dev", "--metadata-snapshot", Fixtures.SnapshotFolder], NoVariables, toServer.Reader.AsStream(), toClient.Writer.AsStream(), CancellationToken.None);
         await using (var client = await McpClient.CreateAsync(new StreamClientTransport(toServer.Writer.AsStream(), toClient.Reader.AsStream())))
         {
             Assert.AreEqual(DataverseMcpServer.Name, client.ServerInfo!.Name);

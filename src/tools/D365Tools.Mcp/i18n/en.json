@@ -14,13 +14,27 @@
     "host": {
       "deviceCode": "To sign in to Dataverse, open {url} and enter the code {code}."
     },
+    "metadata": {
+      "choiceSetUnknown": "The global choice {name} does not exist.",
+      "columnUnknown": "The column {column} does not exist in table {table}.",
+      "columnUnknownSuggest": "The column {column} does not exist in table {table}. Did you mean {suggestions}?",
+      "notChoice": "The column {column} of table {table} is not a choice column.",
+      "snapshotInvalid": "The metadata snapshot file {path} is missing or invalid.",
+      "tableUnknown": "The table {table} does not exist.",
+      "tableUnknownSuggest": "The table {table} does not exist. Did you mean {suggestions}?"
+    },
     "query": {
       "allColumnsNotAllowed": "Requesting all columns is not allowed; list the needed columns explicitly.",
       "columnsRequired": "The query must name at least one column of the root table.",
       "cursorInvalid": "The paging cursor is invalid; repeat the query without a cursor.",
       "fetchXmlInvalid": "The FetchXML is invalid; it needs a fetch element with exactly one entity.",
+      "operatorTypeMismatch": "The operator {operator} cannot be used with column {column} of type {type}.",
       "operatorUnknown": "The filter operator {operator} is unknown.",
-      "sourceAmbiguous": "Give either fetchXml or table, not both and not neither."
+      "sourceAmbiguous": "Give either fetchXml or table, not both and not neither.",
+      "valueTypeMismatch": "A value for column {column} does not fit its type {type}."
+    },
+    "resource": {
+      "unknown": "The resource {uri} does not exist or is blocked by the server's access policy."
     },
     "server": {
       "unexpected": "An unexpected error occurred in the MCP server."

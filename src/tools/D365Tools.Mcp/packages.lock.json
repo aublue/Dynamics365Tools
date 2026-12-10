@@ -121,6 +121,9 @@
           "Microsoft.PowerPlatform.Dataverse.Client": "[1.2.27, )"
         }
       },
+      "d365tools.generators": {
+        "type": "Project"
+      },
       "d365tools.runtime.errors": {
         "type": "Project",
         "dependencies": {

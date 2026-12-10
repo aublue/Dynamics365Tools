@@ -236,10 +236,14 @@
           "Microsoft.PowerPlatform.Dataverse.Client": "[1.2.27, )"
         }
       },
+      "d365tools.generators": {
+        "type": "Project"
+      },
       "d365tools.mcp": {
         "type": "Project",
         "dependencies": {
           "D365Tools.Connection": "[1.0.0, )",
+          "D365Tools.Generators": "[1.0.0, )",
           "ModelContextProtocol.Core": "[2.4.1, )"
         }
       },

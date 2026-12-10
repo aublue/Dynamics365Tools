@@ -36,7 +36,43 @@ public sealed class SettingsParserTests
         Assert.IsFalse(settings.Access.IsTableAllowed("annotation"));
         Assert.IsTrue(settings.Access.IsColumnDenied("systemuser", "adx_password"));
         Assert.IsTrue(settings.Access.IsTableAllowed("account"));
+        Assert.IsNull(settings.MetadataSnapshot);
+        Assert.AreEqual(900, settings.MetadataTtl);
+        Assert.IsFalse(settings.MetadataDiskCache);
+        Assert.IsTrue(settings.ValidateQueries);
     }
+
+    [TestMethod]
+    public void Settings_Defaults_ValidateQueriesAndCacheInMemory()
+    {
+        var settings = new McpSettings { ProfileName = "dev" };
+
+        Assert.IsTrue(settings.ValidateQueries);
+        Assert.AreEqual((McpSettings.DefaultMetadataTtl, false, (string?)null), (settings.MetadataTtl, settings.MetadataDiskCache, settings.MetadataSnapshot));
+    }
+
+    [TestMethod]
+    public void Parse_MetadataOptions_AreRead()
+    {
+        var settings = Parse(["--profile", "dev", "--metadata-snapshot", " metadata/snapshot ", "--metadata-ttl=0", "--metadata-disk-cache", "--no-query-validation"]);
+        var fromEnvironment = Parse([], new Dictionary<string, string>
+        {
+            ["DVT_MCP_PROFILE"] = "dev",
+            ["DVT_MCP_METADATA_TTL"] = "86400",
+            ["DVT_MCP_METADATA_DISK_CACHE"] = "yes",
+            ["DVT_MCP_NO_QUERY_VALIDATION"] = "false",
+        });
+
+        Assert.AreEqual(("metadata/snapshot", 0, true, false), (settings.MetadataSnapshot, settings.MetadataTtl, settings.MetadataDiskCache, settings.ValidateQueries));
+        Assert.AreEqual((86400, true, true), (fromEnvironment.MetadataTtl, fromEnvironment.MetadataDiskCache, fromEnvironment.ValidateQueries));
+    }
+
+    [TestMethod]
+    [DataRow("--metadata-ttl", "86401")]
+    [DataRow("--metadata-ttl", "-1")]
+    [DataRow("--metadata-snapshot", " ")]
+    public void Parse_InvalidMetadataOptions_Throw(string option, string value) =>
+        Assert.AreEqual("mcp.settings.invalidValue", ErrorOf(["--profile", "dev", option + "=" + value]));
 
     [TestMethod]
     public void Parse_AllOptions_AreRead()

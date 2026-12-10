@@ -42,6 +42,11 @@ public static class DefaultServices
             clients, secrets, new CertificateLoader(secrets), environment, new TextWriterDeviceCodePresenter(error), logger));
         var connections = new DataverseConnectionFactory(tokens, new ServiceClientBuilder(logger));
         return new McpHost(
-            new JsonFileConnectionProfileStore(paths.ProfileFile()), connections, loggers, new JsonLineAuditSink(error), error);
+            new JsonFileConnectionProfileStore(paths.ProfileFile()),
+            connections,
+            loggers,
+            new JsonLineAuditSink(error),
+            error,
+            paths.CacheDirectory());
     }
 }

@@ -52,14 +52,23 @@ public sealed class ToolDispatcherTests
     }
 
     [TestMethod]
-    public void List_DataToolsetDisabled_OffersNothing()
+    public void List_DataToolsetDisabled_OffersOnlyTheOtherToolsets()
     {
         var settings = Fixtures.Settings() with { Toolsets = new System.Collections.Generic.HashSet<Toolset> { Toolset.Metadata, Toolset.Dev } };
 
         var dispatcher = Fixtures.Dispatcher(Fixtures.Service(), settings);
 
-        Assert.AreEqual(0, dispatcher.List().Tools.Count);
-        Assert.AreEqual(0, dispatcher.ToolNames.Count());
+        var expected = new[] { "describe_table", "list_choices", "search_metadata" };
+        CollectionAssert.AreEqual(expected, dispatcher.List().Tools.Select(tool => tool.Name).ToArray());
+        CollectionAssert.AreEquivalent(expected, dispatcher.ToolNames.ToArray());
+    }
+
+    [TestMethod]
+    public void List_NoToolsetEnabled_OffersNothing()
+    {
+        var settings = Fixtures.Settings() with { Toolsets = new System.Collections.Generic.HashSet<Toolset> { Toolset.Dev } };
+
+        Assert.AreEqual(0, Fixtures.Dispatcher(Fixtures.Service(), settings).List().Tools.Count);
     }
 
     [TestMethod]
@@ -171,7 +180,7 @@ public sealed class ToolDispatcherTests
                 return Task.FromResult(new OrganizationResponse());
             });
         var audit = new RecordingAuditSink();
-        var dispatcher = new ToolDispatcher(DataverseMcpServer.AllTools(), Fixtures.Connection(service, EnvironmentType.Test), Fixtures.Settings(), audit, NullLogger.Instance, time);
+        var dispatcher = new ToolDispatcher(DataverseMcpServer.AllTools(), Fixtures.Connection(service, EnvironmentType.Test), Fixtures.Settings(), Fixtures.NoMetadata(), audit, NullLogger.Instance, time);
 
         var result = await dispatcher.CallAsync("whoami", null, CancellationToken.None);
 
@@ -192,11 +201,14 @@ public sealed class ToolDispatcherTests
         var audit = new RecordingAuditSink();
         var tools = DataverseMcpServer.AllTools();
 
-        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, null!, settings, audit, NullLogger.Instance, TimeProvider.System));
-        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, connection, null!, audit, NullLogger.Instance, TimeProvider.System));
-        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, connection, settings, null!, NullLogger.Instance, TimeProvider.System));
-        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, connection, settings, audit, null!, TimeProvider.System));
-        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, connection, settings, audit, NullLogger.Instance, null!));
+        using var metadata = Fixtures.NoMetadata();
+
+        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, null!, settings, metadata, audit, NullLogger.Instance, TimeProvider.System));
+        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, connection, null!, metadata, audit, NullLogger.Instance, TimeProvider.System));
+        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, connection, settings, null!, audit, NullLogger.Instance, TimeProvider.System));
+        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, connection, settings, metadata, null!, NullLogger.Instance, TimeProvider.System));
+        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, connection, settings, metadata, audit, null!, TimeProvider.System));
+        Assert.ThrowsExactly<ArgumentNullException>(() => new ToolDispatcher(tools, connection, settings, metadata, audit, NullLogger.Instance, null!));
     }
 
     private sealed class SteppingTime : TimeProvider

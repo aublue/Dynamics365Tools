@@ -49,18 +49,22 @@ Every option can also be set as an environment variable `DVT_MCP_<NAME>` (upper 
 example `DVT_MCP_ROW_LIMIT`). Command-line arguments win. Lists are comma-separated. Flags accept
 `true`/`false`, `1`/`0`, `yes`/`no`.
 
-| Option                     | Default        | Meaning                                                                                                    |
-| -------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------- |
-| `--profile <name>`         | (required)     | Connection profile.                                                                                        |
-| `--toolsets <list>`        | `data`         | Enabled toolsets: `data`, `metadata`, `dev`. Only `data` has tools so far.                                 |
-| `--allow-write`            | off            | Registers write tools (none exist yet) and opens a write-capable session.                                  |
-| `--allow-production-write` | off            | Required in addition for profiles with `environmentType: prod`; otherwise the connection guard refuses.    |
-| `--row-limit <n>`          | `50`           | Maximum rows per call, 1 to 5000.                                                                          |
-| `--response-budget <n>`    | `20000`        | Maximum response size in characters, 1000 to 1000000.                                                      |
-| `--allow-tables <list>`    | (all)          | When set, only these tables may be used.                                                                   |
-| `--deny-tables <list>`     | defaults below | Tables that may never be used. Deny wins over allow.                                                       |
-| `--deny-columns <list>`    | defaults below | Column patterns with `*` wildcards, optionally qualified with a table: `*password*`, `systemuser.*phone*`. |
-| `--no-default-deny`        | off            | Drops the default deny lists; explicitly listed denials stay.                                              |
+| Option                      | Default        | Meaning                                                                                                    |
+| --------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------- |
+| `--profile <name>`          | (required)     | Connection profile.                                                                                        |
+| `--toolsets <list>`         | `data`         | Enabled toolsets: `data`, `metadata`, `dev`. `dev` has no tools yet.                                       |
+| `--allow-write`             | off            | Registers write tools (none exist yet) and opens a write-capable session.                                  |
+| `--allow-production-write`  | off            | Required in addition for profiles with `environmentType: prod`; otherwise the connection guard refuses.    |
+| `--row-limit <n>`           | `50`           | Maximum rows per call, 1 to 5000.                                                                          |
+| `--response-budget <n>`     | `20000`        | Maximum response size in characters, 1000 to 1000000.                                                      |
+| `--allow-tables <list>`     | (all)          | When set, only these tables may be used.                                                                   |
+| `--deny-tables <list>`      | defaults below | Tables that may never be used. Deny wins over allow.                                                       |
+| `--deny-columns <list>`     | defaults below | Column patterns with `*` wildcards, optionally qualified with a table: `*password*`, `systemuser.*phone*`. |
+| `--no-default-deny`         | off            | Drops the default deny lists; explicitly listed denials stay.                                              |
+| `--metadata-snapshot <dir>` | (live)         | Reads metadata from a snapshot folder in the generator format instead of the environment.                  |
+| `--metadata-ttl <seconds>`  | `900`          | How long cached metadata is used before it is refreshed, 0 to 86400.                                       |
+| `--metadata-disk-cache`     | off            | Also keeps the live metadata index in `$XDG_CACHE_HOME/d365tools/mcp-metadata/` (user-readable only).      |
+| `--no-query-validation`     | off            | Skips the metadata check of `retrieve` and `retrieve_multiple`.                                            |
 
 Default denied tables (free text that often carries prompt injection): `annotation`, `email`,
 `activitymimeattachment`, `post`, `postcomment`. Default denied columns: `*password*`, `*secret*`, `*token*`,
@@ -79,6 +83,13 @@ All tools are read-only (`readOnlyHint: true`). Their descriptions and input sch
 | `retrieve`          | `table`, `id`, `columns` (required, no "all columns"), `formattedValues`                                                  | 1          |
 | `retrieve_multiple` | compact query `table`, `columns`, `filter`, `filterType`, `orderBy`, `top` **or** `fetchXml`; `cursor`, `formattedValues` | 1 per call |
 | `whoami`            | none                                                                                                                      | 1          |
+| `describe_table`    | `table`, `columns` (filter), `includeOptions`, `includeRelationships`                                                     | 0 warm     |
+| `search_metadata`   | `query`, `table` (only its columns), `top` (default 10, at most 50)                                                       | 0 warm     |
+| `list_choices`      | `table` and `column`, **or** `optionSet`                                                                                  | 0 warm     |
+
+`retrieve`, `retrieve_multiple` and `whoami` form the `data` toolset; `describe_table`, `search_metadata` and
+`list_choices` form the `metadata` toolset. Metadata tools are served from the metadata cache: with a cold
+cache a call costs at most one index load plus one table (or choice) load, with a warm cache none.
 
 Compact query example:
 
@@ -130,6 +141,68 @@ the error key (`McpErrorKeys`, English texts in `i18n/en.json`). Dataverse fault
 service protection limits become `mcp.dataverse.throttled` with a retry hint; unknown faults become
 `mcp.dataverse.failed` with the hexadecimal code. Original exception messages are never returned.
 
+## Metadata
+
+Metadata comes from the environment (live) or from a snapshot folder (`--metadata-snapshot`, the format of the
+generators, see ADR 0031). Live metadata is read with `RetrieveMetadataChanges` (an index of table and column
+names, display names and types), `RetrieveEntity` (one table) and `RetrieveOptionSet` (one global choice).
+The cache keeps everything for `--metadata-ttl` seconds; a refresh sends the last server version stamp and
+applies only what changed. Live metadata access is unverified (see above).
+
+`describe_table` returns, for example:
+
+```json
+{
+  "table": "account",
+  "displayName": "Account",
+  "entitySet": "accounts",
+  "primaryId": "accountid",
+  "primaryName": "name",
+  "columns": [
+    {
+      "name": "name",
+      "type": "string",
+      "displayName": "Account Name",
+      "required": "applicationRequired"
+    },
+    { "name": "createdon", "type": "dateTime", "displayName": "Created On", "readOnly": true },
+    {
+      "name": "primarycontactid",
+      "type": "lookup",
+      "displayName": "Primary Contact",
+      "targets": ["contact"]
+    }
+  ]
+}
+```
+
+Large tables are cut to the response budget (`truncated`, `omittedColumns`); ask for fewer `columns`.
+
+### Query pre-validation
+
+Before a data roundtrip, `retrieve` and `retrieve_multiple` check every table and column (also joins, orders
+and conditions) against the metadata, and that filter operators and values fit the column type (`like` on text
+only, no `gt` on lookups, numbers for numeric columns ...). A typo fails without any data roundtrip:
+
+```json
+{
+  "error": {
+    "code": "mcp.metadata.columnUnknownSuggest",
+    "message": "The column nmae does not exist in table account. Did you mean name? (mcp.metadata.columnUnknownSuggest)",
+    "suggestions": ["name"]
+  }
+}
+```
+
+With a snapshot, tables that are not in the snapshot count as unknown; use `--no-query-validation` if needed.
+
+### Schema resources
+
+With the `metadata` toolset the server offers MCP resources: `dataverse://schema` (the logical names of all
+allowed tables) and `dataverse://schema/<table>` (the `describe_table` description without choice values and
+relationships), listed through `resources/list` and the template `dataverse://schema/{table}`. Blocked tables
+do not exist as resources. Both are cut to the response budget.
+
 ## Safeguards
 
 Each is a small component with its own tests:
@@ -147,8 +220,8 @@ Each is a small component with its own tests:
 
 ## Not yet included
 
-Metadata toolset (`describe_entity`, `search_metadata`), the schema resource, the developer toolset, query
-validation against cached metadata, write tools with confirmation, and the hosted HTTP transport.
+The developer toolset, write tools with confirmation, and the hosted HTTP transport. Defaults and metadata
+decisions are recorded in ADR 0035.
 
 ## Dependencies
 

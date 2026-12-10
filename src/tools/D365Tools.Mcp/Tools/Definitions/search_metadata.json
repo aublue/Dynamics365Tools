@@ -1,0 +1,23 @@
+{
+  "name": "search_metadata",
+  "title": "Search Dataverse tables and columns",
+  "description": "Fuzzy search over logical and display names of tables and columns, for example 'priority' or 'acount'. Returns the best matches first with a score from 0 (poor) to 1 (exact); column matches name their table and type. Use it to find the exact logical name instead of guessing, then describe_table for details.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "query": { "type": "string", "description": "Part of a logical or display name." },
+      "table": {
+        "type": "string",
+        "description": "Only search the columns of this table (logical name). Default: all tables and their columns."
+      },
+      "top": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Number of matches. Default 10."
+      }
+    },
+    "required": ["query"],
+    "additionalProperties": false
+  }
+}

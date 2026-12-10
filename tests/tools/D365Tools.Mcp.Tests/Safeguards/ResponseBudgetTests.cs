@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 using System;
+using System.Linq;
 using System.Text.Json.Nodes;
 using D365Tools.Mcp.Safeguards;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -46,6 +47,38 @@ public sealed class ResponseBudgetTests
     public void Fit_NoRecords_ReturnsZero()
     {
         Assert.AreEqual(0, new ResponseBudget(10).Fit([], 100));
+    }
+
+    [TestMethod]
+    public void Shape_TakesFewerItemsUntilTheWholeResponseFits()
+    {
+        var budget = new ResponseBudget(40);
+        JsonObject Build(int count) => new() { ["items"] = new JsonArray([.. Records[..count].Select(record => record.DeepClone())]) };
+
+        var (payload, taken) = budget.Shape(Records, Build, 0);
+
+        Assert.AreEqual(2, taken);
+        Assert.AreEqual(2, payload["items"]!.AsArray().Count);
+    }
+
+    [TestMethod]
+    public void Shape_StopsAtTheMinimumEvenWhenTheEnvelopeIsTooLarge()
+    {
+        var budget = new ResponseBudget(10);
+        var sizes = new System.Collections.Generic.List<int>();
+        JsonObject Build(int count)
+        {
+            sizes.Add(count);
+            return new JsonObject { ["envelope"] = new string('x', 50) };
+        }
+
+        var (_, taken) = budget.Shape(Records, Build, 0);
+        var (_, kept) = budget.Shape(Records, Build, 1);
+
+        Assert.AreEqual(0, taken);
+        Assert.AreEqual(1, kept);
+        Assert.IsTrue(sizes.TrueForAll(size => size >= 0));
+        Assert.ThrowsExactly<ArgumentNullException>(() => budget.Shape(Records, null!, 0));
     }
 
     [TestMethod]

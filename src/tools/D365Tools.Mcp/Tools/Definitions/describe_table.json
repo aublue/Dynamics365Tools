@@ -1,0 +1,30 @@
+{
+  "name": "describe_table",
+  "title": "Describe a Dataverse table",
+  "description": "Returns the compact schema of one table: primary id and name column, entity set, and its columns with logical name, type, display name, required level, read-only flag, lookup targets and global choice name, plus alternate keys. Use it before querying to get exact logical names. Limit the size with columns; add choice values with includeOptions and relationships with includeRelationships. Large tables may be cut to the response budget (truncated, omittedColumns).",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "type": "string",
+        "description": "Logical name of the table, for example account."
+      },
+      "columns": {
+        "type": "array",
+        "items": { "type": "string" },
+        "minItems": 1,
+        "description": "Only describe these columns (logical names). Default: all columns."
+      },
+      "includeOptions": {
+        "type": "boolean",
+        "description": "Adds the values and labels of choice columns. Default false."
+      },
+      "includeRelationships": {
+        "type": "boolean",
+        "description": "Adds one-to-many, many-to-one and many-to-many relationships. Default false."
+      }
+    },
+    "required": ["table"],
+    "additionalProperties": false
+  }
+}

@@ -36,6 +36,9 @@ internal sealed class FetchQuery
     /// <summary>Gets the logical name of the root table.</summary>
     public string Table { get; }
 
+    /// <summary>Gets the checked <c>fetch</c> element; read it, never change it.</summary>
+    public XElement Definition => _fetch;
+
     /// <summary>Gets a value indicating whether the query has a <c>top</c> limit (which excludes paging).</summary>
     public bool HasTop => _fetch.Attribute("top") is not null;
 

@@ -10,6 +10,7 @@ using D365Tools.Connection.Platform;
 using D365Tools.Connection.Profiles;
 using D365Tools.Mcp.Configuration;
 using D365Tools.Mcp.Errors;
+using D365Tools.Mcp.Metadata;
 using D365Tools.Mcp.Safeguards;
 using D365Tools.Mcp.Server;
 using D365Tools.Runtime.Errors;
@@ -36,6 +37,7 @@ public sealed class McpHost
     private readonly ILoggerFactory _loggers;
     private readonly IAuditSink _audit;
     private readonly TextWriter _error;
+    private readonly string? _cacheDirectory;
 
     /// <summary>Creates the host.</summary>
     /// <param name="profiles">The profile store.</param>
@@ -43,13 +45,16 @@ public sealed class McpHost
     /// <param name="loggers">Creates loggers (writing to standard error).</param>
     /// <param name="audit">Receives the audit entries.</param>
     /// <param name="error">Receives startup errors.</param>
+    /// <param name="cacheDirectory">The cache directory for the optional metadata disk cache; null disables it.</param>
     public McpHost(
         IConnectionProfileStore profiles,
         IDataverseConnectionFactory connections,
         ILoggerFactory loggers,
         IAuditSink audit,
-        TextWriter error)
+        TextWriter error,
+        string? cacheDirectory = null)
     {
+        _cacheDirectory = cacheDirectory;
         _profiles = profiles ?? throw new ArgumentNullException(nameof(profiles));
         _connections = connections ?? throw new ArgumentNullException(nameof(connections));
         _loggers = loggers ?? throw new ArgumentNullException(nameof(loggers));
@@ -93,11 +98,12 @@ public sealed class McpHost
         CancellationToken cancellationToken)
     {
         McpSettings settings;
+        ConnectionProfile profile;
         DataverseConnection connection;
         try
         {
             settings = SettingsParser.Parse(args, environment);
-            var profile = await _profiles.GetAsync(settings.ProfileName, cancellationToken);
+            profile = await _profiles.GetAsync(settings.ProfileName, cancellationToken);
             var request = new ConnectionRequest(settings.AllowWrite, settings.AllowProductionWrite);
             connection = await _connections.ConnectAsync(profile, request, cancellationToken);
         }
@@ -108,9 +114,10 @@ public sealed class McpHost
         }
 
         using (connection)
+        using (var metadata = MetadataSetup.Create(settings, profile, _cacheDirectory, TimeProvider.System))
         {
             var logger = _loggers.CreateLogger(DataverseMcpServer.Name);
-            var options = DataverseMcpServer.CreateOptions(settings, connection, _audit, logger);
+            var options = DataverseMcpServer.CreateOptions(settings, connection, metadata, _audit, logger);
             var transport = new StreamServerTransport(input, output, DataverseMcpServer.Name, _loggers);
             await using var server = McpServer.Create(transport, options, _loggers);
             await server.RunAsync(cancellationToken);

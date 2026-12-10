@@ -54,6 +54,39 @@ public static class McpErrorKeys
     /// <summary>The paging cursor cannot be read.</summary>
     public static readonly TranslationKey CursorInvalid = new("mcp.query.cursorInvalid");
 
+    /// <summary>A filter operator does not fit the column type. Placeholders: <c>{operator}</c>, <c>{column}</c>, <c>{type}</c>.</summary>
+    public static readonly TranslationKey OperatorTypeMismatch = new("mcp.query.operatorTypeMismatch");
+
+    /// <summary>A filter value does not fit the column type. Placeholders: <c>{column}</c>, <c>{type}</c>.</summary>
+    public static readonly TranslationKey ValueTypeMismatch = new("mcp.query.valueTypeMismatch");
+
+    /// <summary>The table is not in the metadata. Placeholder: <c>{table}</c>.</summary>
+    public static readonly TranslationKey TableUnknown = new("mcp.metadata.tableUnknown");
+
+    /// <summary>The table is not in the metadata; similar names exist. Placeholders: <c>{table}</c>, <c>{suggestions}</c>.</summary>
+    public static readonly TranslationKey TableUnknownWithSuggestions = new("mcp.metadata.tableUnknownSuggest");
+
+    /// <summary>The column is not in the metadata of the table. Placeholders: <c>{table}</c>, <c>{column}</c>.</summary>
+    public static readonly TranslationKey ColumnUnknown = new("mcp.metadata.columnUnknown");
+
+    /// <summary>
+    /// The column is not in the metadata of the table; similar names exist. Placeholders: <c>{table}</c>,
+    /// <c>{column}</c>, <c>{suggestions}</c>.
+    /// </summary>
+    public static readonly TranslationKey ColumnUnknownWithSuggestions = new("mcp.metadata.columnUnknownSuggest");
+
+    /// <summary>The column has no choice values. Placeholders: <c>{table}</c>, <c>{column}</c>.</summary>
+    public static readonly TranslationKey NotAChoice = new("mcp.metadata.notChoice");
+
+    /// <summary>The global choice does not exist. Placeholder: <c>{name}</c>.</summary>
+    public static readonly TranslationKey ChoiceSetUnknown = new("mcp.metadata.choiceSetUnknown");
+
+    /// <summary>A metadata snapshot file is missing or invalid. Placeholder: <c>{path}</c>.</summary>
+    public static readonly TranslationKey MetadataSnapshotInvalid = new("mcp.metadata.snapshotInvalid");
+
+    /// <summary>A resource does not exist or is blocked. Placeholder: <c>{uri}</c>.</summary>
+    public static readonly TranslationKey ResourceUnknown = new("mcp.resource.unknown");
+
     /// <summary>Dataverse service protection limits were hit. Placeholder: <c>{seconds}</c>.</summary>
     public static readonly TranslationKey Throttled = new("mcp.dataverse.throttled");
 

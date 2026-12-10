@@ -7,6 +7,8 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="D365Tools.Generators.Tests" />
+    <!-- The MCP server reads snapshots with the same JSON settings. -->
+    <InternalsVisibleTo Include="D365Tools.Mcp" />
   </ItemGroup>
 
 </Project>

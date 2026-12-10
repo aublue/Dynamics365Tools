@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Threading.Tasks;
 using D365Tools.Connection.Dataverse;
 using D365Tools.Mcp.Configuration;
+using D365Tools.Mcp.Metadata;
 using D365Tools.Mcp.Safeguards;
 using D365Tools.Mcp.Tools;
 using Microsoft.Extensions.Logging;
@@ -31,30 +32,42 @@ public static class DataverseMcpServer
     /// <summary>Creates the options.</summary>
     /// <param name="settings">The settings.</param>
     /// <param name="connection">The Dataverse connection.</param>
+    /// <param name="metadata">The metadata cache of the connection.</param>
     /// <param name="audit">Receives one audit entry per tool call.</param>
     /// <param name="logger">Receives redacted diagnostics.</param>
     /// <returns>The options for <see cref="McpServer.Create"/>.</returns>
-    public static McpServerOptions CreateOptions(
+    internal static McpServerOptions CreateOptions(
         McpSettings settings,
         DataverseConnection connection,
+        MetadataCache metadata,
         IAuditSink audit,
         ILogger logger)
     {
-        var dispatcher = new ToolDispatcher(AllTools(), connection, settings, audit, logger, TimeProvider.System);
+        var dispatcher = new ToolDispatcher(AllTools(), connection, settings, metadata, audit, logger, TimeProvider.System);
+        var handlers = new McpServerHandlers
+        {
+            ListToolsHandler = (_, _) => ValueTask.FromResult(dispatcher.List()),
+            CallToolHandler = (request, cancellationToken) =>
+                dispatcher.CallAsync(request.Params!.Name, request.Params.Arguments, cancellationToken),
+        };
+        if (settings.Toolsets.Contains(Toolset.Metadata))
+        {
+            var resources = new SchemaResources(connection, settings, metadata);
+            handlers.ListResourceTemplatesHandler = (_, _) => ValueTask.FromResult(SchemaResources.Templates());
+            handlers.ListResourcesHandler = (_, cancellationToken) => resources.ListAsync(cancellationToken);
+            handlers.ReadResourceHandler = (request, cancellationToken) => resources.ReadAsync(request.Params!.Uri, cancellationToken);
+        }
+
         return new McpServerOptions
         {
             ServerInfo = new Implementation { Name = Name, Version = Version() },
             ServerInstructions = Instructions,
-            Handlers = new McpServerHandlers
-            {
-                ListToolsHandler = (_, _) => ValueTask.FromResult(dispatcher.List()),
-                CallToolHandler = (request, cancellationToken) =>
-                    dispatcher.CallAsync(request.Params!.Name, request.Params.Arguments, cancellationToken),
-            },
+            Handlers = handlers,
         };
     }
 
-    internal static IEnumerable<IMcpTool> AllTools() => [new RetrieveTool(), new RetrieveMultipleTool(), new WhoAmITool()];
+    internal static IEnumerable<IMcpTool> AllTools() =>
+        [new RetrieveTool(), new RetrieveMultipleTool(), new WhoAmITool(), new DescribeTableTool(), new SearchMetadataTool(), new ListChoicesTool()];
 
     private static string Version() =>
         typeof(DataverseMcpServer).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;

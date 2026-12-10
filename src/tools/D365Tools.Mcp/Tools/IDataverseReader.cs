@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.Crm.Sdk.Messages;
 using Microsoft.PowerPlatform.Dataverse.Client;
 using Microsoft.Xrm.Sdk;
+using Microsoft.Xrm.Sdk.Messages;
 using Microsoft.Xrm.Sdk.Query;
 
 namespace D365Tools.Mcp.Tools;
@@ -24,6 +25,15 @@ internal interface IDataverseReader
 
     /// <summary>Identifies the signed-in user.</summary>
     Task<WhoAmIResponse> WhoAmIAsync(CancellationToken cancellationToken);
+
+    /// <summary>Retrieves table metadata, or what changed since a version stamp.</summary>
+    Task<OrganizationResponse> RetrieveMetadataChangesAsync(RetrieveMetadataChangesRequest request, CancellationToken cancellationToken);
+
+    /// <summary>Retrieves the metadata of one table.</summary>
+    Task<OrganizationResponse> RetrieveEntityAsync(RetrieveEntityRequest request, CancellationToken cancellationToken);
+
+    /// <summary>Retrieves a global choice.</summary>
+    Task<OrganizationResponse> RetrieveOptionSetAsync(RetrieveOptionSetRequest request, CancellationToken cancellationToken);
 }
 
 /// <summary>Counts roundtrips; one instance per tool call.</summary>
@@ -57,5 +67,20 @@ internal sealed class OrganizationServiceReader : IDataverseReader
         // The client may return the typed response or a plain one; the results carry the same values.
         var response = await _service.ExecuteAsync(new WhoAmIRequest(), cancellationToken);
         return new WhoAmIResponse { Results = response.Results };
+    }
+
+    public Task<OrganizationResponse> RetrieveMetadataChangesAsync(RetrieveMetadataChangesRequest request, CancellationToken cancellationToken) =>
+        ExecuteAsync(request, cancellationToken);
+
+    public Task<OrganizationResponse> RetrieveEntityAsync(RetrieveEntityRequest request, CancellationToken cancellationToken) =>
+        ExecuteAsync(request, cancellationToken);
+
+    public Task<OrganizationResponse> RetrieveOptionSetAsync(RetrieveOptionSetRequest request, CancellationToken cancellationToken) =>
+        ExecuteAsync(request, cancellationToken);
+
+    private Task<OrganizationResponse> ExecuteAsync(OrganizationRequest request, CancellationToken cancellationToken)
+    {
+        Interlocked.Increment(ref _roundtrips);
+        return _service.ExecuteAsync(request, cancellationToken);
     }
 }
