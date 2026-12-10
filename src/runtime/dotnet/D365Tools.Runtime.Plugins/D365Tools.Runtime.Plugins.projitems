@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-License-Identifier: MIT
+  Shared items of the plug-in runtime. A plug-in project imports this file:
+    <Import Project="path/to/D365Tools.Runtime.Plugins.projitems" Label="Shared" />
+  It must reference the Xrm SDK of its target framework (net462: Microsoft.CrmSdk.CoreAssemblies) and
+  D365Tools.Runtime.Errors. The sources use no reflection and no packages beyond the SDK.
+-->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <HasSharedItems>true</HasSharedItems>
+    <SharedGUID>5d0c6f0e-6a3b-4c1e-9a52-2f7f3c1b8d41</SharedGUID>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <Import_RootNamespace>D365Tools.Runtime.Plugins</Import_RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)CompositeTranslationCatalog.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ContextExpectation.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ContextExpectationExtensions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)IPluginLog.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)LanguageTags.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)LogProperty.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PluginBase.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PluginContextExtensions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PluginErrorMapper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PluginExecution.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PluginImages.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PluginLog.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PluginMessage.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PluginMode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PluginServices.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PluginStage.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PluginTextCatalog.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PluginTextKeys.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)RowConverter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)UserSettingsLanguageProvider.cs" />
+  </ItemGroup>
+</Project>

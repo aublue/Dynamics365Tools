@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Thin project around the shared items in D365Tools.Runtime.Plugins.projitems. Plug-in projects do not reference
+    this project: they import the .projitems file, so the runtime is compiled into the plug-in assembly (see
+    docs/adr/0037). This project compiles the same sources for net462 (plug-in SDK) and net11.0 (Dataverse client),
+    so both flavours are built in CI, tested and packaged. Never both SDK flavours in one target framework.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net462;net11.0</TargetFrameworks>
+    <RootNamespace>D365Tools.Runtime.Plugins</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageId>D365Tools.Runtime.Plugins</PackageId>
+    <Description>Plug-in base with fluent execution-context checks and typed accessors for Dataverse plug-ins.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
+    <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != 'net462'">
+    <PackageReference Include="Microsoft.PowerPlatform.Dataverse.Client" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\D365Tools.Runtime.Errors\D365Tools.Runtime.Errors.csproj" />
+  </ItemGroup>
+
+  <Import Project="D365Tools.Runtime.Plugins.projitems" Label="Shared" />
+
+</Project>

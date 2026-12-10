@@ -51,20 +51,45 @@ A toolkit for professional development with **Dynamics 365 / Microsoft Dataverse
 ### Plug-ins
 
 ```csharp
-context.Expect()
-    .Message(PluginMessage.Update)
-    .Stage(PluginStage.PreOperation)
-    .Mode(PluginMode.Synchronous)
-    .Entity<Account>()
-    .NotReentrant()
-    .HasPreImage(AccountImages.PreImage)
-    .Validate();
+public sealed class AccountPlugin : PluginBase
+{
+    protected override void Execute(PluginExecution execution)
+    {
+        var context = execution.Context;
+        context.Expect()
+            .Message(PluginMessage.Update)
+            .Stage(PluginStage.PreOperation)
+            .Mode(PluginMode.Synchronous)
+            .Entity<Account>()
+            .NotReentrant()
+            .HasPreImage(AccountImages.PreImage)
+            .Validate();
 
-Account target = context.GetTarget<Account>();
-Account pre    = context.GetPreImage<Account>();
+        Account target = context.GetTarget<Account>();
+        Account pre    = context.GetPreImage<Account>();
+    }
+}
 ```
 
-- Compiled for `net462` (Dataverse) and `net11.0` (tests on Linux).
+A wrong registration (message, stage, mode, table, target, images) throws a translatable error. Conditions such as
+`ChangedAny`, `ChangedAll`, `MaxDepth` and `NotReentrant` end the plug-in silently when checked with `ShouldRun()`:
+
+```csharp
+if (!context.Expect().Entity<Account>().ChangedAny(Account.Fields.Name).ShouldRun())
+{
+    return;
+}
+
+Account merged = context.GetMerged<Account>();       // pre-image overlaid with the target, no round trip
+execution.AsUser().Update(new Account { Id = merged.Id, Description = merged.Name });
+```
+
+- Compiled for `net462` (Dataverse) and `net11.0` (tests on Linux). The runtime is compiled into each plug-in
+  assembly through a shared project (`D365Tools.Runtime.Plugins.projitems`).
+- Per-execution composition root (`ConfigureServices`), organization services only for an explicit identity
+  (`AsUser()`, `AsInitiatingUser()`, `AsSystem()`), structured tracing.
+- Errors reach the user as translated text with the error code, in the user's language; unexpected exceptions
+  show a generic message with the correlation id and go to the trace log.
 - Registration as code. Deployment exclusively through the managed solution.
 
 ### Form scripts
