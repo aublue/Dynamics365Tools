@@ -145,7 +145,6 @@ export function createValidationBundleConfig(options: ValidationBundleOptions): 
       workerChunkLoading: false,
     },
     module: {
-      parser: { javascript: { dynamicImportMode: "eager" } },
       rules: [
         {
           test: /\.ts$/,

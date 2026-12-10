@@ -85,17 +85,22 @@ describe("configuration", () => {
 });
 
 describe("production build", () => {
-  it("inlines dynamic imports instead of loading chunks", async () => {
+  it("keeps dynamic imports in the one script", async () => {
     const root = project({
       "validation/validation.rules.entry.ts": `${ENTRY_SOURCE}
-export const later = (): Promise<unknown> => import("./account.rules.ts");
+export const later = (): Promise<unknown> => import("./later.ts");
 `,
+      "validation/later.ts": "export const late = 1;\n",
     });
 
     const stats = await build(createValidationBundleConfig(options(root)));
 
     expect(errorMessages(stats)).toEqual([]);
     expect(readdirSync(join(root, "out"))).toEqual([VALIDATION_BUNDLE_FILE]);
+    const api = load(read(root, "out", VALIDATION_BUNDLE_FILE))[VALIDATION_GLOBAL] as {
+      later(): Promise<{ late: number }>;
+    };
+    await expect(api.later()).resolves.toEqual(expect.objectContaining({ late: 1 }));
   });
 
   it("produces one minified script that assigns the API to the global", async () => {
