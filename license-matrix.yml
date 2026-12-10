@@ -127,14 +127,34 @@ exceptions:
     license: LicenseRef-MS-PAC
     justification: Proprietary Microsoft tool (pac), used for development only and never shipped.
   - ecosystem: nuget
+    package: Microsoft.NETCore.Platforms
+    license: MIT
+    justification: Declares only a license URL; the linked repository license (corefx/dotnet runtime) is MIT. Pulled in by the Roslyn analyzer packages for netstandard2.0 and by the analyzer test framework; not redistributed in our source.
+  - ecosystem: nuget
+    package: Microsoft.VisualStudio.Validation
+    license: MIT
+    justification: Declares only a license URL; the linked repository license (microsoft/vs-validation) is MIT. Pulled in by the Roslyn analyzer packages for netstandard2.0 and by the analyzer test framework; not redistributed in our source.
+  - ecosystem: nuget
+    package: NETStandard.Library
+    license: MIT
+    justification: Declares only a license URL; the linked repository license (dotnet/standard) is MIT. Pulled in by the Roslyn analyzer packages for netstandard2.0 and by the analyzer test framework; not redistributed in our source.
+  - ecosystem: nuget
     package: System.Buffers
     license: MIT
-    justification: Declares only a license URL (dotnet/corefx LICENSE.TXT, MIT; the package ships that file). Transitive dependency of Microsoft.CrmSdk.CoreAssemblies on net462.
+    justification: Declares only a license URL; the linked repository license (corefx) is MIT. Pulled in by the Roslyn analyzer packages for netstandard2.0 and by the analyzer test framework; not redistributed in our source.
+  - ecosystem: nuget
+    package: System.ComponentModel.Composition
+    license: MIT
+    justification: Declares only a license URL; the linked repository license (corefx) is MIT. Pulled in by the Roslyn analyzer packages for netstandard2.0 and by the analyzer test framework; not redistributed in our source.
   - ecosystem: nuget
     package: System.Memory
     license: MIT
-    justification: Declares only a license URL (dotnet/corefx LICENSE.TXT, MIT; the package ships that file). Transitive dependency of Microsoft.CrmSdk.CoreAssemblies on net462.
+    justification: Declares only a license URL; the linked repository license (corefx) is MIT. Pulled in by the Roslyn analyzer packages for netstandard2.0 and by the analyzer test framework; not redistributed in our source.
   - ecosystem: nuget
     package: System.Numerics.Vectors
     license: MIT
-    justification: Declares only a license URL (dotnet/corefx LICENSE.TXT, MIT; the package ships that file). Transitive dependency of Microsoft.CrmSdk.CoreAssemblies on net462.
+    justification: Declares only a license URL; the linked repository license (corefx) is MIT. Pulled in by the Roslyn analyzer packages for netstandard2.0 and by the analyzer test framework; not redistributed in our source.
+  - ecosystem: nuget
+    package: System.Security.Permissions
+    license: MIT
+    justification: Declares only a license URL; the linked repository license (corefx) is MIT. Pulled in by the Roslyn analyzer packages for netstandard2.0 and by the analyzer test framework; not redistributed in our source.
