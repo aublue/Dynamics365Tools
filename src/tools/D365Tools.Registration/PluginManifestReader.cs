@@ -2,7 +2,6 @@
 
 using System;
 using System.IO;
-using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using D365Tools.Runtime.Errors;
@@ -28,7 +27,7 @@ public static class PluginManifestReader
             throw new D365Exception(RegistrationErrorKeys.AssemblyNotFound, new TranslationArgument("path", assemblyPath));
         }
 
-        using var context = new MetadataLoadContext(new PathAssemblyResolver(CandidatePaths(path)), typeof(object).Assembly.GetName().Name);
+        using var context = new MetadataLoadContext(new PathAssemblyResolver(FrameworkPaths()), typeof(object).Assembly.GetName().Name);
         try
         {
             return ManifestBuilder.Build(context.LoadFromAssemblyPath(path));
@@ -41,9 +40,10 @@ public static class PluginManifestReader
         }
     }
 
-    /// <summary>The runtime's own assemblies (they forward the .NET Framework names) and the assemblies next to the plug-in.</summary>
-    private static string[] CandidatePaths(string path) =>
-        Directory.GetFiles(RuntimeEnvironment.GetRuntimeDirectory(), "*.dll")
-            .Concat(Directory.GetFiles(Path.GetDirectoryName(path)!, "*.dll"))
-            .ToArray();
+    /// <summary>
+    /// The runtime's own assemblies, which forward the .NET Framework names. Other references (for example the SDK)
+    /// are not needed: the registration attributes and their enums are compiled into the plug-in assembly, and
+    /// attributes from unresolved assemblies are skipped.
+    /// </summary>
+    private static string[] FrameworkPaths() => Directory.GetFiles(RuntimeEnvironment.GetRuntimeDirectory(), "*.dll");
 }

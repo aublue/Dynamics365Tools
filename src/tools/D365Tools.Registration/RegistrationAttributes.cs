@@ -103,6 +103,7 @@ internal sealed class RegistrationAttributes
             return attribute.AttributeType.FullName;
         }
         catch (FileNotFoundException)
+        // Stryker disable once Block : without the block the method returns the default value, which is the same null.
         {
             // The attribute comes from a reference that is not next to the assembly (for example the SDK);
             // registration attributes are compiled into the plug-in assembly and always resolve.

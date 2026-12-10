@@ -153,6 +153,23 @@ public sealed class StepTableAnalyzerTests
             Registration.Expect("D365T010", "Update"));
 
     [TestMethod]
+    [DataRow("Assign")]
+    [DataRow("Create")]
+    [DataRow("Delete")]
+    [DataRow("GrantAccess")]
+    [DataRow("Merge")]
+    [DataRow("ModifyAccess")]
+    [DataRow("Retrieve")]
+    [DataRow("RetrieveMultiple")]
+    [DataRow("RevokeAccess")]
+    [DataRow("SetState")]
+    [DataRow("SetStateDynamicEntity")]
+    [DataRow("Update")]
+    [DataRow("Upsert")]
+    public Task EveryTableBoundMessage_NeedsATable(string message) =>
+        Registration.Verify<StepTableAnalyzer>("[{|D365T010:PluginStep(\"" + message + "\", PluginStage.PostOperation)|}]");
+
+    [TestMethod]
     public Task EmptyTable_Reported() =>
         Registration.Verify<StepTableAnalyzer>("""[{|D365T010:PluginStep(PluginMessage.SetState, "", PluginStage.PostOperation)|}]""");
 

@@ -124,6 +124,7 @@ describe("full pipeline commands", () => {
     await writeFile(join(root, "tests", "A.Tests", "A.Tests.csproj.bak"), "x");
     await mkdir(join(root, "src", "Other"), { recursive: true });
     await writeFile(join(root, "src", "Other", "Other.csproj"), "<Project/>");
+    await writeFile(join(root, "src", "Other", "Outside.Tests.csproj"), "<Project/>");
     expect((await findTestProjects(root)).map((p) => p.name)).toEqual([
       "A.Tests",
       "B.Tests",

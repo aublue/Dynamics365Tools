@@ -190,9 +190,9 @@ public sealed class ManifestReaderTests : IDisposable
     {
         var manifest = Read("""
             [CustomApi("acme_A", IsFunction = true, IsPrivate = true, ExecutePrivilegeName = "prvA", BindingType = CustomApiBindingType.EntityCollection, AllowedStepType = CustomApiStepType.SyncAndAsync)]
-            public sealed class A { }
+            public sealed class Z { }
             [CustomApi("acme_B")]
-            public sealed class B { }
+            public sealed class Y { }
             """);
 
         var first = manifest.CustomApis[0];
@@ -222,7 +222,7 @@ public sealed class ManifestReaderTests : IDisposable
 
         Assert.AreEqual("registration.step.duplicate", exception.ErrorCode);
         Assert.AreEqual("Twice", Argument(exception, "type"));
-        StringAssert.StartsWith(Argument(exception, "step"), "first", StringComparison.Ordinal);
+        Assert.AreEqual("second", Argument(exception, "step"));
     }
 
     [TestMethod]

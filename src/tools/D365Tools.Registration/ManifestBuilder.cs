@@ -115,7 +115,7 @@ internal static class StepBuilder
     {
         var name = values.String("name") ?? string.Empty;
         return new ImageEntry(
-            DeterministicId.Create("image:" + stepId.ToString("D") + "/" + name),
+            DeterministicId.Create("image:" + stepId + "/" + name),
             name,
             name,
             PlatformNames.Name(PlatformNames.ImageTypes, values.Int("type", 0), typeName, "Type"),
@@ -140,13 +140,13 @@ internal static class StepBuilder
 
     private static void CheckDuplicates(string typeName, List<(StepEntry Entry, int Stage, string? DeclaredName)> steps)
     {
-        var duplicate = steps.GroupBy(step => step.Entry.Id).FirstOrDefault(group => group.Count() > 1);
-        if (duplicate != null)
+        var seen = new HashSet<Guid>();
+        foreach (var step in steps.Where(step => !seen.Add(step.Entry.Id)))
         {
             throw new D365Exception(
                 RegistrationErrorKeys.StepDuplicate,
                 new TranslationArgument("type", typeName),
-                new TranslationArgument("step", duplicate.First().Entry.Name));
+                new TranslationArgument("step", step.Entry.Name));
         }
     }
 }

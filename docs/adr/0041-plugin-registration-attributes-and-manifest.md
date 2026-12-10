@@ -33,9 +33,9 @@ left for later.
   images name a declared step and list columns; registration attributes only on `IPlugin` classes. Attributes are
   matched by full name, because each plug-in compiles its own copy.
 - **`dvt plugin manifest <assembly> [--out file] [--check]`** (AGPL, `D365Tools.Registration`) loads the assembly into
-  a `MetadataLoadContext` (resolver: the .NET runtime directory, which forwards the .NET Framework names, and the
-  directory of the assembly). No plug-in code runs. Attributes from assemblies that cannot be resolved are skipped;
-  the registration attributes always resolve because they live in the plug-in assembly.
+  a `MetadataLoadContext` whose resolver knows only the .NET runtime directory, which forwards the .NET Framework
+  names. No plug-in code runs. Attributes from other assemblies (for example the SDK) are skipped; the registration
+  attributes always resolve because they live in the plug-in assembly.
 - **Manifest format** (`schemas/plugin-registration.schema.json`, format version 1): assembly (name, fixed assembly
   version, culture, public key token), plug-in types with steps and images, custom APIs with parameters. Enum values
   are camelCase names; absent values are left out. Every list is sorted (types by name; steps by message, table and
