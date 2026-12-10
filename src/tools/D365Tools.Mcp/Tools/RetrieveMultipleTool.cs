@@ -57,15 +57,24 @@ internal sealed class RetrieveMultipleTool : IMcpTool
         PagingCursor? next,
         ResponseBudget budget)
     {
-        var records = formatted.Select(record => (JsonNode)record.Record).ToList();
-        // The reserve holds both possible cursors, so the response fits whichever one is sent.
-        var reserve = Envelope(table, [], new PagingCursor(position.Page, position.Cookie, position.PageSize, position.PageSize), truncated: true);
-        reserve["next"] = next?.Encode();
-        var taken = budget.Fit(records, McpJson.Text(reserve).Length);
-        var budgetCut = taken < records.Count;
+        // Records that fit on their own, then fewer until the whole response (with its cursor) fits.
+        var taken = budget.Fit([.. formatted.Select(record => (JsonNode)record.Record)], 0);
+        var shaped = Build(table, formatted, position, next, taken);
+        while (!budget.Allows(McpJson.Text(shaped.Payload).Length) && taken > 1)
+        {
+            taken--;
+            shaped = Build(table, formatted, position, next, taken);
+        }
+
+        return shaped;
+    }
+
+    private static ToolResult Build(string table, List<FormattedRecord> formatted, PagePosition position, PagingCursor? next, int taken)
+    {
+        var budgetCut = taken < formatted.Count;
         var cursor = budgetCut ? new PagingCursor(position.Page, position.Cookie, position.Skip + taken, position.PageSize) : next;
         var truncated = budgetCut || formatted.Take(taken).Any(record => record.Truncated);
-        var payload = Envelope(table, [.. records.Take(taken)], cursor, truncated);
+        var payload = Envelope(table, [.. formatted.Take(taken).Select(record => record.Record.DeepClone())], cursor, truncated);
         return new ToolResult(payload, table, taken, truncated);
     }
 

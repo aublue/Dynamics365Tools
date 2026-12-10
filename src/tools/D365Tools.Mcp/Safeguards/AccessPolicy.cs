@@ -112,10 +112,10 @@ public sealed class AccessPolicy
 
         public static ColumnPattern Parse(string pattern)
         {
-            var dot = pattern.IndexOf('.', StringComparison.Ordinal);
-            return dot < 0
-                ? new ColumnPattern(null, Glob(pattern))
-                : new ColumnPattern(Glob(pattern[..dot]), Glob(pattern[(dot + 1)..]));
+            var parts = pattern.Split('.', 2);
+            return parts.Length == 1
+                ? new ColumnPattern(null, Glob(parts[0]))
+                : new ColumnPattern(Glob(parts[0]), Glob(parts[1]));
         }
 
         public bool Matches(string table, string column) =>

@@ -34,6 +34,15 @@ public sealed class ResponseBudgetTests
     }
 
     [TestMethod]
+    [DataRow(99, true)]
+    [DataRow(100, true)]
+    [DataRow(101, false)]
+    public void Allows_IsInclusive(int length, bool expected)
+    {
+        Assert.AreEqual(expected, new ResponseBudget(100).Allows(length));
+    }
+
+    [TestMethod]
     public void Fit_NoRecords_ReturnsZero()
     {
         Assert.AreEqual(0, new ResponseBudget(10).Fit([], 100));

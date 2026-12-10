@@ -22,6 +22,11 @@ internal sealed class ResponseBudget
     /// <summary>Gets the budget in characters.</summary>
     public int Characters { get; }
 
+    /// <summary>Returns whether a response of the given size fits.</summary>
+    /// <param name="length">The size in characters.</param>
+    /// <returns><see langword="true"/> when it fits.</returns>
+    public bool Allows(int length) => length <= Characters;
+
     /// <summary>Returns how many of the records fit.</summary>
     /// <param name="records">The candidate records in output order.</param>
     /// <param name="envelopeLength">The size of the response without records.</param>
