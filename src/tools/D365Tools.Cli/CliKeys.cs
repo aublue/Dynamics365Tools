@@ -13,6 +13,14 @@ internal static class CliKeys
 
     public static readonly TranslationKey SignedIn = new("cli.login.signedIn");
 
+    public static readonly TranslationKey NewCreated = new("cli.new.created");
+
+    public static readonly TranslationKey NewEdited = new("cli.new.edited");
+
+    public static readonly TranslationKey NewWouldCreate = new("cli.new.wouldCreate");
+
+    public static readonly TranslationKey NewWouldEdit = new("cli.new.wouldEdit");
+
     public static readonly TranslationKey ManifestOutdated = new("cli.plugin.manifest.outdated");
 
     public static readonly TranslationKey ManifestUpToDate = new("cli.plugin.manifest.upToDate");

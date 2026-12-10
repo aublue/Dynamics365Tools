@@ -27,6 +27,7 @@
     <Project Path="src/tools/D365Tools.Mcp/D365Tools.Mcp.csproj" />
     <Project Path="src/tools/D365Tools.Mcp.Host/D365Tools.Mcp.Host.csproj" />
     <Project Path="src/tools/D365Tools.Registration/D365Tools.Registration.csproj" />
+    <Project Path="src/tools/D365Tools.Scaffolding/D365Tools.Scaffolding.csproj" />
   </Folder>
   <Folder Name="/templates/backend/">
     <Project Path="templates/dataverse-project/backend/Plugins/Plugins.csproj" />
@@ -58,5 +59,6 @@
     <Project Path="tests/tools/D365Tools.Solutions.Tests/D365Tools.Solutions.Tests.csproj" />
     <Project Path="tests/tools/D365Tools.Mcp.Tests/D365Tools.Mcp.Tests.csproj" />
     <Project Path="tests/tools/D365Tools.Registration.Tests/D365Tools.Registration.Tests.csproj" />
+    <Project Path="tests/tools/D365Tools.Scaffolding.Tests/D365Tools.Scaffolding.Tests.csproj" />
   </Folder>
 </Solution>

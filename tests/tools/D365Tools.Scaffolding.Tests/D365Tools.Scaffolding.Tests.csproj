@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>D365Tools.Scaffolding.Tests</RootNamespace>
+    <RunSettingsFilePath>$(MSBuildProjectDirectory)/coverage.runsettings</RunSettingsFilePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="MSTest.TestFramework" />
+    <PackageReference Include="MSTest.TestAdapter" />
+    <PackageReference Include="coverlet.collector" PrivateAssets="all" />
+    <!-- Compiles the scaffolded C# against the assemblies the template tests use. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\tools\D365Tools.Scaffolding\D365Tools.Scaffolding.csproj" />
+    <!-- The template's test project: built so that its output (plug-ins, runtime, test library) can be referenced. -->
+    <ProjectReference Include="..\..\..\templates\dataverse-project\backend\Plugins.Tests\Plugins.Tests.csproj"
+                      ReferenceOutputAssembly="false" OutputItemType="TemplateTestsAssembly" />
+  </ItemGroup>
+
+  <!-- Copies the output of the template's test project next to the tests. -->
+  <Target Name="CopyTemplateTests" AfterTargets="Build">
+    <PropertyGroup>
+      <_TemplateTestsDirectory>@(TemplateTestsAssembly->'%(RootDir)%(Directory)')</_TemplateTestsDirectory>
+    </PropertyGroup>
+    <ItemGroup>
+      <_TemplateTestsFiles Include="$(_TemplateTestsDirectory)*.dll" />
+    </ItemGroup>
+    <Error Condition="'@(_TemplateTestsFiles)' == ''" Text="The template test project was not built." />
+    <Copy SourceFiles="@(_TemplateTestsFiles)" DestinationFolder="$(OutDir)template-tests/" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

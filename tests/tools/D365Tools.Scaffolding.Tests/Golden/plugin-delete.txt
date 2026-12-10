@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: MIT
+
+using Acme.Model;
+using D365Tools.Runtime.Plugins;
+
+namespace Acme.Plugins;
+
+/// <summary>
+/// Handles Delete of account in the PreValidation stage.
+/// </summary>
+/// <remarks>
+/// The attribute is the registration source: <c>dvt plugin manifest</c> writes registration.json from it.
+/// </remarks>
+[PluginStep(
+    PluginMessage.Delete,
+    Account.EntityLogicalName,
+    PluginStage.PreValidation,
+    Name = "AccountPurge: delete")]
+public sealed class AccountPurgePlugin : ProjectPluginBase
+{
+    /// <inheritdoc />
+    protected override void Execute(PluginExecution execution)
+    {
+        var context = execution.Context;
+        context.Expect()
+            .Message(PluginMessage.Delete)
+            .Stage(PluginStage.PreValidation)
+            .Entity<Account>()
+            .HasTarget()
+            .Validate();
+
+        // Read the row with context.GetTargetReference(), report problems with
+        // throw new D365Exception(TextKeys...) and keep business rules in plain static classes.
+    }
+}

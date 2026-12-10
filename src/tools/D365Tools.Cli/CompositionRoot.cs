@@ -35,6 +35,8 @@ internal static class CompositionRoot
         services.AddSingleton<GenCommand>();
         services.AddSingleton<SolutionCommands>();
         services.AddSingleton<PluginCommand>();
+        services.AddSingleton<IWorkingDirectory, ProcessWorkingDirectory>();
+        services.AddSingleton<NewCommand>();
         services.AddSingleton<CommandTree>();
         configure?.Invoke(services);
         return services.BuildServiceProvider();

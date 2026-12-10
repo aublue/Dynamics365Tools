@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: MIT
+
+using System;
+using Microsoft.Xrm.Sdk;
+using Acme.Model;
+using D365Tools.Runtime.Plugins;
+using D365Tools.Testing;
+using D365Tools.Testing.Data;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using TestStage = D365Tools.Testing.PluginStage;
+
+namespace Acme.Plugins.Tests;
+
+[TestClass]
+public sealed class AccountPurgePluginTests
+{
+    private static PluginContextBuilder RegisteredStep()
+    {
+        return new PluginContextBuilder()
+            .Message(PluginMessage.Delete)
+            .Stage(TestStage.PreValidation)
+            .Target(new EntityReference(Account.EntityLogicalName, Guid.NewGuid()));
+    }
+
+    [TestMethod]
+    public void Execute_AtTheRegisteredStep_Succeeds()
+    {
+        var result = PluginRunner.Execute<AccountPurgePlugin>(RegisteredStep().Build(), new InMemoryOrganizationService());
+
+        result.ThrowIfFailed();
+    }
+
+    [TestMethod]
+    public void Execute_AtAnotherStage_IsRejected()
+    {
+        var context = RegisteredStep().Stage(TestStage.PreOperation).Build();
+
+        var result = PluginRunner.Execute<AccountPurgePlugin>(context, new InMemoryOrganizationService());
+
+        Assert.IsFalse(result.Succeeded);
+    }
+}

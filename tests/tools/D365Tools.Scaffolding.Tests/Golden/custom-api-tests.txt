@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: MIT
+
+using Acme.Model;
+using D365Tools.Testing;
+using D365Tools.Testing.Data;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace Acme.Plugins.Tests;
+
+[TestClass]
+public sealed class CalculateScorePluginTests
+{
+    private static PluginContextBuilder RegisteredApi()
+    {
+        return new PluginContextBuilder()
+            .Message(Acme_CalculateScoreRequest.MessageName)
+            .Configure(c => c.Stage = (int)D365Tools.Runtime.Plugins.PluginStage.MainOperation);
+    }
+
+    [TestMethod]
+    public void Execute_WithTheMessageOfTheApi_Succeeds()
+    {
+        var result = PluginRunner.Execute<CalculateScorePlugin>(RegisteredApi().Build(), new InMemoryOrganizationService());
+
+        result.ThrowIfFailed();
+    }
+
+    [TestMethod]
+    public void Execute_WithAnotherMessage_IsRejected()
+    {
+        var context = RegisteredApi().Message("other_Message").Build();
+
+        var result = PluginRunner.Execute<CalculateScorePlugin>(context, new InMemoryOrganizationService());
+
+        Assert.IsFalse(result.Succeeded);
+    }
+}

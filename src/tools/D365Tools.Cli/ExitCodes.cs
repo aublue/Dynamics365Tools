@@ -26,6 +26,7 @@ internal static class ExitCodes
     private static readonly (string Prefix, int Code)[] _prefixes =
     [
         ("cli.usage.", Usage),
+        ("scaffold.name.", Usage),
         ("connection.guard.", Forbidden),
         ("connection.authentication.", Authentication),
         ("connection.secret.", Authentication),

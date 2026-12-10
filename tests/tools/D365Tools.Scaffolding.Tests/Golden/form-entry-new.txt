@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: MIT
+import { createFormEntry } from "@d365tools/form-runtime";
+import type { AccountQuickForm } from "../../generated/earlybound/index.ts";
+import { BarScript } from "./Bar.script.ts";
+// dvt:imports
+
+/** Registered in the form editor as the OnLoad function of this form's web resource. */
+export const onLoad = createFormEntry<AccountQuickForm>({
+  scripts: [
+    BarScript,
+    // dvt:scripts
+  ],
+});

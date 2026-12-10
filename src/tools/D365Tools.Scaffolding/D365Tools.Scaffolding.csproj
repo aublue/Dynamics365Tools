@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Scaffolding for a Dataverse project made from the project template: plug-ins, custom APIs, form scripts,
+    translation keys and PCF controls. The templates are embedded resources derived from the reference
+    implementations; tests render them into a copy of the template project and compile them. See docs/adr/0045.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>D365Tools.Scaffolding</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="D365Tools.Scaffolding.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\runtime\dotnet\D365Tools.Runtime.Errors\D365Tools.Runtime.Errors.csproj" />
+    <ProjectReference Include="..\D365Tools.Generators\D365Tools.Generators.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="i18n\en.json" LogicalName="D365Tools.Scaffolding.i18n.en.json" />
+    <EmbeddedResource Include="Templates\*" LogicalName="D365Tools.Scaffolding.Templates.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

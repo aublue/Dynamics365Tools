@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: MIT
+
+using Acme.Model;
+using D365Tools.Runtime.Plugins;
+
+namespace Acme.Plugins;
+
+/// <summary>
+/// Handles Update of account in the PostOperation stage.
+/// </summary>
+/// <remarks>
+/// The attribute is the registration source: <c>dvt plugin manifest</c> writes registration.json from it.
+/// </remarks>
+[PluginStep(
+    PluginMessage.Update,
+    Account.EntityLogicalName,
+    PluginStage.PostOperation,
+    PluginMode.Asynchronous,
+    Name = "AccountAudit: update")]
+public sealed class AccountAuditPlugin : ProjectPluginBase
+{
+    /// <inheritdoc />
+    protected override void Execute(PluginExecution execution)
+    {
+        var context = execution.Context;
+        context.Expect()
+            .Message(PluginMessage.Update)
+            .Stage(PluginStage.PostOperation)
+            .Mode(PluginMode.Asynchronous)
+            .Entity<Account>()
+            .HasTarget()
+            .Validate();
+
+        // Read the row with context.GetTarget<Account>(), report problems with
+        // throw new D365Exception(TextKeys...) and keep business rules in plain static classes.
+    }
+}

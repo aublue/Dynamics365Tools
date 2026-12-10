@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
 using D365Tools.Generators.Diagnostics;
 
 namespace D365Tools.Generators.I18n.Rules;
@@ -17,8 +16,6 @@ namespace D365Tools.Generators.I18n.Rules;
 /// </summary>
 public sealed class KeyFormatRule : II18nRule
 {
-    private static readonly Regex Segment = new("^[a-z][A-Za-z0-9]*$", RegexOptions.None, TimeSpan.FromSeconds(1));
-
     private readonly string? _keysClass;
 
     /// <summary>Creates the rule.</summary>
@@ -36,7 +33,7 @@ public sealed class KeyFormatRule : II18nRule
         {
             foreach (var key in I18nSources.KeysOf(resource).Where(reported.Add))
             {
-                var problem = FindProblem(key);
+                var problem = KeyFormat.FindProblem(key, _keysClass);
                 if (problem is not null)
                 {
                     yield return new Diagnostic(DiagnosticCodes.I18nInvalidKey, problem, resource.File);
@@ -44,31 +41,4 @@ public sealed class KeyFormatRule : II18nRule
             }
         }
     }
-
-    private string? FindProblem(string key)
-    {
-        var segments = key.Split('.');
-        if (segments.Length < 2)
-        {
-            return $"Key \"{key}\" needs at least two segments, for example \"app.{key}\".";
-        }
-
-        var invalid = Array.Find(segments, segment => !Segment.IsMatch(segment));
-        if (invalid is not null)
-        {
-            return $"Key \"{key}\" has the invalid segment \"{invalid}\"; segments start with a lower-case letter and contain only letters and digits.";
-        }
-
-        if (_keysClass is not null && string.Equals(PascalCase(segments[0]), _keysClass, StringComparison.Ordinal))
-        {
-            return $"Key \"{key}\" starts with the segment \"{segments[0]}\", which generated C# would name like its keys class \"{_keysClass}\" (CS0542); rename the segment or the class.";
-        }
-
-        var repeated = segments.Skip(1).Where((segment, index) => segment == segments[index]).FirstOrDefault();
-        return repeated is null
-            ? null
-            : $"Key \"{key}\" repeats the segment \"{repeated}\" directly below itself, which generated C# cannot express.";
-    }
-
-    private static string PascalCase(string segment) => char.ToUpperInvariant(segment[0]) + segment[1..];
 }

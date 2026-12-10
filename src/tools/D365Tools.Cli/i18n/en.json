@@ -7,6 +7,12 @@
     "login": {
       "signedIn": "Signed in with profile {name}; the token expires {expiresOn}."
     },
+    "new": {
+      "created": "Created {path}",
+      "edited": "Edited {path}",
+      "wouldCreate": "Would create {path}",
+      "wouldEdit": "Would edit {path}"
+    },
     "plugin": {
       "manifest": {
         "outdated": "{path} differs from the registration attributes; run dvt plugin manifest with --out {path} and commit the result.",

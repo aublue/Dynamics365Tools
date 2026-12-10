@@ -147,6 +147,13 @@
       "d365tools.runtime.i18n": {
         "type": "Project"
       },
+      "d365tools.scaffolding": {
+        "type": "Project",
+        "dependencies": {
+          "D365Tools.Generators": "[1.0.0, )",
+          "D365Tools.Runtime.Errors": "[1.0.0, )"
+        }
+      },
       "d365tools.solutions": {
         "type": "Project",
         "dependencies": {

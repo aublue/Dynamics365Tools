@@ -1,0 +1,47 @@
+{
+  "scaffold": {
+    "config": {
+      "invalid": "The configuration file {path} is not valid JSON.",
+      "sectionMissing": "The configuration has no usable {section} section; add it to d365tools.config.json."
+    },
+    "customApi": {
+      "notConfigured": "The custom API {name} is not listed in earlyBound.customApis of d365tools.config.json. Add it, put it into the metadata snapshot and run npm run gen.",
+      "notInSnapshot": "The custom API {name} is not in the snapshot {path}."
+    },
+    "file": {
+      "exists": "The file {path} exists already; it is never overwritten."
+    },
+    "form": {
+      "entryMarkerMissing": "The form entry {path} has no {marker} comment, so the script cannot be registered safely; add the comment where new entries belong.",
+      "notGenerated": "The early-bound type of the form {form} was not found at {path}; run npm run gen.",
+      "scriptRegistered": "The script {script} is registered in {path} already."
+    },
+    "i18n": {
+      "fileInvalid": "The translation file {path} is missing or is not a JSON object.",
+      "keyConflict": "The key {key} is a text and a group of keys in language {language}.",
+      "keyExists": "The key {key} exists already in language {language}.",
+      "keyInvalid": "The key {key} is not valid: {reason}",
+      "languageUnknown": "The language {language} is not configured; the languages are {languages}.",
+      "placeholderMismatch": "The text for {language} uses the placeholders {actual} but the default language uses {expected}.",
+      "textMissing": "Give a text for the language {language}."
+    },
+    "name": {
+      "notCustomApi": "The custom API name {name} needs a publisher prefix: a lower-case prefix of 2 to 8 characters, an underscore, then a name of letters and digits, for example acme_CalculateScore.",
+      "notLogicalName": "The table name {name} is not a logical name: lower-case letters, digits and underscores, starting with a letter.",
+      "notPascalCase": "The name {name} is not PascalCase: start with an upper-case letter, then letters and digits only."
+    },
+    "plugin": {
+      "asyncStage": "An asynchronous step can only run in the PostOperation stage.",
+      "messageUnsupported": "The message {message} is not supported; use one of {supported}.",
+      "modeUnsupported": "The mode {mode} is not supported; use one of {supported}.",
+      "stageUnsupported": "The stage {stage} is not supported; use one of {supported}."
+    },
+    "root": {
+      "notFound": "No d365tools.config.json was found in {path} or above it."
+    },
+    "table": {
+      "notConfigured": "The table {table} is not listed in earlyBound.tables of d365tools.config.json. Add it, put it into the metadata snapshot and run npm run gen.",
+      "snapshotInvalid": "The snapshot of the table {table} at {path} is missing or has no schema name."
+    }
+  }
+}

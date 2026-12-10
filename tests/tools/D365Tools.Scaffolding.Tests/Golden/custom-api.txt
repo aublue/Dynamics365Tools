@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: MIT
+
+using Acme.Model;
+using D365Tools.Runtime.Plugins;
+
+namespace Acme.Plugins;
+
+/// <summary>
+/// Custom API <c>acme_CalculateScore</c>. The attributes are the registration source (dvt plugin manifest writes
+/// registration.json from them); the early-bound request and response classes provide the parameter names.
+/// </summary>
+[CustomApi(
+    Acme_CalculateScoreRequest.MessageName,
+    DisplayName = "Calculate score",
+    Description = "Calculates the score of an account.")]
+[CustomApiRequestParameter(Acme_CalculateScoreRequest.ParameterNames.Account, CustomApiParameterType.EntityReference, Table = Account.EntityLogicalName)]
+[CustomApiRequestParameter(Acme_CalculateScoreRequest.ParameterNames.Weight, CustomApiParameterType.Decimal)]
+[CustomApiRequestParameter(Acme_CalculateScoreRequest.ParameterNames.IncludeCreditLimit, CustomApiParameterType.Boolean, IsOptional = true)]
+[CustomApiResponseProperty(Acme_CalculateScoreResponse.ResultNames.Score, CustomApiParameterType.Decimal)]
+[CustomApiResponseProperty(Acme_CalculateScoreResponse.ResultNames.Rating, CustomApiParameterType.String)]
+[CustomApiResponseProperty(Acme_CalculateScoreResponse.ResultNames.Summary, CustomApiParameterType.String)]
+public sealed class CalculateScorePlugin : ProjectPluginBase
+{
+    /// <inheritdoc />
+    protected override void Execute(PluginExecution execution)
+    {
+        var context = execution.Context;
+        context.Expect()
+            .Message(Acme_CalculateScoreRequest.MessageName)
+            .Stage(PluginStage.MainOperation)
+            .Validate();
+
+        // Read the inputs with context.GetInput<T>(Acme_CalculateScoreRequest.ParameterNames.<Name>) and write the outputs with
+        // context.SetOutput(Acme_CalculateScoreResponse.ResultNames.<Name>, value). Keep business rules in plain static classes.
+    }
+}

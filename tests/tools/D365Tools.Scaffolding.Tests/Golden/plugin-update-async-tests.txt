@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: MIT
+
+using Acme.Model;
+using D365Tools.Runtime.Plugins;
+using D365Tools.Testing;
+using D365Tools.Testing.Data;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using TestStage = D365Tools.Testing.PluginStage;
+
+namespace Acme.Plugins.Tests;
+
+[TestClass]
+public sealed class AccountAuditPluginTests
+{
+    private static PluginContextBuilder RegisteredStep()
+    {
+        return new PluginContextBuilder()
+            .Message(PluginMessage.Update)
+            .Stage(TestStage.PostOperation)
+            .Mode(ExecutionMode.Asynchronous)
+            .Target(new Account());
+    }
+
+    [TestMethod]
+    public void Execute_AtTheRegisteredStep_Succeeds()
+    {
+        var result = PluginRunner.Execute<AccountAuditPlugin>(RegisteredStep().Build(), new InMemoryOrganizationService());
+
+        result.ThrowIfFailed();
+    }
+
+    [TestMethod]
+    public void Execute_AtAnotherStage_IsRejected()
+    {
+        var context = RegisteredStep().Stage(TestStage.PreOperation).Build();
+
+        var result = PluginRunner.Execute<AccountAuditPlugin>(context, new InMemoryOrganizationService());
+
+        Assert.IsFalse(result.Succeeded);
+    }
+}
