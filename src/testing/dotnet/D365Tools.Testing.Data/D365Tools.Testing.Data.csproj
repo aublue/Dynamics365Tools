@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    In-memory IOrganizationService for unit tests (MIT). net462 compiles against the plug-in SDK, net11.0 against
+    the Dataverse client and adds IOrganizationServiceAsync2. Never both SDK flavours in one target.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net462;net11.0</TargetFrameworks>
+    <RootNamespace>D365Tools.Testing.Data</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
+    <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" />
+    <Reference Include="System.ServiceModel" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <PackageReference Include="Microsoft.PowerPlatform.Dataverse.Client" />
+  </ItemGroup>
+
+</Project>

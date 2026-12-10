@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Behaviour tests of the in-memory organization service, written against the generated early-bound sample model. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>D365Tools.Testing.Data.Tests</RootNamespace>
+    <RunSettingsFilePath>$(MSBuildProjectDirectory)/coverage.runsettings</RunSettingsFilePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="MSTest.TestFramework" />
+    <PackageReference Include="MSTest.TestAdapter" />
+    <PackageReference Include="coverlet.collector" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\testing\dotnet\D365Tools.Testing.Data\D365Tools.Testing.Data.csproj" />
+  </ItemGroup>
+
+  <!-- The generated sample model (MIT output of the generator, not the generator itself). -->
+  <Import Project="..\..\tools\D365Tools.Generators.Tests\Expected\earlybound\generated\earlybound\EarlyBound.projitems" Label="Shared" />
+
+</Project>

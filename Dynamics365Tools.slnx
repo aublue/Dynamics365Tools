@@ -17,6 +17,9 @@
   <Folder Name="/src/testing/">
     <Project Path="src/testing/dotnet/D365Tools.Testing/D365Tools.Testing.csproj" />
   </Folder>
+  <Folder Name="/src/testing/">
+    <Project Path="src/testing/dotnet/D365Tools.Testing.Data/D365Tools.Testing.Data.csproj" />
+  </Folder>
   <Folder Name="/src/tools/">
     <Project Path="src/tools/D365Tools.Cli/D365Tools.Cli.csproj" />
     <Project Path="src/tools/D365Tools.Generators/D365Tools.Generators.csproj" />
@@ -35,6 +38,9 @@
   </Folder>
   <Folder Name="/tests/testing/">
     <Project Path="tests/testing/D365Tools.Testing.Tests/D365Tools.Testing.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/testing/">
+    <Project Path="tests/testing/D365Tools.Testing.Data.Tests/D365Tools.Testing.Data.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/tools/">
     <Project Path="tests/tools/D365Tools.Generators.Contract.Tests/D365Tools.Generators.Contract.Tests.csproj" />
