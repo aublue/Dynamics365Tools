@@ -67,11 +67,13 @@ export function load(code: string): Record<string, unknown> {
   return sandbox;
 }
 
-export const ENTRY_SOURCE = `
+export const ENTRY_SOURCE = `/*! license banner */
+// a line comment
 import { greet } from "./Greeting.script.ts";
 export class Marker {}
 export const onLoad = (context: Xrm.Events.EventContext): string => {
-  context.getFormContext().getAttribute("name")?.setValue(greet("built"));
+  const temporaryGreetingText = greet("built");
+  context.getFormContext().getAttribute("name")?.setValue(temporaryGreetingText);
   return new Marker().constructor.name;
 };
 `;

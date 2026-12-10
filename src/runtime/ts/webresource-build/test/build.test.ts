@@ -95,6 +95,18 @@ describe("production build", () => {
     expect(files(join(root, "out"))).toEqual([`${FORM}.js`, SUMMARY_FILE].sort());
   });
 
+  it("minifies and leaves no comments or extracted license files", async () => {
+    const root = accountProject();
+
+    await build(createWebResourceConfig(options(root)));
+
+    const code = read(root, "out", `${FORM}.js`);
+    expect(code).not.toContain("temporaryGreetingText");
+    expect(code).not.toContain("license banner");
+    expect(code).not.toContain("line comment");
+    expect(code).not.toContain("\n");
+  });
+
   it("builds identical bytes every time", async () => {
     const root = accountProject({
       "forms/contact/QuickCreate.entry.ts": "export const onLoad = (): number => 1;\n",

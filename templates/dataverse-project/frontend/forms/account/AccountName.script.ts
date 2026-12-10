@@ -34,9 +34,8 @@ export class AccountNameScript implements IOnLoad<AccountMainForm>, IOnChange<Ac
 
   private trimAttribute(attribute: Xrm.Attributes.StringAttribute): void {
     const value = attribute.getValue();
-    if (value !== null && value !== value.trim()) {
+    if (value !== null) {
       attribute.setValue(value.trim());
-      this.logger.debug("accountName.trimmed");
     }
   }
 }

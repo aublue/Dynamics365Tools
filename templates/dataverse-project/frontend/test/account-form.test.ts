@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { runInNewContext } from "node:vm";
 import { DEFAULT_BUDGET_BYTES, type RegistrationSummary } from "@d365tools/webresource-build";
 import { createFormContext, type FakeAttribute, type FakeFormContext } from "@d365tools/xrm-fake";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import webpack, { type Configuration } from "webpack";
 import { onLoad as sourceOnLoad } from "../forms/account/AccountMainForm.entry.ts";
 import createConfig from "../webpack.config.ts";
@@ -32,6 +32,15 @@ async function load(onLoad: OnLoad, form: FakeFormContext): Promise<void> {
 
 /** What the form does, independent of whether the entry comes from source or from the built file. */
 function describeBehavior(entry: () => OnLoad): void {
+  // The loader logs failing handlers as errors, so no error means every handler ran cleanly.
+  const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  beforeEach(() => {
+    errors.mockClear();
+  });
+  afterEach(() => {
+    expect(errors).not.toHaveBeenCalled();
+  });
+
   it("trims the name on load", async () => {
     const form = accountForm("  Contoso  ", 0);
 
@@ -145,5 +154,12 @@ describe("account main form as built web resource", () => {
         sizeBytes: statSync(file).size,
       },
     ]);
+  });
+});
+
+describe("webpack configuration", () => {
+  it("builds for production unless development is requested", () => {
+    expect(createConfig(undefined, {}).mode).toBe("production");
+    expect(createConfig(undefined, { mode: "development" }).mode).toBe("development");
   });
 });

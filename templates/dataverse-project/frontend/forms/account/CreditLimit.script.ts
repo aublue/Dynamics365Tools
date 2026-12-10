@@ -26,13 +26,8 @@ export class CreditLimitScript implements IOnChange<AccountMainForm> {
   limit(context: FieldEventContext<AccountMainForm>): void {
     const attribute = context.element as Xrm.Attributes.NumberAttribute;
     const requested = attribute.getValue();
-    if (requested === null) {
-      return;
-    }
-    const allowed = this.policy.clamp(requested);
-    if (allowed !== requested) {
-      attribute.setValue(allowed);
-      this.logger.warn("creditLimit.clamped", { requested, allowed });
+    if (requested !== null) {
+      attribute.setValue(this.policy.clamp(requested));
     }
   }
 }

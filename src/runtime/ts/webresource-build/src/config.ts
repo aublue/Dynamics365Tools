@@ -5,7 +5,7 @@ import TerserPlugin from "terser-webpack-plugin";
 import type { Configuration, EntryObject } from "webpack";
 import { DEFAULT_ENTRIES_GLOB, discoverForms } from "./discovery.ts";
 import type { FormDescriptor } from "./naming.ts";
-import { BudgetPlugin, RegistrationSummaryPlugin, SUMMARY_FILE } from "./plugins.ts";
+import { BudgetPlugin, RegistrationSummaryPlugin } from "./plugins.ts";
 
 /** Default size budget of one minified web resource: 40 KB. */
 export const DEFAULT_BUDGET_BYTES = 40 * 1024;
@@ -91,18 +91,14 @@ export function createWebResourceConfig(options: WebResourceConfigOptions): Conf
       filename: "[name].js",
       globalObject: "globalThis",
       // Only the files this build owns are cleaned; other web resources in the folder stay.
-      clean: {
-        keep: (asset) => asset !== SUMMARY_FILE && !asset.startsWith(prefixFolder),
-      },
+      clean: { keep: (asset) => !asset.startsWith(prefixFolder) },
     },
-    resolve: { extensions: [".ts", ".js"] },
     module: {
       // Dynamic import() is bundled into the file; a web resource never loads chunks at run time.
       parser: { javascript: { dynamicImportMode: "eager" } },
       rules: [
         {
           test: /\.ts$/,
-          exclude: /node_modules/,
           loader: require.resolve("ts-loader"),
           // Types are checked separately with `tsc`.
           options: {
