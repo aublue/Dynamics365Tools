@@ -57,6 +57,17 @@ public sealed class PluginContextAnalyzerTests
             """);
 
     [TestMethod]
+    public Task InputParametersNamedPropertyOfOtherType_Allowed() =>
+        Harness.VerifyAsync<PluginContextAnalyzer>(
+            """
+            using System.Collections.Generic;
+
+            public class Holder { public Dictionary<string, object> InputParameters { get; } = new Dictionary<string, object>(); }
+
+            public class Sample { public object Run(Holder holder) => holder.InputParameters["Target"]; }
+            """);
+
+    [TestMethod]
     public Task OtherCollections_Allowed() => Run("""var value = map["Target"];""");
 
     [TestMethod]

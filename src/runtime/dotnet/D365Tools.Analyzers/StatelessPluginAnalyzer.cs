@@ -19,6 +19,7 @@ public sealed class StatelessPluginAnalyzer : DiagnosticAnalyzer
     public override void Initialize(AnalysisContext context)
     {
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+        // Stryker disable once Statement : the analyzer is thread-safe; the call only changes scheduling, not results.
         context.EnableConcurrentExecution();
         context.RegisterCompilationStartAction(OnCompilationStart);
     }
@@ -28,6 +29,7 @@ public sealed class StatelessPluginAnalyzer : DiagnosticAnalyzer
         var plugin = context.Compilation.GetTypeByMetadataName(XrmTypeNames.Plugin);
         if (plugin == null)
         {
+            // Stryker disable once Statement : without the type the checker cannot match anything, so reporting stays silent either way.
             return;
         }
 

@@ -24,6 +24,9 @@ tester.run("no-string-attribute-access", noStringAttributeAccess, {
     "getAttribute('name');",
     "formContext[method]('name');",
     "formContext[0]('name');",
+    "formContext[getAttribute]('name');",
+    "formContext[true]('name');",
+    "formContext?.[getControl]('name');",
   ],
   invalid: [
     {
@@ -50,6 +53,9 @@ tester.run("no-xrm-page", noXrmPage, {
     "Page;",
     "function f(Xrm) { return Xrm.Page; }",
     "window.Other.Page;",
+    "getXrm().Page;",
+    "Xrm[Page];",
+    "this.Page;",
   ],
   invalid: [
     { code: "Xrm.Page.getAttribute(x);", errors: [{ messageId: "xrmPage" }] },
@@ -90,6 +96,9 @@ tester.run("no-parent-dom", noParentDom, {
     "const a = other.parent;",
     "const a = other.document;",
     "const a = window[name];",
+    "const a = window[parent];",
+    "const a = parent[document];",
+    "getParent().document;",
     "const a = constructor.document;",
     "function f(parent) { return parent.document; }",
     "function f(window) { return window.parent; }",

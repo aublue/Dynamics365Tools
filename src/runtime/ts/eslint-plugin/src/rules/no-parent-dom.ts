@@ -3,12 +3,12 @@ import type { Rule } from "eslint";
 import { isGlobalReference, propertyName } from "../ast.ts";
 
 /** Global objects and the members of them that reach into the DOM of the host page or the form. */
-const FORBIDDEN: Record<string, ReadonlySet<string>> = {
-  parent: new Set(["document"]),
-  top: new Set(["document"]),
-  window: new Set(["parent", "top"]),
-  document: new Set(["getElementById"]),
-};
+const FORBIDDEN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
+  ["parent", new Set(["document"])],
+  ["top", new Set(["document"])],
+  ["window", new Set(["parent", "top"])],
+  ["document", new Set(["getElementById"])],
+]);
 
 export const noParentDom: Rule.RuleModule = {
   meta: {
@@ -23,12 +23,12 @@ export const noParentDom: Rule.RuleModule = {
     return {
       MemberExpression(node) {
         const object = node.object;
+        if (object.type !== "Identifier") {
+          return;
+        }
         const member = propertyName(node);
         if (
-          object.type === "Identifier" &&
-          member !== undefined &&
-          Object.hasOwn(FORBIDDEN, object.name) &&
-          FORBIDDEN[object.name]?.has(member) === true &&
+          FORBIDDEN.get(object.name)?.has(member) === true &&
           isGlobalReference(context, object)
         ) {
           context.report({ node, messageId: "dom", data: { access: `${object.name}.${member}` } });

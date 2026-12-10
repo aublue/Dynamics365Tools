@@ -1,17 +1,23 @@
 // SPDX-License-Identifier: MIT
 import type { Rule, Scope } from "eslint";
-import type { Expression, Identifier, MemberExpression, Node, SpreadElement } from "estree";
+import type {
+  CallExpression,
+  Expression,
+  Identifier,
+  MemberExpression,
+  SpreadElement,
+} from "estree";
 
-/** Name of the accessed property for `a.b` and `a["b"]`; undefined for any other computed access. */
-export function propertyName(node: MemberExpression): string | undefined {
+/**
+ * Name of the accessed property for `a.b` and `a["b"]`. Any other access, such as `a[b]`, yields an empty
+ * string, which never equals a name the rules look for.
+ */
+export function propertyName(node: MemberExpression): string {
   const property = node.property;
-  if (!node.computed && property.type === "Identifier") {
-    return property.name;
+  if (property.type === "Identifier") {
+    return node.computed ? "" : property.name;
   }
-  if (node.computed && property.type === "Literal" && typeof property.value === "string") {
-    return property.value;
-  }
-  return undefined;
+  return property.type === "Literal" ? String(property.value) : "";
 }
 
 /** True for `"text"` and for a template literal without placeholders. */
@@ -35,8 +41,6 @@ export function isGlobalReference(context: Rule.RuleContext, node: Identifier): 
 }
 
 /** The callee of a call as a member expression, if it is one. */
-export function calleeMember(node: Node): MemberExpression | undefined {
-  return node.type === "CallExpression" && node.callee.type === "MemberExpression"
-    ? node.callee
-    : undefined;
+export function calleeMember(node: CallExpression): MemberExpression | undefined {
+  return node.callee.type === "MemberExpression" ? node.callee : undefined;
 }

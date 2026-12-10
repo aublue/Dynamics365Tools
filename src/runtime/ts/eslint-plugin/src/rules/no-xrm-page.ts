@@ -1,6 +1,15 @@
 // SPDX-License-Identifier: MIT
 import type { Rule } from "eslint";
+import type { Expression, Super } from "estree";
 import { isGlobalReference, propertyName } from "../ast.ts";
+
+/** `Xrm` as a global, or a member called `Xrm` such as `window.Xrm`. */
+function isXrm(context: Rule.RuleContext, target: Expression | Super): boolean {
+  if (target.type === "Identifier") {
+    return target.name === "Xrm" && isGlobalReference(context, target);
+  }
+  return target.type === "MemberExpression" && propertyName(target) === "Xrm";
+}
 
 export const noXrmPage: Rule.RuleModule = {
   meta: {
@@ -15,15 +24,7 @@ export const noXrmPage: Rule.RuleModule = {
   create(context) {
     return {
       MemberExpression(node) {
-        if (propertyName(node) !== "Page") {
-          return;
-        }
-        const target = node.object;
-        const isXrm =
-          target.type === "Identifier"
-            ? target.name === "Xrm" && isGlobalReference(context, target)
-            : target.type === "MemberExpression" && propertyName(target) === "Xrm";
-        if (isXrm) {
+        if (propertyName(node) === "Page" && isXrm(context, node.object)) {
           context.report({ node, messageId: "xrmPage" });
         }
       },

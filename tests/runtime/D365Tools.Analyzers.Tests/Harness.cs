@@ -94,6 +94,20 @@ internal static class Harness
         return test.RunAsync();
     }
 
+    /// <summary>Verifies explicit diagnostics (location markers <c>{|#0:code|}</c>), for example to check message arguments.</summary>
+    public static Task VerifyExpectedAsync<TAnalyzer>(string source, params DiagnosticResult[] expected)
+        where TAnalyzer : DiagnosticAnalyzer, new()
+    {
+        var test = new CSharpAnalyzerTest<TAnalyzer, DefaultVerifier>
+        {
+            ReferenceAssemblies = ReferenceAssemblies.NetStandard.NetStandard20,
+        };
+        test.TestState.Sources.Add(("Stubs.cs", Stubs));
+        test.TestState.Sources.Add(("Test0.cs", source));
+        test.ExpectedDiagnostics.AddRange(expected);
+        return test.RunAsync();
+    }
+
     /// <summary>Verifies a source without Dataverse SDK types, where the analyzer must stay silent.</summary>
     public static Task VerifyWithoutSdkAsync<TAnalyzer>(string source)
         where TAnalyzer : DiagnosticAnalyzer, new()

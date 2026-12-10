@@ -18,8 +18,11 @@ export const noStringAttributeAccess: Rule.RuleModule = {
     return {
       CallExpression(node) {
         const callee = calleeMember(node);
-        const method = callee === undefined ? undefined : propertyName(callee);
-        if (method !== undefined && METHODS.has(method) && isStringLiteral(node.arguments[0])) {
+        if (callee === undefined) {
+          return;
+        }
+        const method = propertyName(callee);
+        if (METHODS.has(method) && isStringLiteral(node.arguments[0])) {
           context.report({ node, messageId: "literal", data: { method } });
         }
       },

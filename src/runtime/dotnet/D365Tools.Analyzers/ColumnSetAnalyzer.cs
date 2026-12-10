@@ -19,6 +19,7 @@ public sealed class ColumnSetAnalyzer : DiagnosticAnalyzer
     public override void Initialize(AnalysisContext context)
     {
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+        // Stryker disable once Statement : the analyzer is thread-safe; the call only changes scheduling, not results.
         context.EnableConcurrentExecution();
         context.RegisterCompilationStartAction(OnCompilationStart);
     }
@@ -28,6 +29,7 @@ public sealed class ColumnSetAnalyzer : DiagnosticAnalyzer
         var columnSet = context.Compilation.GetTypeByMetadataName(XrmTypeNames.ColumnSet);
         if (columnSet == null)
         {
+            // Stryker disable once Statement : without the type the checker cannot match anything, so reporting stays silent either way.
             return;
         }
 

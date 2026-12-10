@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 using System.Threading.Tasks;
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace D365Tools.Analyzers.Tests;
@@ -43,6 +44,29 @@ public sealed class PluginForbiddenApiAnalyzerTests
 
     [TestMethod]
     public Task NewHttpClient_Reported() => Run("public void Call() { var client = {|D365T006:new HttpClient()|}; }");
+
+    [TestMethod]
+    [DataRow("public void Wait() { {|#0:Thread.Sleep(10)|}; }", "Thread.Sleep")]
+    [DataRow("public void Start() { {|#0:Task.Run(() => { })|}; }", "Task.Run")]
+    [DataRow("public void Call() { var c = {|#0:new HttpClient()|}; }", "new HttpClient()")]
+    [DataRow("public async void {|#0:Later|}() { await Task.Delay(1); }", "async void")]
+    public Task Message_NamesTheApi(string members, string api) =>
+        Harness.VerifyExpectedAsync<PluginForbiddenApiAnalyzer>(
+            $$"""
+            using System;
+            using System.Net.Http;
+            using System.Threading;
+            using System.Threading.Tasks;
+            using Microsoft.Xrm.Sdk;
+
+            public class Sample : IPlugin
+            {
+                public void Execute(IServiceProvider serviceProvider) { }
+
+                {{members}}
+            }
+            """,
+            new DiagnosticResult(Descriptors.ForbiddenPluginApi).WithLocation(0).WithArguments(api));
 
     [TestMethod]
     public Task AsyncTask_Allowed() => Run("public async Task Later() { await Task.Delay(1); }");

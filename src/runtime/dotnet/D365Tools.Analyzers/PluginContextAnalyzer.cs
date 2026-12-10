@@ -19,6 +19,7 @@ public sealed class PluginContextAnalyzer : DiagnosticAnalyzer
     public override void Initialize(AnalysisContext context)
     {
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+        // Stryker disable once Statement : the analyzer is thread-safe; the call only changes scheduling, not results.
         context.EnableConcurrentExecution();
         context.RegisterCompilationStartAction(OnCompilationStart);
     }
@@ -27,8 +28,10 @@ public sealed class PluginContextAnalyzer : DiagnosticAnalyzer
     {
         var parameters = context.Compilation.GetTypeByMetadataName(XrmTypeNames.ParameterCollection);
         var images = context.Compilation.GetTypeByMetadataName(XrmTypeNames.EntityImageCollection);
+        // Stryker disable once Logical : both types come from the same assembly, so they are present or missing together.
         if (parameters == null || images == null)
         {
+            // Stryker disable once Statement : without the type the checker cannot match anything, so reporting stays silent either way.
             return;
         }
 
