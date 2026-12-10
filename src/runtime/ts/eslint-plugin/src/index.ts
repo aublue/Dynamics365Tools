@@ -20,10 +20,13 @@ const recommendedRules: Linter.RulesRecord = Object.fromEntries(
 );
 
 /** Flat config with the plug-in registered and all rules enabled. */
-export const recommended = {
+export const recommended: {
+  readonly plugins: Record<string, ESLint.Plugin>;
+  readonly rules: Linter.RulesRecord;
+} = {
   plugins: { "@d365tools": plugin },
   rules: recommendedRules,
-} satisfies Linter.Config;
+};
 
 export { rules };
 export default plugin;

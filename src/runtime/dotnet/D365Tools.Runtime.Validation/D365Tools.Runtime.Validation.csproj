@@ -8,6 +8,7 @@
     <TargetFrameworks>net462;net11.0</TargetFrameworks>
     <RootNamespace>D365Tools.Runtime.Validation</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsPackable>true</IsPackable>
     <PackageId>D365Tools.Runtime.Validation</PackageId>
     <Description>Runs the unified TypeScript validation rules in Dataverse plug-ins through Jint, with engine limits and keyed errors.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

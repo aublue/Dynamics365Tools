@@ -147,7 +147,8 @@ export function createValidationBundleConfig(options: ValidationBundleOptions): 
     module: {
       rules: [
         {
-          test: /\.ts$/,
+          // JavaScript too: published @d365tools packages ship ES2022 JavaScript that must be lowered as well.
+          test: /\.[jt]s$/,
           loader: require.resolve("ts-loader"),
           options: {
             transpileOnly: true,

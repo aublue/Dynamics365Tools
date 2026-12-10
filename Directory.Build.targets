@@ -21,4 +21,24 @@
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" Link="BannedSymbols.txt" />
   </ItemGroup>
 
+  <!--
+    Packaging (docs/adr/0051): every package carries the README of its project and a license expression that matches
+    the folder it comes from (MIT for runtime, testing and templates, AGPL-3.0-only for tools).
+  -->
+  <PropertyGroup Condition="'$(IsPackable)' == 'true' and Exists('$(MSBuildProjectDirectory)/README.md')">
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsPackable)' == 'true' and Exists('$(MSBuildProjectDirectory)/README.md')">
+    <None Include="$(MSBuildProjectDirectory)/README.md" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
+  <Target Name="D365ToolsCheckPackageMetadata" BeforeTargets="GenerateNuspec" Condition="'$(IsPackable)' == 'true'">
+    <PropertyGroup>
+      <_D365ToolsExpectedLicense>AGPL-3.0-only</_D365ToolsExpectedLicense>
+      <_D365ToolsExpectedLicense Condition="$([System.String]::Copy('$(MSBuildProjectDirectory)').Replace('\','/').Contains('/src/runtime/')) or $([System.String]::Copy('$(MSBuildProjectDirectory)').Replace('\','/').Contains('/src/testing/')) or $([System.String]::Copy('$(MSBuildProjectDirectory)').Replace('\','/').Contains('/templates/'))">MIT</_D365ToolsExpectedLicense>
+    </PropertyGroup>
+    <Error Condition="'$(PackageReadmeFile)' == ''" Text="$(MSBuildProjectName): a packable project needs a README.md." />
+    <Error Condition="'$(PackageLicenseExpression)' != '$(_D365ToolsExpectedLicense)'"
+           Text="$(MSBuildProjectName): PackageLicenseExpression must be $(_D365ToolsExpectedLicense) for this folder (is '$(PackageLicenseExpression)')." />
+  </Target>
+
 </Project>

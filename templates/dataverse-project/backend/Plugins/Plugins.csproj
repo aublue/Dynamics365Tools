@@ -55,9 +55,17 @@
   </ItemGroup>
 
   <!--
-    A signed assembly can only reference signed assemblies, and the sandbox loads one assembly per plug-in. So the
-    net462 plug-in assembly contains the error and translation runtime as source (a single, self-contained file);
-    the net11.0 test flavour references the projects instead.
+    The plug-in runtime. In the Dynamics365Tools repository it comes from the sources next to this template; in a
+    project made with "dotnet new dataverse-project" from the D365Tools.Runtime.Plugins source package. Either way the
+    net462 assembly contains the plug-in, error and translation runtime as source (one self-contained signed assembly;
+    a signed assembly can only reference signed assemblies), and the net11.0 test flavour references
+    D365Tools.Runtime.Errors as an assembly. The pack step of the template swaps the block below (docs/adr/0051).
+  -->
+  <!-- @pack-replace
+  <ItemGroup>
+    <PackageReference Include="D365Tools.Runtime.Plugins" />
+    <PackageReference Include="D365Tools.Analyzers" PrivateAssets="all" />
+  </ItemGroup>
   -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
     <Compile Include="..\..\..\..\src\runtime\dotnet\D365Tools.Runtime.Errors\*.cs" Link="Runtime\Errors\%(Filename)%(Extension)" />
@@ -74,6 +82,7 @@
   </ItemGroup>
 
   <Import Project="..\..\..\..\src\runtime\dotnet\D365Tools.Runtime.Plugins\D365Tools.Runtime.Plugins.projitems" Label="Shared" />
+  <!-- @pack-end -->
   <Import Project="..\EarlyBound\EarlyBound.projitems" Label="Shared" />
 
 </Project>

@@ -261,18 +261,10 @@
           "System.Drawing.Common": "6.0.0"
         }
       },
-      "d365tools-mcp-http": {
-        "type": "Project",
-        "dependencies": {
-          "D365Tools.Mcp": "[1.0.0, )",
-          "Microsoft.AspNetCore.Authentication.JwtBearer": "[11.0.1, )",
-          "ModelContextProtocol.AspNetCore": "[2.4.1, )"
-        }
-      },
       "d365tools.connection": {
         "type": "Project",
         "dependencies": {
-          "D365Tools.Runtime.Errors": "[1.0.0, )",
+          "D365Tools.Runtime.Errors": "[0.1.0, )",
           "Microsoft.Identity.Client": "[4.93.0, )",
           "Microsoft.Identity.Client.Extensions.Msal": "[4.93.0, )",
           "Microsoft.PowerPlatform.Dataverse.Client": "[1.2.27, )"
@@ -284,15 +276,23 @@
       "d365tools.mcp": {
         "type": "Project",
         "dependencies": {
-          "D365Tools.Connection": "[1.0.0, )",
-          "D365Tools.Generators": "[1.0.0, )",
+          "D365Tools.Connection": "[0.1.0, )",
+          "D365Tools.Generators": "[0.1.0, )",
           "ModelContextProtocol.Core": "[2.4.1, )"
+        }
+      },
+      "d365tools.mcp.http": {
+        "type": "Project",
+        "dependencies": {
+          "D365Tools.Mcp": "[0.1.0, )",
+          "Microsoft.AspNetCore.Authentication.JwtBearer": "[11.0.1, )",
+          "ModelContextProtocol.AspNetCore": "[2.4.1, )"
         }
       },
       "d365tools.runtime.errors": {
         "type": "Project",
         "dependencies": {
-          "D365Tools.Runtime.I18n": "[1.0.0, )"
+          "D365Tools.Runtime.I18n": "[0.1.0, )"
         }
       },
       "d365tools.runtime.i18n": {

@@ -6,6 +6,13 @@
     <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>D365Tools.Mcp.Host</RootNamespace>
     <AssemblyName>d365tools-mcp</AssemblyName>
+    <!-- Packable as a .NET tool; the tool command is "d365tools-mcp" (stdio transport). -->
+    <IsPackable>true</IsPackable>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>d365tools-mcp</ToolCommandName>
+    <PackageId>D365Tools.Mcp.Host</PackageId>
+    <Description>MCP server for Dataverse over stdio: an efficient wrapper around the organization service.</Description>
+    <PackageLicenseExpression>AGPL-3.0-only</PackageLicenseExpression>
   </PropertyGroup>
 
   <ItemGroup>

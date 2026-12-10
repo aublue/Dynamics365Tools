@@ -1,0 +1,11 @@
+<Project>
+
+  <!--
+    .NET Framework (the plug-in assembly): the ThrowIf* helpers behind CA1510-CA1513 do not exist there. The compiler
+    attribute polyfills come with the D365Tools.Runtime.Plugins source package.
+  -->
+  <PropertyGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
+    <NoWarn>$(NoWarn);CA1510;CA1511;CA1512;CA1513</NoWarn>
+  </PropertyGroup>
+
+</Project>

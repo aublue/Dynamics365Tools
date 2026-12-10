@@ -7,6 +7,9 @@
   <PropertyGroup>
     <TargetFrameworks>net462;net11.0</TargetFrameworks>
     <RootNamespace>D365Tools.Testing.Data</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Description>In-memory IOrganizationService for unit tests of Dataverse plug-ins and tools.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
 
   <!-- Plug-in test projects reference the plug-in SDK themselves; it is not passed on (same as plug-in projects). -->

@@ -20,3 +20,6 @@ reports/
 infra/**/*.tfvars
 !infra/**/*.tfvars.example
 infra/**/backend.hcl
+
+# Packages produced by npm run pack:all
+artifacts/

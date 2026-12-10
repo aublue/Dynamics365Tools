@@ -72,15 +72,38 @@ describe("defaults", () => {
 });
 
 describe("configuration", () => {
-  it("is named and compiles only files ending in .ts", () => {
+  it("is named and compiles only files ending in .ts or .js", () => {
     const config = createValidationBundleConfig(options("/project"));
     const rule = config.module?.rules?.[0] as { test: RegExp };
 
     expect(config.name).toBe("validation-rules");
     expect(rule.test.test("validation/a.rules.ts")).toBe(true);
+    expect(rule.test.test("node_modules/@d365tools/validation/dist/index.js")).toBe(true);
     expect(rule.test.test("validation/a.rules.tsx")).toBe(false);
+    expect(rule.test.test("validation/a.json")).toBe(false);
     expect(rule.test.test("validation/a.ts.map")).toBe(false);
     expect(rule.test.test("validation/ats")).toBe(false);
+    expect(rule.test.test("validation/a.rs")).toBe(false);
+  });
+
+  it("lowers JavaScript modules (published packages) to the bundle target", async () => {
+    const root = createProject({
+      "validation/packaged.js": 'export const pick = (r) => r?.name ?? "none";\n',
+      "validation/validation.rules.entry.ts": `
+// @ts-expect-error -- a plain JavaScript module without types, like a dependency's dist file.
+import { pick } from "./packaged.js";
+export const validate = (_table: string, json: string): string => String(pick(JSON.parse(json)));
+`,
+    });
+
+    const stats = await build(createValidationBundleConfig(options(root)));
+
+    expect(errorMessages(stats)).toEqual([]);
+    const code = read(root, "out", VALIDATION_BUNDLE_FILE);
+    expect(code).not.toMatch(/\?\.|\?\?/);
+    const api = load(code)[VALIDATION_GLOBAL] as Api;
+    expect(api.validate("account", "{}")).toBe("none");
+    expect(api.validate("account", "null")).toBe("none");
   });
 });
 

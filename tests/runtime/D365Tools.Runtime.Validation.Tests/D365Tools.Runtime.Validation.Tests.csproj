@@ -26,12 +26,15 @@
   <Import Project="..\..\tools\D365Tools.Generators.Tests\Expected\earlybound\generated\earlybound\EarlyBound.projitems" Label="Shared" />
 
   <!--
-    The shared vectors and the rules bundles the TypeScript tests build and commit (tests/validation-vectors). The
-    bundles are embedded the way a plug-in embeds its validation-rules.js.
+    The shared vectors and the rules bundles the TypeScript tests build and commit (tests/validation-vectors, and the
+    project template's own vectors, which ship with the template). The bundles are embedded the way a plug-in embeds
+    its validation-rules.js.
   -->
   <ItemGroup>
     <None Include="..\..\validation-vectors\*.json" LinkBase="validation-vectors" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\templates\dataverse-project\frontend\test\vectors\*.json" LinkBase="validation-vectors" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="..\..\validation-vectors\generated\*.js" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\..\templates\dataverse-project\frontend\test\vectors\generated\*.js" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

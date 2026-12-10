@@ -2,31 +2,56 @@
 
   <!--
     Thin project around the shared items in D365Tools.Runtime.Plugins.projitems. Plug-in projects do not reference
-    this project: they import the .projitems file, so the runtime is compiled into the plug-in assembly (see
-    docs/adr/0037). This project compiles the same sources for net462 (plug-in SDK) and net11.0 (Dataverse client),
-    so both flavours are built in CI, tested and packaged. Never both SDK flavours in one target framework.
+    this project: they import the .projitems file (in this repository) or reference the source package built from it,
+    so the runtime is compiled into the plug-in assembly (docs/adr/0037, 0051). This project compiles the same sources
+    the way a plug-in does: net462 (plug-in SDK) with the error and translation runtime as source, net11.0 (Dataverse
+    client) against the D365Tools.Runtime.Errors assembly. Never both SDK flavours in one target framework.
   -->
   <PropertyGroup>
     <TargetFrameworks>net462;net11.0</TargetFrameworks>
     <RootNamespace>D365Tools.Runtime.Plugins</RootNamespace>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsPackable>true</IsPackable>
     <PackageId>D365Tools.Runtime.Plugins</PackageId>
-    <Description>Plug-in base with fluent execution-context checks and typed accessors for Dataverse plug-ins.</Description>
+    <Description>Plug-in base with fluent execution-context checks and typed accessors for Dataverse plug-ins. Source package: the runtime is compiled into the plug-in assembly, so a signed net462 plug-in stays one self-contained assembly.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <!-- Source package: no assembly is shipped; build/D365Tools.Runtime.Plugins.targets adds the sources. -->
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IncludeSymbols>false</IncludeSymbols>
   </PropertyGroup>
 
+  <!-- The plug-in project references its own SDK flavour; it is not passed on. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
-    <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" />
+    <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' != 'net462'">
-    <PackageReference Include="Microsoft.PowerPlatform.Dataverse.Client" />
+    <PackageReference Include="Microsoft.PowerPlatform.Dataverse.Client" PrivateAssets="all" />
   </ItemGroup>
 
-  <ItemGroup>
+  <!--
+    A signed net462 assembly can only reference signed assemblies, so the error and translation runtime is compiled in
+    as source there (same as in a plug-in project). net11.0 references the assembly, which becomes the only package
+    dependency of the source package (for the net11.0 test flavour of plug-in projects).
+  -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
+    <Compile Include="..\D365Tools.Runtime.Errors\*.cs" Link="Runtime\Errors\%(Filename)%(Extension)" />
+    <Compile Include="..\D365Tools.Runtime.I18n\*.cs" Link="Runtime\I18n\%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != 'net462'">
     <ProjectReference Include="..\D365Tools.Runtime.Errors\D365Tools.Runtime.Errors.csproj" />
   </ItemGroup>
 
   <Import Project="D365Tools.Runtime.Plugins.projitems" Label="Shared" />
+
+  <!-- Package layout: sources below src/, the MSBuild glue in build/, empty lib folders to declare the frameworks. -->
+  <ItemGroup>
+    <None Include="build\D365Tools.Runtime.Plugins.targets" Pack="true" PackagePath="build/" />
+    <None Include="*.cs" Pack="true" PackagePath="src/Plugins/" Visible="false" />
+    <None Include="..\D365Tools.Runtime.Errors\*.cs" Pack="true" PackagePath="src/Errors/" Visible="false" />
+    <None Include="..\D365Tools.Runtime.I18n\*.cs" Pack="true" PackagePath="src/I18n/" Visible="false" />
+    <None Include="..\Shared\Polyfills\*.cs" Pack="true" PackagePath="src/Polyfills/" Visible="false" />
+    <None Include="build\_._" Pack="true" PackagePath="lib/net462/;lib/net11.0/" Visible="false" />
+  </ItemGroup>
 
 </Project>

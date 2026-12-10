@@ -10,6 +10,7 @@ A toolkit for professional development with **Dynamics 365 / Microsoft Dataverse
 - [Guiding principles](#guiding-principles)
 - [Building blocks](#building-blocks)
 - [ALM workflow](#alm-workflow)
+- [Using the packages](#using-the-packages)
 - [Prerequisites](#prerequisites)
 - [Repository layout](#repository-layout)
 - [Roadmap](#roadmap)
@@ -180,6 +181,40 @@ Shared Dev environment                  Repository                         Targe
 - **Configuration data** in CMT format, versioned and sorted in the repository.
 - **Infrastructure as code** for Azure components (Functions, Service Bus, Key Vault, Application Insights, Storage).
 
+## Using the packages
+
+The runtime, the testing library, the analyzers, the tools and the project template are packages (ADR 0051). All share
+one version, set in `Directory.Build.props`. Nothing is published yet: `npm run pack:all` writes every package and its
+CycloneDX SBOM to `artifacts/packages`.
+
+| Package                                                      | Kind                                | License       |
+| ------------------------------------------------------------ | ----------------------------------- | ------------- |
+| `D365Tools.Templates`                                        | `dotnet new dataverse-project`      | MIT           |
+| `D365Tools.Runtime.Plugins`                                  | NuGet source package for plug-ins   | MIT           |
+| `D365Tools.Runtime.Errors`, `.Runtime.I18n`                  | NuGet libraries                     | MIT           |
+| `D365Tools.Runtime.Validation`                               | NuGet library (Jint host)           | MIT           |
+| `D365Tools.Testing`, `D365Tools.Testing.Data`                | NuGet test libraries                | MIT           |
+| `D365Tools.Analyzers`                                        | Roslyn analyzers                    | MIT           |
+| `D365Tools.Cli` (`dvt`)                                      | .NET tool                           | AGPL-3.0-only |
+| `D365Tools.Mcp.Host` (`d365tools-mcp`), `D365Tools.Mcp.Http` | .NET tools (MCP server)             | AGPL-3.0-only |
+| `@d365tools/*` runtime and testing packages                  | npm (ES2022, with type definitions) | MIT           |
+
+A new project from the template:
+
+```bash
+dotnet new install D365Tools.Templates
+dotnet new dataverse-project -o Contoso.Crm
+cd Contoso.Crm
+dotnet tool restore && npm install
+npm run gen:check && dotnet test backend/Plugins.Tests && npm test
+```
+
+With local packages instead of a registry, add `artifacts/packages` as a NuGet source (with package source mapping
+for `D365Tools.*`) and install the `@d365tools/*` tarballs from there. `npm run pack:smoke` does exactly that in a
+temporary folder and builds and tests the new project. The plug-in project references `D365Tools.Runtime.Plugins`,
+which compiles the plug-in, error and translation runtime into the signed `net462` assembly, so Dataverse loads a
+single assembly; the `net11.0` test flavour uses `D365Tools.Runtime.Errors` as a package.
+
 ## Prerequisites
 
 | Tool                       | Purpose                              |
@@ -238,6 +273,8 @@ container/     Development container
 - `npm test`: TypeScript tests with coverage thresholds.
 - `npm run lint` / `npm run format`: run ESLint / apply Prettier.
 - `npm run gen` / `npm run gen:check`: run the generators for the project template (`templates/dataverse-project/d365tools.config.json`), or check that the generated files are up to date (exit code 1 and a list of differing files). `check:fast` and `check:full` run `gen:check`. Pass further options after `--`; `npm run gen -- --help` lists them. Sample configurations live in `tests/fixtures/generator/sample/` (translations) and `tests/fixtures/generator/earlybound/` (early-bound C# and TypeScript).
+- `npm run pack:all`: pack every NuGet and npm package and the template into `artifacts/packages`, with one SBOM per package. Publishes nothing.
+- `npm run pack:smoke`: `pack:all`, then create a project from the template outside the repository and build and test it against the local packages only (about a minute plus restore time; not part of `check:full`, runs nightly).
 - `npm run mutate:changed`: mutation testing on changed files (placeholder until the Stryker setup lands).
 
 The check commands print one summary line on success and only the failing step's output on failure. Add `--json` (`node scripts/check.ts fast --json`) for machine-readable results.

@@ -3,6 +3,9 @@
   <PropertyGroup>
     <TargetFrameworks>net462;net11.0</TargetFrameworks>
     <RootNamespace>D365Tools.Runtime.Errors</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Description>Key-based end-user errors for Dataverse projects and the "text (code)" message format.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
 
   <ItemGroup>

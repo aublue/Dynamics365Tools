@@ -4,6 +4,7 @@
     <TargetFrameworks>net462;net11.0</TargetFrameworks>
     <RootNamespace>D365Tools.Testing</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsPackable>true</IsPackable>
     <PackageId>D365Tools.Testing</PackageId>
     <Description>Test doubles for Dataverse plug-ins: execution context builder, service provider, tracing recorder.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

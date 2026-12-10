@@ -64,6 +64,7 @@ Status values: Proposed (depends on a spike or review), Accepted, Superseded.
 | 0048   | [Hosted MCP server over Streamable HTTP with Entra ID and app-only access](0048-hosted-mcp-server-over-http.md)                           | Accepted           |
 | 0049   | [CI/CD pipelines of the project template](0049-template-pipelines.md)                                                                     | Accepted           |
 | 0050   | [Configuration data tool (CMT-compatible)](0050-configuration-data-tool-cmt-compatible.md)                                                | Accepted           |
+| 0051   | [Packaging: NuGet, npm, .NET tools and the dotnet new template](0051-packaging-nuget-npm-and-dotnet-new-template.md)                      | Accepted           |
 | 0052   | [Registration check source generator](0052-registration-check-source-generator.md)                                                        | Accepted           |
 | Number | Title                                                                                                                                     | Status             |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------------- | --------           |

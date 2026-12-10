@@ -11,6 +11,20 @@
     <Deterministic>true</Deterministic>
   </PropertyGroup>
 
+  <!--
+    Packaging (docs/adr/0051). The one place for the version of every NuGet and npm package of this repository
+    (SemVer; npm run pack:all stamps it into the npm packages and the project template). Projects are not packable
+    unless they opt in with IsPackable and set PackageLicenseExpression (MIT or AGPL-3.0-only, see the LICENSE files).
+  -->
+  <PropertyGroup>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <Authors>Dynamics365Tools contributors</Authors>
+    <Copyright>Copyright (c) Dynamics365Tools contributors</Copyright>
+    <PackageTags>dataverse;dynamics365tools</PackageTags>
+    <IsPackable>false</IsPackable>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)artifacts/packages</PackageOutputPath>
+  </PropertyGroup>
+
   <PropertyGroup Condition="'$(CI)' != '' or '$(GITHUB_ACTIONS)' != ''">
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
   </PropertyGroup>

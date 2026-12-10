@@ -22,8 +22,19 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Plugins\Plugins.csproj" />
+  </ItemGroup>
+
+  <!-- Repository sources here; packages in a project made from the template (swapped by the pack step). -->
+  <!-- @pack-replace
+  <ItemGroup>
+    <PackageReference Include="D365Tools.Testing" />
+    <PackageReference Include="D365Tools.Testing.Data" />
+  </ItemGroup>
+  -->
+  <ItemGroup>
     <ProjectReference Include="..\..\..\..\src\testing\dotnet\D365Tools.Testing\D365Tools.Testing.csproj" />
     <ProjectReference Include="..\..\..\..\src\testing\dotnet\D365Tools.Testing.Data\D365Tools.Testing.Data.csproj" />
   </ItemGroup>
+  <!-- @pack-end -->
 
 </Project>

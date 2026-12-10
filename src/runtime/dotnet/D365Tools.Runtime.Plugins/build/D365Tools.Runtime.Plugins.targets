@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-License-Identifier: MIT
+  Compiles the plug-in runtime into the referencing project. D365Tools.Runtime.Plugins is a source package (ADR 0037
+  and 0051 of Dynamics365Tools). The project references the Xrm SDK of its target framework itself: net462
+  Microsoft.CrmSdk.CoreAssemblies, net11.0 Microsoft.PowerPlatform.Dataverse.Client.
+  - All frameworks: the plug-in base, context checks and registration attributes.
+  - .NET Framework: also the error and translation runtime and the compiler attribute polyfills, so a signed plug-in
+    assembly is self-contained. Set D365ToolsRuntimePolyfills to false if the project defines the polyfills itself.
+  - Other frameworks (the unit-test flavour) use the D365Tools.Runtime.Errors package, a dependency of this package.
+  The sources need Nullable enabled and LangVersion latest.
+-->
+<Project>
+  <PropertyGroup>
+    <_D365ToolsRuntimeSources>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', 'src'))</_D365ToolsRuntimeSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(_D365ToolsRuntimeSources)Plugins/*.cs" Link="D365Tools/Runtime/Plugins/%(Filename)%(Extension)" Visible="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
+    <Compile Include="$(_D365ToolsRuntimeSources)Errors/*.cs" Link="D365Tools/Runtime/Errors/%(Filename)%(Extension)" Visible="false" />
+    <Compile Include="$(_D365ToolsRuntimeSources)I18n/*.cs" Link="D365Tools/Runtime/I18n/%(Filename)%(Extension)" Visible="false" />
+    <Compile Include="$(_D365ToolsRuntimeSources)Polyfills/*.cs" Link="D365Tools/Polyfills/%(Filename)%(Extension)" Visible="false"
+             Condition="'$(D365ToolsRuntimePolyfills)' != 'false'" />
+  </ItemGroup>
+</Project>

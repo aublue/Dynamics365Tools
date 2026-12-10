@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The "dotnet new" template package (docs/adr/0051). It packs the staged copy of templates/dataverse-project that
+    npm run pack:all writes to artifacts/obj/template (package references instead of repository paths, plus the files
+    of overlay/). Pack it only through npm run pack:all; it is not part of the solution and has no code.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <PackageType>Template</PackageType>
+    <PackageId>D365Tools.Templates</PackageId>
+    <Description>"dotnet new" template for a Dataverse project: signed net462 plug-ins with tests, form scripts, PCF controls, validation, translations, configuration data and pipelines, built on the D365Tools packages.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageTags>$(PackageTags);dotnet-new;templates</PackageTags>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <!-- The template has dot folders (.github, .config, .template.config) that NuGet would skip by default. -->
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <TemplateStagingDir Condition="'$(TemplateStagingDir)' == ''">$(MSBuildThisFileDirectory)../../artifacts/obj/template/dataverse-project/</TemplateStagingDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="$(TemplateStagingDir)**/*" Pack="true" PackagePath="content/dataverse-project/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <Target Name="RequireStagedTemplate" BeforeTargets="GenerateNuspec">
+    <Error Condition="!Exists('$(TemplateStagingDir).template.config/template.json')"
+           Text="The staged template is missing; run npm run pack:all instead of packing this project directly." />
+  </Target>
+
+</Project>

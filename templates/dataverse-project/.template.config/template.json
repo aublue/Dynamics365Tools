@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Dynamics365Tools contributors",
+  "classifications": ["Dataverse", "Plug-ins", "PCF", "Web resources"],
+  "identity": "D365Tools.Templates.DataverseProject",
+  "groupIdentity": "D365Tools.Templates.DataverseProject",
+  "name": "Dataverse project (D365Tools)",
+  "shortName": "dataverse-project",
+  "description": "Signed net462 plug-ins with tests, form scripts, PCF controls, validation, translations, configuration data and pipelines.",
+  "tags": { "language": "C#", "type": "project" },
+  "preferNameDirectory": true,
+  "sources": [
+    {
+      "copyOnly": ["**/*"],
+      "exclude": [
+        ".template.config/**",
+        "**/bin/**",
+        "**/obj/**",
+        "**/node_modules/**",
+        "**/dist/**",
+        "**/coverage/**",
+        "**/packages.lock.json"
+      ]
+    }
+  ]
+}

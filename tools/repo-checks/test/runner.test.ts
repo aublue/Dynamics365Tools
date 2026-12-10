@@ -63,6 +63,23 @@ describe("formatting", () => {
     expect(parsed.steps[1]).toHaveProperty("durationMs");
   });
 
+  it("sums the step durations in seconds", () => {
+    const steps = [
+      { name: "a", ok: true, durationMs: 1500 },
+      { name: "b", ok: true, durationMs: 1000 },
+    ];
+    expect(formatText({ steps }, "pack")).toBe("OK pack: 2 steps in 2.5 s");
+    expect(JSON.parse(formatJson({ steps }))).toEqual({ steps });
+  });
+
+  it("measures each step in milliseconds", async () => {
+    const result = await runSteps([ok("a"), fail("b", "x")]);
+    for (const step of result.steps) {
+      expect(step.durationMs).toBeGreaterThanOrEqual(0);
+      expect(step.durationMs).toBeLessThan(60_000);
+    }
+  });
+
   it("handles a failed step without output", () => {
     expect(formatText({ steps: [{ name: "n", ok: false, durationMs: 1 }] }, "l")).toBe(
       'FAILED l: step "n"',
@@ -91,9 +108,32 @@ describe("commandStep", () => {
     await expect(step.run()).rejects.toThrow("exited with code 4");
   });
 
+  it("runs in the given folder with the given environment", async () => {
+    const folder = await mkdtemp(join(tmpdir(), "runner-cwd-"));
+    try {
+      const step = commandStep(
+        "t",
+        process.execPath,
+        ["-e", "console.log(process.cwd() + '|' + process.env.RUNNER_TEST)"],
+        { cwd: folder, env: { ...process.env, RUNNER_TEST: "set" } },
+      );
+      expect((await step.run()).trim()).toBe(`${folder}|set`);
+    } finally {
+      await rm(folder, { recursive: true, force: true });
+    }
+  });
+
+  it("gives the child no standard input", async () => {
+    const step = commandStep("t", process.execPath, [
+      "-e",
+      "process.stdin.on('data', () => {}); process.stdin.on('end', () => console.log('eof'))",
+    ]);
+    expect((await step.run()).trim()).toBe("eof");
+  }, 10_000);
+
   it("rejects when the command cannot be started", async () => {
     await expect(commandStep("t", "definitely-not-a-command-xyz", []).run()).rejects.toThrow(
-      "definitely-not-a-command-xyz",
+      "definitely-not-a-command-xyz: spawn definitely-not-a-command-xyz ENOENT",
     );
   });
 });

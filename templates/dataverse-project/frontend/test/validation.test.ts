@@ -23,7 +23,7 @@ import { accountRules } from "../validation/account.rules.ts";
 import { validate } from "../validation/validation.rules.entry.ts";
 import createConfig from "../webpack.config.ts";
 
-const vectors = new URL("../../../../tests/validation-vectors/", import.meta.url);
+const vectors = new URL("./vectors/", import.meta.url);
 const file = JSON.parse(readFileSync(new URL("account.json", vectors), "utf8")) as VectorFile;
 
 function parse(text: string): JsonValidationResult {

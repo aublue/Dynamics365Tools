@@ -46,6 +46,7 @@ the sandbox cannot load arbitrary dependent assemblies, and errors must reach th
 
 ## Revisit when
 
-- Errors and I18n are offered as shared items too, so single-assembly plug-ins need no plug-in package.
+- Errors and I18n are offered as shared items too, so single-assembly plug-ins need no plug-in package. (Done: the
+  `D365Tools.Runtime.Plugins` source package compiles them into net462 plug-ins, see [ADR 0051](0051-packaging-nuget-npm-and-dotnet-new-template.md).)
 - Runtime texts get resource files and a generated catalog.
 - The platform exposes the user language in the execution context.

@@ -18,14 +18,25 @@ export interface RunResult {
   readonly steps: StepResult[];
 }
 
+/** Working folder and environment of a command; both default to those of the current process. */
+export interface CommandOptions {
+  readonly cwd?: string;
+  readonly env?: NodeJS.ProcessEnv;
+}
+
 /** Runs a command with merged stdout/stderr; rejects with the captured output on a non-zero exit. */
-export function commandStep(name: string, command: string, args: readonly string[]): Step {
+export function commandStep(
+  name: string,
+  command: string,
+  args: readonly string[],
+  options: CommandOptions = {},
+): Step {
   return {
     name,
     run: () =>
       new Promise<string>((resolve, reject) => {
         const chunks: Buffer[] = [];
-        const child = spawn(command, args, { stdio: ["ignore", "pipe", "pipe"] });
+        const child = spawn(command, args, { ...options, stdio: ["ignore", "pipe", "pipe"] });
         child.stdout.on("data", (chunk: Buffer) => chunks.push(chunk));
         child.stderr.on("data", (chunk: Buffer) => chunks.push(chunk));
         child.on("error", (error) => {

@@ -112,6 +112,8 @@ describe("isMutableTypeScript", () => {
     "tools/repo-checks/src/runner.ts",
     "templates/plugin/src/main.ts",
     "src/x/my-vitest.config.ts",
+    "templates/p/my-vitest.shared.ts",
+    "templates/p/vitest.other.ts",
   ])("accepts %s", (path) => {
     expect(isMutableTypeScript(path)).toBe(true);
   });
@@ -124,6 +126,7 @@ describe("isMutableTypeScript", () => {
     "src/x/types.d.ts",
     "src/runtime/ts/i18n/vitest.config.ts",
     "tools/repo-checks/vitest.config.ts",
+    "templates/dataverse-project/vitest.shared.ts",
     "src/x/generated/model.ts",
     "src/x/node_modules/p/a.ts",
     "scripts/check.ts",

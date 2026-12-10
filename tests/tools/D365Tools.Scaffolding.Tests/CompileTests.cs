@@ -97,7 +97,7 @@ public sealed class CompileTests
                 File.WriteAllText(target, content);
             }
 
-            foreach (var shared in new[] { "tsconfig.base.json", "vitest.shared.ts" })
+            foreach (var shared in new[] { "tsconfig.base.json", "templates/dataverse-project/vitest.shared.ts" })
             {
                 File.Copy(Path.Combine(Repository.Root, shared), Path.Combine(temp, shared));
             }

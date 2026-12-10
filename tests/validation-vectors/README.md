@@ -3,10 +3,13 @@
 Shared test cases for the unified validation (ADR 0042). The TypeScript rules (Vitest) and the .NET
 host with Jint (MSTest) run every file here and must give the same results.
 
-| File           | Rules                                                                       |
-| -------------- | --------------------------------------------------------------------------- |
-| `vector.json`  | `src/runtime/ts/validation/test/vectors/vector.rules.ts` (every combinator) |
-| `account.json` | `templates/dataverse-project/frontend/validation/account.rules.ts`          |
+| File          | Rules                                                                       |
+| ------------- | --------------------------------------------------------------------------- |
+| `vector.json` | `src/runtime/ts/validation/test/vectors/vector.rules.ts` (every combinator) |
+
+The vectors of the project template's account rules (`account.json` and `generated/account-rules.js`) live in
+`templates/dataverse-project/frontend/test/vectors/`, so they ship with the template package (ADR 0051). The .NET
+tests run them together with the files here.
 
 ## Format
 

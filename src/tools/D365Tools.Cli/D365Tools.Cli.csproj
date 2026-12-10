@@ -7,12 +7,12 @@
     <AssemblyName>dvt</AssemblyName>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- Packable as a .NET tool; the tool command is "dvt". -->
+    <IsPackable>true</IsPackable>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>dvt</ToolCommandName>
     <PackageId>D365Tools.Cli</PackageId>
     <Description>The dvt command line for Dynamics 365 and Dataverse development.</Description>
     <PackageLicenseExpression>AGPL-3.0-only</PackageLicenseExpression>
-    <Version>0.1.0</Version>
   </PropertyGroup>
 
   <ItemGroup>

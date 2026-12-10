@@ -32,3 +32,5 @@ jobs:
           # The task runner may not honor this variable yet.
           MUTATE_BASE: ""
         run: npm run check:full
+      - name: Packages and template smoke test (pack:all, project from the template built offline)
+        run: npm run pack:smoke

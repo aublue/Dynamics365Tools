@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": ["vitest.shared.ts"],
+  "compilerOptions": { "types": ["node"] }
+}

@@ -3,6 +3,9 @@
   <PropertyGroup>
     <TargetFrameworks>net462;net11.0</TargetFrameworks>
     <RootNamespace>D365Tools.Runtime.I18n</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Description>Translation runtime for Dataverse projects: keys, catalogs, language fallback and placeholder formatting.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
 
   <ItemGroup>

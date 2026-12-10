@@ -1,0 +1,30 @@
+<Project>
+
+  <!-- Central package versions. D365Tools packages share one version; update them together. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+    <D365ToolsVersion>{{version}}</D365ToolsVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageVersion Include="D365Tools.Analyzers" Version="$(D365ToolsVersion)" />
+    <PackageVersion Include="D365Tools.Runtime.Plugins" Version="$(D365ToolsVersion)" />
+    <PackageVersion Include="D365Tools.Testing" Version="$(D365ToolsVersion)" />
+    <PackageVersion Include="D365Tools.Testing.Data" Version="$(D365ToolsVersion)" />
+    <PackageVersion Include="Microsoft.CrmSdk.CoreAssemblies" Version="{{nuget:Microsoft.CrmSdk.CoreAssemblies}}" />
+    <PackageVersion Include="Microsoft.PowerPlatform.Dataverse.Client" Version="{{nuget:Microsoft.PowerPlatform.Dataverse.Client}}" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="{{nuget:Microsoft.NET.Test.Sdk}}" />
+    <PackageVersion Include="MSTest.TestFramework" Version="{{nuget:MSTest.TestFramework}}" />
+    <PackageVersion Include="MSTest.TestAdapter" Version="{{nuget:MSTest.TestAdapter}}" />
+    <PackageVersion Include="coverlet.collector" Version="{{nuget:coverlet.collector}}" />
+    <!-- Transitive pins: patched versions of packages that Dataverse.Client pulls in. -->
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="{{nuget:System.Security.Cryptography.Pkcs}}" />
+    <PackageVersion Include="System.Security.Cryptography.Xml" Version="{{nuget:System.Security.Cryptography.Xml}}" />
+    <!-- Transitive pins: the plug-in SDK pulls in old versions without a license expression on net462. -->
+    <PackageVersion Include="System.Buffers" Version="{{nuget:System.Buffers}}" />
+    <PackageVersion Include="System.Memory" Version="{{nuget:System.Memory}}" />
+    <PackageVersion Include="System.Numerics.Vectors" Version="{{nuget:System.Numerics.Vectors}}" />
+  </ItemGroup>
+
+</Project>
