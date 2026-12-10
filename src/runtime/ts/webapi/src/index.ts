@@ -14,6 +14,7 @@ export type { IWebApiRequestObserver, WebApiOperation, WebApiRequestInfo } from 
 export { RequestCounter } from "./observer.ts";
 export type { IWebApiClient, RetrieveOptions } from "./client.ts";
 export { WebApiClient } from "./client.ts";
+export { createXrmTransport } from "./xrm-transport.ts";
 export { WebApiTokens } from "./tokens.ts";
 export { registerWebApi } from "./register.ts";
 export * from "./messages.ts";

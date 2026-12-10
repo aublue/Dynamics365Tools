@@ -56,3 +56,6 @@ Status values: Proposed (depends on a spike or review), Accepted, Superseded.
 | 0040   | [Typed Web API client over a transport interface](0040-typed-web-api-client.md)                                                           | Accepted           |
 | 0041   | [Plug-in registration attributes and registration manifest](0041-plugin-registration-attributes-and-manifest.md)                          | Accepted           |
 | 0042   | [Unified validation runtime: TypeScript rules, JSON bundle, Jint host](0042-unified-validation-runtime.md)                                | Accepted           |
+| 0043   | [PCF test fake, reference control and PCF-free Web API client](0043-pcf-fake-and-reference-control.md)                                    | Accepted           |
+| Number | Title                                                                                                                                     | Status             |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------- | --------           |

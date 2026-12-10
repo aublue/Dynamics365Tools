@@ -9,7 +9,8 @@
     "src/runtime/ts/*",
     "src/testing/ts/*",
     "tools/*",
-    "templates/dataverse-project/frontend"
+    "templates/dataverse-project/frontend",
+    "templates/dataverse-project/pcf"
   ],
   "scripts": {
     "lint": "eslint .",

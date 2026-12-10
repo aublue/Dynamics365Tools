@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { D365Exception } from "@d365tools/errors";
-import { Tokens } from "@d365tools/form-runtime";
-import type { ILogger } from "@d365tools/logging";
+import { LoggerToken, type ILogger } from "@d365tools/logging";
 import type { FieldName, TableDescriptor } from "./descriptor.ts";
 import { invalidResponse } from "./invalid.ts";
 import { normalizeGuid } from "./literals.ts";
@@ -69,7 +68,7 @@ function nextOptions(page: TransportPage, current: string): string | undefined {
 export class WebApiClient implements IWebApiClient {
   static readonly inject = [
     WebApiTokens.Transport,
-    Tokens.Logger,
+    LoggerToken,
     WebApiTokens.RequestObserver,
   ] as const;
 

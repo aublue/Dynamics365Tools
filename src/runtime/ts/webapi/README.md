@@ -39,6 +39,8 @@ await client.delete(accountTable, id);
 
 ## Dependency injection
 
-`registerWebApi(container)` registers `WebApiTokens.Client`. The transport defaults to the form-runtime
-`Tokens.WebApi`; in PCF register your own `WebApiTokens.Transport` first. Register a custom
+`registerWebApi(container)` registers `WebApiTokens.Client`. The package does not depend on
+form-runtime; it needs a logger registered under `LoggerToken` of `@d365tools/logging` (the token that
+form-runtime exposes as `Tokens.Logger`). The transport defaults to the global `Xrm.WebApi`, read on
+every call; in PCF register `context.webAPI` as `WebApiTokens.Transport` first. Register a custom
 `WebApiTokens.RequestObserver` to receive every request; the default `RequestCounter` counts them.

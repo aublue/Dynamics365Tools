@@ -1,0 +1,26 @@
+{
+  "name": "@d365tools/pcf-fake",
+  "version": "0.0.0",
+  "description": "In-memory fake of the PCF context (ComponentFramework.Context) and a harness that drives a control's lifecycle in unit tests.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@d365tools/xrm-fake": "*"
+  },
+  "peerDependencies": {
+    "@types/powerapps-component-framework": "1.3.18",
+    "@types/xrm": "9.0.97"
+  },
+  "devDependencies": {
+    "@d365tools/webapi": "*",
+    "@types/powerapps-component-framework": "1.3.18",
+    "@types/xrm": "9.0.97"
+  }
+}

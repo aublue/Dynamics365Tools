@@ -15,7 +15,6 @@
   "dependencies": {
     "@d365tools/di": "*",
     "@d365tools/errors": "*",
-    "@d365tools/form-runtime": "*",
     "@d365tools/i18n": "*",
     "@d365tools/logging": "*"
   },

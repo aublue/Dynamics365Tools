@@ -2,11 +2,12 @@
 import { createToken } from "@d365tools/di";
 import type { ITranslator } from "@d365tools/i18n";
 import type { IFieldWriter } from "./field-writer.ts";
-import type { ILogger } from "@d365tools/logging";
+import { LoggerToken } from "@d365tools/logging";
 
 /** Built-in dependency tokens available to form scripts, commands and services. */
 export const Tokens = {
-  Logger: createToken<ILogger>("Logger"),
+  /** Same token object as `LoggerToken` of `@d365tools/logging`. */
+  Logger: LoggerToken,
   /** Form context of the form instance (form scripts only). */
   FormContext: createToken<Xrm.FormContext>("FormContext"),
   /** Execution context of the initial OnLoad event (form scripts only). */

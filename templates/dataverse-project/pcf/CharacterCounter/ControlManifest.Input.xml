@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- SPDX-License-Identifier: MIT -->
+<manifest>
+  <control
+    namespace="Acme"
+    constructor="CharacterCounter"
+    version="1.0.0"
+    display-name-key="CharacterCounter_Display_Key"
+    description-key="CharacterCounter_Desc_Key"
+    control-type="standard"
+  >
+    <!-- The text. Bound to a single line of text column. -->
+    <property
+      name="value"
+      display-name-key="CharacterCounter_Value_Display_Key"
+      description-key="CharacterCounter_Value_Desc_Key"
+      of-type="SingleLine.Text"
+      usage="bound"
+      required="true"
+    />
+    <!-- Limit of characters. Falls back to 100 when empty or not a positive whole number. -->
+    <property
+      name="maxLength"
+      display-name-key="CharacterCounter_MaxLength_Display_Key"
+      description-key="CharacterCounter_MaxLength_Desc_Key"
+      of-type="Whole.None"
+      usage="input"
+      required="false"
+    />
+    <resources>
+      <code path="index.ts" order="1" />
+      <resx path="strings/CharacterCounter.1033.resx" version="1.0.0" />
+      <resx path="strings/CharacterCounter.1031.resx" version="1.0.0" />
+    </resources>
+  </control>
+</manifest>

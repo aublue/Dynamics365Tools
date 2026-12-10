@@ -1,0 +1,8 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "include": ["CharacterCounter", "test", "webpack.config.ts", "vitest.config.ts"],
+  "compilerOptions": {
+    "types": ["node", "xrm", "powerapps-component-framework"],
+    "lib": ["ES2022", "DOM"]
+  }
+}

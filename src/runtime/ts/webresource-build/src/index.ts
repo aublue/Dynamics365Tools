@@ -18,3 +18,12 @@ export {
   validationBudgetMessage,
 } from "./validation-bundle.ts";
 export type { ValidationBundleOptions } from "./validation-bundle.ts";
+export {
+  PCF_ENTRY,
+  PCF_MANIFEST,
+  createPcfConfig,
+  describeControl,
+  discoverControls,
+  registrationSnippet,
+} from "./pcf-config.ts";
+export type { PcfConfigOptions, PcfControl } from "./pcf-config.ts";

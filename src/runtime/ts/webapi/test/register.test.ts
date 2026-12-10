@@ -1,17 +1,28 @@
 // SPDX-License-Identifier: MIT
 import { createContainer } from "@d365tools/di";
-import { Tokens } from "@d365tools/form-runtime";
-import { BufferingLogger } from "@d365tools/logging";
-import { FakeWebApi } from "@d365tools/xrm-fake";
-import { describe, expect, it } from "vitest";
-import { RequestCounter, WebApiClient, WebApiTokens, registerWebApi } from "../src/index.ts";
+import { BufferingLogger, LoggerToken } from "@d365tools/logging";
+import { createXrm, installXrm } from "@d365tools/xrm-fake";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  RequestCounter,
+  WebApiClient,
+  WebApiTokens,
+  createXrmTransport,
+  registerWebApi,
+} from "../src/index.ts";
 import { accountTable, scriptedTransport } from "./fixtures.ts";
 
 describe("registerWebApi", () => {
-  it("wires the client to Xrm.WebApi and a request counter by default", async () => {
-    const container = createContainer()
-      .useValue(Tokens.Logger, new BufferingLogger())
-      .useValue(Tokens.WebApi, new FakeWebApi());
+  let uninstall: (() => void) | undefined;
+  afterEach(() => {
+    uninstall?.();
+    uninstall = undefined;
+  });
+
+  it("wires the client to the global Xrm.WebApi and a request counter by default", async () => {
+    const installation = installXrm(globalThis, createXrm());
+    uninstall = installation.uninstall;
+    const container = createContainer().useValue(LoggerToken, new BufferingLogger());
     registerWebApi(container);
     const client = container.resolve(WebApiTokens.Client);
     expect(client).toBeInstanceOf(WebApiClient);
@@ -19,13 +30,36 @@ describe("registerWebApi", () => {
     const observer = container.resolve(WebApiTokens.RequestObserver);
     expect(observer).toBeInstanceOf(RequestCounter);
     expect(observer).toMatchObject({ total: 1 });
+    expect(installation.xrm.WebApi.callCount("createRecord")).toBe(1);
+  });
+
+  it("fails a request with a mapped error when no Xrm is available", async () => {
+    const container = createContainer().useValue(LoggerToken, new BufferingLogger());
+    const client = registerWebApi(container).resolve(WebApiTokens.Client);
+    await expect(
+      client.delete(accountTable, "0f8fad5b-d9cb-469f-a165-70867728950e"),
+    ).rejects.toThrow();
+  });
+
+  it("reads Xrm.WebApi on every call, not when the transport is created", async () => {
+    const transport = createXrmTransport();
+    const installation = installXrm(globalThis, createXrm());
+    uninstall = installation.uninstall;
+    const created = await transport.createRecord("account", { name: "A" });
+    const record = await transport.retrieveRecord("account", created.id, "?$select=name");
+    expect(record).toMatchObject({ name: "A" });
+    await transport.updateRecord("account", created.id, { name: "B" });
+    const page = await transport.retrieveMultipleRecords("account", "?$select=name", 10);
+    expect(page.entities).toMatchObject([{ name: "B" }]);
+    await transport.deleteRecord("account", created.id);
+    expect(installation.xrm.WebApi.getRecords("account")).toEqual([]);
   });
 
   it("keeps a transport and observer registered before", async () => {
     const transport = scriptedTransport();
     const seen: string[] = [];
     const container = createContainer()
-      .useValue(Tokens.Logger, new BufferingLogger())
+      .useValue(LoggerToken, new BufferingLogger())
       .useValue(WebApiTokens.Transport, transport)
       .useValue(WebApiTokens.RequestObserver, { onRequest: (i) => seen.push(i.operation) });
     await registerWebApi(container)
