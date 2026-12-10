@@ -72,7 +72,7 @@ internal sealed class SnapshotMetadataSource : IMetadataSource
         try
         {
             var content = JsonSerializer.Deserialize<T>(File.ReadAllText(file), SnapshotReader.Options);
-            return content is not null && content.FormatVersion == MetadataSnapshot.SupportedFormatVersion && content.Kind == kind
+            return content is not null && content.FormatVersion is >= MetadataSnapshot.MinimumFormatVersion and <= MetadataSnapshot.CurrentFormatVersion && content.Kind == kind
                 ? content
                 : throw Invalid(file);
         }

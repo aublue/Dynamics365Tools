@@ -104,9 +104,15 @@ public sealed class SnapshotMetadataSourceTests
             File.Copy(Path.Combine(Fixtures.SnapshotFolder, "optionsets.json"), Path.Combine(tables.FullName, "wrongkind.json"));
             await AssertSnapshotError(() => source.LoadTableAsync(Reader, "wrongkind", CancellationToken.None), "wrongkind.json");
 
-            var oldVersion = (await File.ReadAllTextAsync(Path.Combine(Fixtures.SnapshotFolder, "tables", "contact.json"))).Replace("\"formatVersion\": 1", "\"formatVersion\": 2", StringComparison.Ordinal);
-            await File.WriteAllTextAsync(Path.Combine(tables.FullName, "contact.json"), oldVersion);
-            await AssertSnapshotError(() => source.LoadTableAsync(Reader, "contact", CancellationToken.None), "contact.json");
+            var contact = await File.ReadAllTextAsync(Path.Combine(Fixtures.SnapshotFolder, "tables", "contact.json"));
+            foreach (var unsupported in new[] { 0, 3 })
+            {
+                await File.WriteAllTextAsync(Path.Combine(tables.FullName, "contact.json"), WithFormatVersion(contact, unsupported));
+                await AssertSnapshotError(() => source.LoadTableAsync(Reader, "contact", CancellationToken.None), "contact.json");
+            }
+
+            await File.WriteAllTextAsync(Path.Combine(tables.FullName, "contact.json"), WithFormatVersion(contact, 2));
+            Assert.AreEqual("contact", (await source.LoadTableAsync(Reader, "contact", CancellationToken.None)).Name);
 
             await File.WriteAllTextAsync(Path.Combine(tables.FullName, "null.json"), "null");
             await AssertSnapshotError(() => source.LoadTableAsync(Reader, "null", CancellationToken.None), "null.json");
@@ -120,6 +126,9 @@ public sealed class SnapshotMetadataSourceTests
     [TestMethod]
     public void Constructor_RejectsNull() =>
         Assert.ThrowsExactly<ArgumentNullException>(() => new SnapshotMetadataSource(null!));
+
+    private static string WithFormatVersion(string json, int version) =>
+        json.Replace("\"formatVersion\": 1", $"\"formatVersion\": {version}", StringComparison.Ordinal);
 
     private static async Task AssertSnapshotError(Func<Task> load, string file)
     {
