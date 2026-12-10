@@ -49,6 +49,16 @@ function summary(root: string, folder = "out"): RegistrationSummary {
 }
 
 describe("configuration", () => {
+  it("compiles only files ending in .ts with the TypeScript loader", () => {
+    const config = createWebResourceConfig(options(accountProject()));
+    const rule = config.module?.rules?.[0] as { test: RegExp };
+
+    expect(rule.test.test("forms/Main.entry.ts")).toBe(true);
+    expect(rule.test.test("forms/Main.tsx")).toBe(false);
+    expect(rule.test.test("forms/Main.ts.map")).toBe(false);
+    expect(rule.test.test("forms/Maints")).toBe(false);
+  });
+
   it("exposes the 40 KB default budget", () => {
     expect(DEFAULT_BUDGET_BYTES).toBe(40960);
   });

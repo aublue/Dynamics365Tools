@@ -30,9 +30,12 @@ describe("collectFormAssets", () => {
     const built = compilation(
       {
         [contact.entryName]: entrypoint(["c.js"], [{ resource: "/p/Quick.script.ts" }]),
-        [account.entryName]: entrypoint(["a.js.map", "a.js"], [{ resource: "/p/Main.script.ts" }]),
+        [account.entryName]: entrypoint(
+          ["a.css", "a.js.map", "a.js"],
+          [{ resource: "/p/Main.script.ts?inline" }],
+        ),
       },
-      { "a.js": 10, "c.js": 20 },
+      { "a.css": 1, "a.js.map": 2, "a.js": 10, "c.js": 20 },
     );
 
     expect(collectFormAssets(built, forms)).toEqual([
@@ -56,6 +59,16 @@ describe("collectFormAssets", () => {
     );
 
     expect(collectFormAssets(built, forms).map((asset) => asset.form)).toEqual([contact]);
+  });
+
+  it("uses the first existing script asset of the entry", () => {
+    const forms = new Map([[account.entryName, account]]);
+    const built = compilation(
+      { [account.entryName]: entrypoint(["missing.js", "a.js"], []) },
+      { "a.js": 7 },
+    );
+
+    expect(collectFormAssets(built, forms).map((asset) => asset.sizeBytes)).toEqual([7]);
   });
 
   it("skips a file that is not in the compilation assets", () => {

@@ -101,11 +101,7 @@ export function createWebResourceConfig(options: WebResourceConfigOptions): Conf
           test: /\.ts$/,
           loader: require.resolve("ts-loader"),
           // Types are checked separately with `tsc`.
-          options: {
-            transpileOnly: true,
-            configFile: join(options.root, "tsconfig.json"),
-            compilerOptions: { noEmit: false, allowImportingTsExtensions: false },
-          },
+          options: { transpileOnly: true, configFile: join(options.root, "tsconfig.json") },
         },
       ],
     },

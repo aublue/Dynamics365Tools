@@ -20,8 +20,7 @@ interface MaybeConcatenated {
 
 /** Source files behind a module, including the ones merged into a concatenated module. */
 export function moduleResources(module: MaybeConcatenated): string[] {
-  const own =
-    typeof module.resource === "string" ? [module.resource.split("?").slice(0, 1).join("")] : [];
+  const own = typeof module.resource === "string" ? [module.resource.split("?", 1).toString()] : [];
   const merged = [...(module.modules ?? [])].flatMap(moduleResources);
   return [...own, ...merged];
 }
