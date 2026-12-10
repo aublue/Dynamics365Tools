@@ -33,6 +33,37 @@ public sealed class RedactionTests
     }
 
     [TestMethod]
+    [DataRow("/home/jane/.cache/x.log at /home/jane", "~/.cache/x.log at ~")]
+    [DataRow("/home/jane/", "~/")]
+    [DataRow("/opt/other", "/opt/other")]
+    public void HideHome_ReplacesTheHomeDirectoryByATilde(string input, string expected)
+    {
+        Assert.AreEqual(expected, SecretRedactor.HideHome(input, "/home/jane"));
+        Assert.AreEqual(expected, SecretRedactor.HideHome(input, "/home/jane/"));
+    }
+
+    [TestMethod]
+    public void HideHome_ReplacesAShortHome()
+    {
+        Assert.AreEqual("~/b", SecretRedactor.HideHome("/a/b", "/a"));
+    }
+
+    [TestMethod]
+    [DataRow("")]
+    [DataRow("/")]
+    public void HideHome_IgnoresAnUnknownOrRootHome(string home)
+    {
+        Assert.AreEqual("/a/b", SecretRedactor.HideHome("/a/b", home));
+    }
+
+    [TestMethod]
+    public void Redact_HidesTheRealHomeDirectory()
+    {
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        Assert.IsFalse(SecretRedactor.Redact($"at {home}/.dotnet/x").Contains(home, StringComparison.Ordinal) && home.Length > 1);
+    }
+
+    [TestMethod]
     public void Describe_RedactsMessageAndNamesType()
     {
         var description = SecretRedactor.Describe(new InvalidOperationException("password=hunter2"));

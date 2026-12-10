@@ -25,9 +25,20 @@ public static partial class SecretRedactor
             return string.Empty;
         }
 
-        var withoutJwts = Jwt().Replace(text, Mask);
+        var withoutJwts = Jwt().Replace(HideHome(text), Mask);
         var withoutBearer = Bearer().Replace(withoutJwts, "$1" + Mask);
         return KeyValue().Replace(withoutBearer, "$1" + Mask);
+    }
+
+    /// <summary>Replaces the home directory of the current user by <c>~</c>, so local paths do not leak into logs.</summary>
+    /// <param name="text">The text.</param>
+    /// <returns>The text without the home directory.</returns>
+    internal static string HideHome(string text) => HideHome(text, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+
+    internal static string HideHome(string text, string home)
+    {
+        var trimmed = home.TrimEnd('/', '\\');
+        return trimmed.Length < 2 ? text : text.Replace(trimmed, "~", StringComparison.Ordinal);
     }
 
     // header.payload.signature, each part base64url; JWT headers always start with "eyJ" ('{"').

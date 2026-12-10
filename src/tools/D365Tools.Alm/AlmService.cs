@@ -31,6 +31,12 @@ public interface IAlmService
     /// <returns>The result.</returns>
     Task<DeployResult> DeployAsync(IOrganizationServiceAsync2 service, DeployRequest request, CancellationToken cancellationToken);
 
+    /// <summary>Checks, without any connection, that a solution zip is a managed solution.</summary>
+    /// <param name="zip">The solution zip.</param>
+    /// <returns>The unique name of the solution.</returns>
+    /// <exception cref="Runtime.Errors.D365Exception">The zip is missing, unreadable or unmanaged (<see cref="AlmErrorKeys.NotManaged"/>).</exception>
+    string RequireManagedZip(string zip);
+
     /// <summary>Imports a managed solution zip built by the pipeline, optionally as stage and upgrade; takes no lock.</summary>
     /// <param name="service">The organization service.</param>
     /// <param name="request">The request.</param>
@@ -116,6 +122,9 @@ public sealed class AlmService : IAlmService
         var job = await _deploy.ImportAsync(service, zip, cancellationToken);
         return new DeployResult(name, job, mapped);
     }
+
+    /// <inheritdoc/>
+    public string RequireManagedZip(string zip) => ManagedZip.ReadUniqueName(zip);
 
     /// <inheritdoc/>
     public async Task<DeployResult> DeployManagedAsync(IOrganizationServiceAsync2 service, ManagedDeployRequest request, CancellationToken cancellationToken)

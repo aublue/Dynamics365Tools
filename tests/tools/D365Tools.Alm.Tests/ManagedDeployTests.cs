@@ -48,6 +48,18 @@ public sealed class ManagedDeployTests
     private static ParameterCollection Started() => new() { { "AsyncOperationId", _jobId }, { "ImportJobKey", "key" } };
 
     [TestMethod]
+    public void RequireManagedZip_ReturnsTheNameOfAManagedZip_AndRefusesAnUnmanagedOneWithoutTouchingTheService()
+    {
+        using var harness = new AlmHarness();
+
+        Assert.AreEqual("Main", harness.Alm.RequireManagedZip(Zip(harness.Dir, Manifest("1"))));
+        var error = Assert.ThrowsExactly<D365Exception>(() => harness.Alm.RequireManagedZip(Zip(harness.Dir, Manifest("0"), "Other.zip")));
+
+        Assert.AreEqual(AlmErrorKeys.NotManaged, error.Error.Key);
+        Assert.AreEqual(0, harness.Service.ReceivedCalls().Count());
+    }
+
+    [TestMethod]
     public async Task StageAndUpgrade_ImportsTheZipAsIs_WaitsForTheJob_AndTakesNoLock()
     {
         using var harness = new AlmHarness();

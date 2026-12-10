@@ -30,6 +30,12 @@ internal static class AlmText
     public static void WritePlan(TextWriter writer, IReadOnlyList<PlanItem> plan)
     {
         plan.ToList().ForEach(item => writer.WriteLine(item.ToString()));
+        var deletions = plan.Count(item => item.Action == PlanAction.Delete);
+        if (deletions > 0)
+        {
+            writer.WriteLine($"{deletions} deletion(s) planned; nothing is deleted without --apply");
+        }
+
         writer.WriteLine(plan.Count == 0 ? "registration is up to date" : $"{plan.Count} change(s); run with --apply to execute");
     }
 }

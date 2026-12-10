@@ -124,6 +124,27 @@ public sealed class PluginPushTests
     }
 
     [TestMethod]
+    public async Task DryRun_StepsAndImagesOfOtherAssemblies_AreNeverPlannedForDeletion()
+    {
+        using var harness = new AlmHarness();
+        var otherType = Guid.Parse("20000000-0000-0000-0000-0000000000ee");
+        var otherStep = new StepEntry(Guid.Parse("30000000-0000-0000-0000-0000000000ee"), "OtherAssembly", null, "Delete", "account", "preOperation", "synchronous", 1, null, false, "callingUser", null, null, []);
+        // The fake answers every query with all rows, like a lax server would.
+        Registered(
+            harness,
+            AssemblyRow(content: [1, 2, 3]),
+            [TypeRow()],
+            [StepRow(CreateStep()), StepRow(UpdateStep()), StepRow(otherStep, typeId: otherType)],
+            [ImageRow(Image(), UpdateStepId), ImageRow(Image() with { Name = "OfOther" }, otherStep.Id, Guid.Parse("40000000-0000-0000-0000-0000000000ee"))]);
+
+        var result = await harness.Alm.PushPluginAsync(harness.Service, Request(harness, Manifest(), apply: true), CancellationToken.None);
+
+        Assert.IsFalse(result.Plan.Any(item => item.Id == otherStep.Id || item.Name is "OfOther"));
+        Assert.IsFalse(result.Plan.Any(item => item.Action == PlanAction.Delete));
+        CollectionAssert.AreEqual(new object[] { TypeId }, harness.Service.Queries("sdkmessageprocessingstep").Single().Condition("plugintypeid").Values);
+    }
+
+    [TestMethod]
     public async Task DryRun_ImagesNotDesired_AreDeleted_WhileTheirStepStays()
     {
         using var harness = new AlmHarness();
@@ -162,7 +183,7 @@ public sealed class PluginPushTests
         var changedStep = StepRow(CreateStep() with { Name = "n", Description = "d", Stage = "preOperation", Mode = "synchronous", AsyncAutoDelete = false }, typeId: other, table: "contact");
         changedStep["message.name"] = new AliasedValue("sdkmessage", "name", "Update");
         var changedImage = ImageRow(Image() with { Name = "n", EntityAlias = "a", Type = "post", MessagePropertyName = "Id", Attributes = ["x"] }, UpdateStepId);
-        Registered(harness, AssemblyRow(), [TypeRow()], [changedStep, StepRow(UpdateStep())], [changedImage]);
+        Registered(harness, AssemblyRow(), [TypeRow(), TypeRow(other)], [changedStep, StepRow(UpdateStep())], [changedImage]);
 
         var result = await harness.Alm.PushPluginAsync(harness.Service, Request(harness, Manifest()), CancellationToken.None);
 

@@ -13,10 +13,13 @@ using D365Tools.Alm.Push;
 using D365Tools.Cli.Tests.TestSupport;
 using D365Tools.Connection.Dataverse;
 using D365Tools.Connection.Profiles;
+using D365Tools.Runtime.Errors;
+using D365Tools.Runtime.I18n;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.PowerPlatform.Dataverse.Client;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NSubstitute;
+using NSubstitute.ExceptionExtensions;
 
 namespace D365Tools.Cli.Tests;
 
@@ -368,6 +371,36 @@ public sealed class AlmCommandTests
             + "2 change(s); run with --apply to execute\n",
             Normalize(harness.Out.ToString()));
         Assert.AreEqual(new PluginPushRequest("registration.json", "Acme.Plugins.dll", new LockRequest("(dry run)", TimeSpan.FromMinutes(15), "dvt_DeploymentLock"), false), seen);
+    }
+
+    [TestMethod]
+    public async Task PushPlugin_DryRun_ListsTheDeletionsAndSaysNothingIsDeletedWithoutApply()
+    {
+        using var harness = await HarnessAsync();
+        _alm.PushPluginAsync(_service, Arg.Any<PluginPushRequest>(), Arg.Any<CancellationToken>())
+            .Returns(new PluginPushResult("Acme.Plugins", [new PlanItem(PlanAction.Delete, "step", _id, "Stray", [])], false));
+
+        await harness.RunAsync(Configure, "push", "plugin", "--manifest", "m", "--assembly", "a");
+
+        Assert.AreEqual(
+            "delete step Stray (12345678-0000-0000-0000-000000000000)\n"
+            + "1 deletion(s) planned; nothing is deleted without --apply\n"
+            + "1 change(s); run with --apply to execute\n",
+            Normalize(harness.Out.ToString()));
+    }
+
+    [TestMethod]
+    public async Task Deploy_PipelineMode_UnmanagedZip_FailsBeforeAnyConnection()
+    {
+        using var harness = new CliHarness();
+        _alm.RequireManagedZip("out/Main_managed.zip").Throws(new D365Exception(AlmErrorKeys.NotManaged, new TranslationArgument("path", "out/Main_managed.zip")));
+
+        var exitCode = await harness.RunAsync(Configure, _pipeline);
+
+        Assert.AreEqual(1, exitCode);
+        StringAssert.Contains(harness.Error.ToString(), "alm.");
+        await _connections.DidNotReceiveWithAnyArgs().ConnectAsync(default!, default!, default);
+        await _alm.DidNotReceiveWithAnyArgs().DeployManagedAsync(default!, default!, default);
     }
 
     [TestMethod]

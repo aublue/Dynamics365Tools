@@ -158,6 +158,25 @@ public sealed class SupportTests
     }
 
     [TestMethod]
+    [DataRow(false, 0)]
+    [DataRow(true, 1)]
+    public void VerboseOnlyLogger_ForwardsClientDiagnostics_OnlyWithVerbose(bool verbose, int forwarded)
+    {
+        var inner = Substitute.For<ILogger>();
+        inner.IsEnabled(Arg.Any<LogLevel>()).Returns(true);
+        var runtime = new CliRuntime { Settings = new OutputSettings(false, verbose, false) };
+        var logger = new VerboseOnlyLogger(inner, runtime);
+
+        logger.LogError("trace C:\\x");
+
+        Assert.AreEqual(verbose, logger.IsEnabled(LogLevel.Error));
+        var scope = Substitute.For<IDisposable>();
+        inner.BeginScope("scope").Returns(scope);
+        Assert.AreSame(verbose ? scope : null, logger.BeginScope("scope"));
+        Assert.AreEqual(forwarded, inner.ReceivedCalls().Count(call => call.GetMethodInfo().Name == nameof(ILogger.Log)));
+    }
+
+    [TestMethod]
     public async Task CompositionRoot_ResolvesEveryService_AndLogsRedacted()
     {
         using var harness = new CliHarness();

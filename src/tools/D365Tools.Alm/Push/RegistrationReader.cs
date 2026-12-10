@@ -38,8 +38,14 @@ internal static class RegistrationReader
         }
 
         var types = await ReadAsync(service, TypeQuery(assembly.Id), ToType, cancellationToken);
-        var steps = types.Count == 0 ? [] : await ReadAsync(service, StepQuery(types.Select(type => type.Id)), ToStep, cancellationToken);
-        var images = steps.Count == 0 ? [] : await ReadAsync(service, ImageQuery(steps.Select(step => step.Id)), ToImage, cancellationToken);
+        var typeIds = types.Select(type => type.Id).ToHashSet();
+        var allSteps = types.Count == 0 ? [] : await ReadAsync(service, StepQuery(typeIds), ToStep, cancellationToken);
+
+        // Deletions are planned from this list: never trust the query alone, steps of other assemblies must not appear.
+        var steps = allSteps.Where(step => typeIds.Contains(step.TypeId)).ToList();
+        var stepIds = steps.Select(step => step.Id).ToHashSet();
+        var allImages = steps.Count == 0 ? [] : await ReadAsync(service, ImageQuery(stepIds), ToImage, cancellationToken);
+        var images = allImages.Where(image => stepIds.Contains(image.StepId)).ToList();
         return new RegistrationState(assembly, types, steps, images);
     }
 

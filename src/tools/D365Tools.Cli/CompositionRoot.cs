@@ -99,7 +99,7 @@ internal static class CompositionRoot
             provider.GetRequiredService<ILogger>()));
         services.AddSingleton<ITokenProviderFactory>(provider =>
             new TokenProviderFactory(provider.GetRequiredService<IReadOnlyList<IAuthenticationProvider>>()));
-        services.AddSingleton<IServiceClientBuilder>(provider => new ServiceClientBuilder(provider.GetRequiredService<ILogger>()));
+        services.AddSingleton<IServiceClientBuilder>(provider => new ServiceClientBuilder(new VerboseOnlyLogger(provider.GetRequiredService<ILogger>(), provider.GetRequiredService<CliRuntime>())));
         services.AddSingleton<IDataverseConnectionFactory, DataverseConnectionFactory>();
     }
 }

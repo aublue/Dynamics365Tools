@@ -148,6 +148,7 @@ internal sealed class AlmCommands
         }
 
         var request = new ManagedDeployRequest(context.Result.GetRequiredValue(_deploySource), _pipeline.StageAndUpgrade(context.Result));
+        _alm.RequireManagedZip(request.Zip);
         using var connection = await _connections.ConnectAsync(_pipeline.Profile(context.Result), new ConnectionRequest(Write: true, AllowProductionWrite: true), context.CancellationToken);
         var result = await _alm.DeployManagedAsync(connection.Service, request, context.CancellationToken);
         context.Output.Result(result);
