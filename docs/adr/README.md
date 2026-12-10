@@ -51,3 +51,4 @@ Status values: Proposed (depends on a spike or review), Accepted, Superseded.
 | 0035   | [MCP defaults, metadata cache and schema resources](0035-mcp-defaults-and-metadata.md)                       | Accepted |
 | 0036   | [Build-time tooling dependencies are dev-only](0036-build-time-tooling-dependencies.md)                      | Accepted |
 | 0037   | [Plug-in runtime and test library target frameworks](0037-plugin-runtime-and-test-library-tfms.md)           | Accepted |
+| 0040   | [Typed Web API client over a transport interface](0040-typed-web-api-client.md)                              | Accepted |

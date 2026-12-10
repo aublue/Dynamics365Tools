@@ -1,0 +1,29 @@
+{
+  "name": "@d365tools/webapi",
+  "version": "0.0.0",
+  "description": "Small typed Dataverse Web API client for form scripts and PCF, built on Xrm.WebApi.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@d365tools/di": "*",
+    "@d365tools/errors": "*",
+    "@d365tools/form-runtime": "*",
+    "@d365tools/i18n": "*",
+    "@d365tools/logging": "*"
+  },
+  "peerDependencies": {
+    "@types/xrm": "9.0.97"
+  },
+  "devDependencies": {
+    "@d365tools/xrm-fake": "*",
+    "@types/xrm": "9.0.97"
+  }
+}
