@@ -33,9 +33,8 @@ export class CounterService {
 
   /** The limit to use: the configured one when it is a positive whole number, else the default. */
   limitOf(configured: number | null): number {
-    return configured !== null && Number.isInteger(configured) && configured > 0
-      ? configured
-      : DEFAULT_LIMIT;
+    const limit = configured ?? 0;
+    return Number.isInteger(limit) && limit > 0 ? limit : DEFAULT_LIMIT;
   }
 
   /** Counts UTF-16 code units, like Dataverse does for the maximum length of a text column. */

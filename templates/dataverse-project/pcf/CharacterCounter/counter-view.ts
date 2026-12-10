@@ -18,7 +18,7 @@ export interface ICounterView {
   destroy(): void;
 }
 
-/** Text input with a status line below it. Colors and fonts come from the platform's theme. */
+/** Text input (the default input type) with a status line below it. Colors and fonts come from the platform's theme. */
 export class CounterView implements ICounterView {
   private readonly input: HTMLInputElement;
   private readonly status: HTMLElement;
@@ -30,7 +30,6 @@ export class CounterView implements ICounterView {
   constructor(private readonly container: HTMLElement) {
     const document = container.ownerDocument;
     this.input = document.createElement("input");
-    this.input.type = "text";
     this.status = document.createElement("div");
     this.status.setAttribute("role", "status");
     this.status.setAttribute("aria-live", "polite");
@@ -57,7 +56,6 @@ export class CounterView implements ICounterView {
 
   destroy(): void {
     this.input.removeEventListener("input", this.listener);
-    this.handler = undefined;
     this.input.remove();
     this.status.remove();
   }

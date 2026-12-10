@@ -5,6 +5,7 @@ import { parseResx } from "@d365tools/pcf-fake";
 import { createPcfConfig } from "@d365tools/webresource-build";
 import { describe, expect, it } from "vitest";
 import webpack from "webpack";
+import createConfig from "../webpack.config.ts";
 import { characterCounterMessages } from "../CharacterCounter/messages.ts";
 
 const root = join(import.meta.dirname, "..");
@@ -39,6 +40,22 @@ describe("manifest", () => {
       expect(Object.keys(resx).sort()).toEqual([...new Set(keys)].sort());
       expect(manifest).toContain(`strings/CharacterCounter.${language}.resx`);
     }
+  });
+});
+
+describe("webpack configuration", () => {
+  it("builds the controls of this folder for the mode on the command line", () => {
+    const production = createConfig(undefined, { mode: "production" });
+    const development = createConfig(undefined, { mode: "development" });
+    const unspecified = createConfig(undefined, {});
+    expect(Object.keys(production.entry as object)).toEqual(["CharacterCounter/bundle"]);
+    expect([production.mode, development.mode, unspecified.mode]).toEqual([
+      "production",
+      "development",
+      "production",
+    ]);
+    expect(development.devtool).toBe("source-map");
+    expect((production.output as { path: string }).path).toBe(join(root, "dist"));
   });
 });
 
