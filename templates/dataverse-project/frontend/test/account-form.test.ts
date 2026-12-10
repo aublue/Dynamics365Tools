@@ -118,7 +118,7 @@ describe("account main form as built web resource", () => {
     });
     expect(errors).toEqual([]);
     // The globals a browser provides and the runtime reads.
-    const sandbox: Record<string, unknown> = { URLSearchParams, console };
+    const sandbox: Record<string, unknown> = { URLSearchParams, console, crypto };
     runInNewContext(readFileSync(file, "utf8"), sandbox);
     const namespace = sandbox["acme"] as {
       forms: { account: { AccountMainForm: { onLoad: OnLoad } } };

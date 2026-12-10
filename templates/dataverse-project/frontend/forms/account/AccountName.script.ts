@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT
-/* eslint-disable @typescript-eslint/unbound-method -- handler lists name script methods; the loader calls them with the script as `this` */
 import {
   Tokens,
   on,
