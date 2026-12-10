@@ -145,16 +145,16 @@ public sealed class SolutionCommandTests
     {
         using var harness = new CliHarness();
         Write(harness, "sol/WebResources/spk_a.js.data.xml", "<a/>");
-        Write(harness, "dist/a.js", "x");
-        Write(harness, "dist/registration-summary.json", "{\"webResources\":[{\"name\":\"spk_a.js\",\"file\":\"a.js\"}]}");
+        Write(harness, "dist/spk_a.js", "x");
+        Write(harness, "dist/registration-summary.json", "{\"version\":1,\"forms\":[{\"webResourceName\":\"spk_a.js\"}]}");
         var outFile = Path.Combine(harness.Directory, "out", "map.xml");
 
         var exitCode = await harness.RunAsync(
             "solution", "mapping", outFile, "--solution-folder", Path.Combine(harness.Directory, "sol"), "--webresources", Path.Combine(harness.Directory, "dist"), "--json");
 
         Assert.AreEqual(0, exitCode);
-        Assert.AreEqual("{\"entries\":[{\"map\":\"WebResources/spk_a.js\",\"to\":\"../dist/a.js\"}]}", harness.Out.ToString().Trim());
-        StringAssert.Contains(File.ReadAllText(outFile), "<FileToFile map=\"WebResources/spk_a.js\" to=\"../dist/a.js\" />", StringComparison.Ordinal);
+        Assert.AreEqual("{\"entries\":[{\"map\":\"WebResources/spk_a.js\",\"to\":\"../dist/spk_a.js\"}]}", harness.Out.ToString().Trim());
+        StringAssert.Contains(File.ReadAllText(outFile), "<FileToFile map=\"WebResources/spk_a.js\" to=\"../dist/spk_a.js\" />", StringComparison.Ordinal);
     }
 
     [TestMethod]

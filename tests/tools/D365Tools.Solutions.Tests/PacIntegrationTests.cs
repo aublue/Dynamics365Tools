@@ -109,8 +109,8 @@ public sealed class PacIntegrationTests
         RequirePac();
         using var temp = new TempDirectory();
         var folder = temp.CopyFixture("minimal-solution/src", "repo/solution");
-        temp.WriteText("repo/dist/hello.built.js", "// built output\n");
-        temp.WriteText("repo/dist/" + PackMapping.SummaryFileName, "{\"webResources\":[{\"name\":\"spk_hello.js\",\"file\":\"hello.built.js\"}]}");
+        temp.WriteText("repo/dist/spk_hello.js", "// built output\n");
+        temp.WriteText("repo/dist/" + PackMapping.SummaryFileName, "{\"version\":1,\"forms\":[{\"webResourceName\":\"spk_hello.js\"}]}");
         var mapping = temp.Combine("repo/mapping.xml");
         PackMapping.Write(mapping, new MappingRequest(folder, [], temp.Combine("repo/dist")));
 

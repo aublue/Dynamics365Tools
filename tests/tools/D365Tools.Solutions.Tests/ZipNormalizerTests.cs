@@ -60,13 +60,13 @@ public sealed class ZipNormalizerTests
     }
 
     [TestMethod]
-    public void Normalize_OrdersContentTypesFirst_ThenByOrdinalName()
+    public void Normalize_OrdersByOrdinalName_ContentTypesLast()
     {
         var zip = Zip(DateTimeOffset.UtcNow, ("b.xml", "1"), ("[Content_Types].xml", "2"), ("B.xml", "3"), ("a/z.xml", "4"), ("a.xml", "5"));
 
         var names = Entries(ZipNormalizer.Normalize(zip, "x.zip")).Select(entry => entry.FullName).ToArray();
 
-        CollectionAssert.AreEqual(new[] { "[Content_Types].xml", "B.xml", "a.xml", "a/z.xml", "b.xml" }, names);
+        CollectionAssert.AreEqual(new[] { "B.xml", "a.xml", "a/z.xml", "b.xml", "[Content_Types].xml" }, names);
     }
 
     [TestMethod]
@@ -131,7 +131,7 @@ public sealed class ZipNormalizerTests
             var after = Entries(normalized).ToDictionary(entry => entry.FullName, entry => new StreamReader(entry.Open()).ReadToEnd());
             CollectionAssert.AreEquivalent(before.Keys.ToArray(), after.Keys.ToArray());
             Assert.IsTrue(before.All(pair => after[pair.Key] == pair.Value));
-            Assert.AreEqual("[Content_Types].xml", Entries(normalized)[0].FullName);
+            Assert.AreEqual("[Content_Types].xml", Entries(normalized)[^1].FullName);
             Assert.IsTrue(Entries(normalized).All(entry => entry.LastWriteTime.DateTime == new DateTime(1980, 1, 1)));
             CollectionAssert.AreEqual(normalized, ZipNormalizer.Normalize(normalized, name));
         }

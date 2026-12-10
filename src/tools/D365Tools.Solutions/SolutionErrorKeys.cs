@@ -48,6 +48,9 @@ public static class SolutionErrorKeys
     /// <summary>The registration summary is not valid. Placeholder: <c>{path}</c>.</summary>
     public static readonly TranslationKey SummaryInvalid = new("solution.mapping.summaryInvalid");
 
+    /// <summary>The registration summary has an unsupported version. Placeholders: <c>{path}</c>, <c>{version}</c>.</summary>
+    public static readonly TranslationKey SummaryVersionUnsupported = new("solution.mapping.summaryVersionUnsupported");
+
     /// <summary>A web resource occurs twice. Placeholder: <c>{name}</c>.</summary>
     public static readonly TranslationKey DuplicateWebResource = new("solution.mapping.duplicateWebResource");
 

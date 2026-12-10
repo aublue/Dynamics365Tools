@@ -36,6 +36,7 @@
       "pluginNotFound": "The solution folder has no plug-in assembly named {name}.",
       "pluginSpecInvalid": "The plug-in assembly option {value} is not name=path.",
       "summaryInvalid": "The registration summary {path} is not valid.",
+      "summaryVersionUnsupported": "The registration summary {path} has version {version}; only version 1 is supported.",
       "summaryMissing": "The registration summary {path} does not exist.",
       "webResourceNotInSolution": "The web resource {name} is not part of the solution folder."
     },

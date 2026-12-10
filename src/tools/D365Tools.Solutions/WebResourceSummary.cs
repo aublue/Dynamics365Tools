@@ -10,21 +10,16 @@ using D365Tools.Runtime.I18n;
 
 namespace D365Tools.Solutions;
 
-/// <summary>A web resource of the webpack build.</summary>
-/// <param name="Name">The web resource name, for example <c>spk_/js/main.js</c>; also its path below <c>WebResources/</c> in the solution.</param>
-/// <param name="File">The built file, relative to the output folder.</param>
-internal sealed record WebResourceOutput(string Name, string File);
-
 /// <summary>
-/// Reads <c>registration-summary.json</c>: either an array, or an object with a <c>webResources</c> array, of
-/// <c>{ "name": "...", "file": "..." }</c> entries. This layout is an assumption until the web resource build is merged.
+/// Reads <c>registration-summary.json</c> of the web resource build: <c>{ "version": 1, "forms": [ { "webResourceName": "..." } ] }</c>.
+/// Only version 1 is supported. The built file of a web resource has the web resource name as its path below the output folder.
 /// </summary>
 internal static class WebResourceSummary
 {
     /// <summary>Reads the summary.</summary>
     /// <param name="path">The summary file.</param>
-    /// <returns>The web resources in file order.</returns>
-    public static IReadOnlyList<WebResourceOutput> Read(string path)
+    /// <returns>The web resource names in file order.</returns>
+    public static IReadOnlyList<string> Read(string path)
     {
         if (!File.Exists(path))
         {
@@ -34,27 +29,27 @@ internal static class WebResourceSummary
         try
         {
             using var document = JsonDocument.Parse(File.ReadAllBytes(path));
-            return Entries(document.RootElement).Select(Parse).ToList();
+            var root = document.RootElement;
+            if (root.GetProperty("version").GetInt32() != 1)
+            {
+                throw new D365Exception(
+                    SolutionErrorKeys.SummaryVersionUnsupported,
+                    new TranslationArgument("path", path),
+                    new TranslationArgument("version", root.GetProperty("version").GetRawText()));
+            }
+
+            return root.GetProperty("forms").EnumerateArray().Select(Parse).ToList();
         }
-        catch (Exception exception) when (exception is JsonException or InvalidOperationException or KeyNotFoundException)
+        catch (Exception exception) when (exception is JsonException or InvalidOperationException or KeyNotFoundException or FormatException)
         {
             throw Invalid(path);
         }
     }
 
-    private static JsonElement.ArrayEnumerator Entries(JsonElement root) =>
-        (root.ValueKind == JsonValueKind.Array ? root : root.GetProperty("webResources")).EnumerateArray();
-
-    private static WebResourceOutput Parse(JsonElement entry)
+    private static string Parse(JsonElement entry)
     {
-        var name = entry.GetProperty("name").GetString() ?? string.Empty;
-        var file = entry.GetProperty("file").GetString() ?? string.Empty;
-        if (!IsSafe(name) || !IsSafe(file))
-        {
-            throw new KeyNotFoundException(name);
-        }
-
-        return new WebResourceOutput(name, file);
+        var name = entry.GetProperty("webResourceName").GetString() ?? string.Empty;
+        return IsSafe(name) ? name : throw new KeyNotFoundException(name);
     }
 
     private static bool IsSafe(string path) =>

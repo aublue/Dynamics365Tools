@@ -18,17 +18,17 @@ public sealed class PackMappingTests
         public void Dispose() => Temp.Dispose();
     }
 
-    private static string Summary(params (string Name, string File)[] entries) =>
-        "{\"webResources\":[" + string.Join(',', entries.Select(entry => $"{{\"name\":\"{entry.Name}\",\"file\":\"{entry.File}\"}}")) + "]}";
+    private static string Summary(params string[] names) =>
+        "{\"version\":1,\"forms\":[" + string.Join(',', names.Select(name => $"{{\"webResourceName\":\"{name}\",\"functionName\":\"f\",\"scripts\":[],\"sizeBytes\":1}}")) + "]}";
 
     private static Env Setup()
     {
         var temp = new TempDirectory();
         var solution = temp.CopyFixture("variant-crlf/src", "repo/solution");
         var dist = temp.Combine("repo/frontend/dist");
-        temp.WriteText("repo/frontend/dist/main.js", "main");
-        temp.WriteText("repo/frontend/dist/lib.js", "lib");
-        temp.WriteText("repo/frontend/dist/" + PackMapping.SummaryFileName, Summary(("spk_/main.js", "main.js"), ("spk_/lib.js", "lib.js")));
+        temp.WriteText("repo/frontend/dist/spk_/main.js", "main");
+        temp.WriteText("repo/frontend/dist/spk_/lib.js", "lib");
+        temp.WriteText("repo/frontend/dist/" + PackMapping.SummaryFileName, Summary("spk_/main.js", "spk_/lib.js"));
         var dll = temp.WriteText("repo/plugins/bin/Contoso.Plugins.dll", "dll");
         return new Env(temp, solution, dist, dll);
     }
@@ -45,8 +45,8 @@ public sealed class PackMappingTests
             new[]
             {
                 new MappingEntry(PluginDirectory + "/Contoso.Plugins.dll", "../plugins/bin/Contoso.Plugins.dll"),
-                new MappingEntry("WebResources/spk_/lib.js", "../frontend/dist/lib.js"),
-                new MappingEntry("WebResources/spk_/main.js", "../frontend/dist/main.js"),
+                new MappingEntry("WebResources/spk_/lib.js", "../frontend/dist/spk_/lib.js"),
+                new MappingEntry("WebResources/spk_/main.js", "../frontend/dist/spk_/main.js"),
             },
             entries.ToArray());
     }
@@ -56,9 +56,9 @@ public sealed class PackMappingTests
     {
         using var env = Setup();
         var (temp, solution, dist, dll) = env;
-        temp.WriteText("repo/frontend/dist/" + PackMapping.SummaryFileName, Summary(("spk_/main.js", "main.js"), ("spk_/lib.js", "lib.js")));
+        temp.WriteText("repo/frontend/dist/" + PackMapping.SummaryFileName, Summary("spk_/main.js", "spk_/lib.js"));
         var first = PackMapping.Build(new MappingRequest(solution, [new PluginAssemblyInput("Contoso.Plugins", dll)], dist));
-        temp.WriteText("repo/frontend/dist/" + PackMapping.SummaryFileName, Summary(("spk_/lib.js", "lib.js"), ("spk_/main.js", "main.js")));
+        temp.WriteText("repo/frontend/dist/" + PackMapping.SummaryFileName, Summary("spk_/lib.js", "spk_/main.js"));
 
         var second = PackMapping.Build(new MappingRequest(solution, [new PluginAssemblyInput("Contoso.Plugins", dll)], dist));
 
@@ -159,7 +159,7 @@ public sealed class PackMappingTests
     {
         using var env = Setup();
         var (temp, solution, dist, _) = env;
-        temp.WriteText("repo/frontend/dist/" + PackMapping.SummaryFileName, Summary(("spk_/new.js", "main.js")));
+        temp.WriteText("repo/frontend/dist/" + PackMapping.SummaryFileName, Summary("spk_/new.js"));
 
         var error = Expect.Error(() => PackMapping.Build(new MappingRequest(solution, [], dist)), "solution.mapping.webResourceNotInSolution");
 
@@ -184,7 +184,7 @@ public sealed class PackMappingTests
     {
         using var env = Setup();
         var (temp, solution, dist, _) = env;
-        File.Delete(Path.Combine(dist, "lib.js"));
+        File.Delete(Path.Combine(dist, "spk_", "lib.js"));
 
         Expect.Error(() => PackMapping.Build(new MappingRequest(solution, [], dist)), "solution.file.notFound");
     }
@@ -194,7 +194,7 @@ public sealed class PackMappingTests
     {
         using var env = Setup();
         var (temp, solution, dist, _) = env;
-        temp.WriteText("repo/frontend/dist/" + PackMapping.SummaryFileName, Summary(("spk_/main.js", "main.js"), ("spk_/main.js", "lib.js")));
+        temp.WriteText("repo/frontend/dist/" + PackMapping.SummaryFileName, Summary("spk_/main.js", "spk_/main.js"));
 
         var error = Expect.Error(() => PackMapping.Build(new MappingRequest(solution, [], dist)), "solution.mapping.duplicateWebResource");
 
@@ -214,32 +214,29 @@ public sealed class PackMappingTests
     }
 
     [TestMethod]
-    public void Build_SummaryAsPlainArray_IsAccepted()
+    public void Build_SummaryAsPlainArray_IsInvalid()
     {
         using var env = Setup();
         var (temp, solution, dist, _) = env;
-        temp.WriteText("repo/frontend/dist/" + PackMapping.SummaryFileName, "[{\"name\":\"spk_/main.js\",\"file\":\"main.js\"}]");
+        temp.WriteText("repo/frontend/dist/" + PackMapping.SummaryFileName, "[{\"webResourceName\":\"spk_/main.js\"}]");
 
-        Assert.AreEqual(1, PackMapping.Build(new MappingRequest(solution, [], dist)).Count);
+        Expect.Error(() => PackMapping.Build(new MappingRequest(solution, [], dist)), "solution.mapping.summaryInvalid");
     }
 
     [TestMethod]
     [DataRow("not json")]
     [DataRow("{}")]
-    [DataRow("{\"webResources\":{}}")]
-    [DataRow("[{\"name\":\"a\"}]")]
-    [DataRow("[{\"file\":\"a\"}]")]
-    [DataRow("[{\"name\":1,\"file\":\"a\"}]")]
-    [DataRow("[{\"name\":null,\"file\":\"a\"}]")]
-    [DataRow("[{\"name\":\"a\",\"file\":null}]")]
-    [DataRow("[{\"name\":\"\",\"file\":\"a\"}]")]
-    [DataRow("[{\"name\":\"a\",\"file\":\"\"}]")]
-    [DataRow("[{\"name\":\"/a\",\"file\":\"a\"}]")]
-    [DataRow("[{\"name\":\"a\",\"file\":\"/etc/passwd\"}]")]
-    [DataRow("[{\"name\":\"../a\",\"file\":\"a\"}]")]
-    [DataRow("[{\"name\":\"a\",\"file\":\"x/../../a\"}]")]
-    [DataRow("[{\"name\":\"a\\\\b\",\"file\":\"a\"}]")]
-    [DataRow("[{\"name\":\"a\",\"file\":\"a\\\\b\"}]")]
+    [DataRow("{\"version\":1}")]
+    [DataRow("{\"version\":\"1\"}")]
+    [DataRow("{\"version\":1,\"forms\":{}}")]
+    [DataRow("{\"version\":1,\"forms\":[{}]}")]
+    [DataRow("{\"version\":1,\"forms\":[{\"webResourceName\":1}]}")]
+    [DataRow("{\"version\":1,\"forms\":[{\"webResourceName\":null}]}")]
+    [DataRow("{\"version\":1,\"forms\":[{\"webResourceName\":\"\"}]}")]
+    [DataRow("{\"version\":1,\"forms\":[{\"webResourceName\":\"/a\"}]}")]
+    [DataRow("{\"version\":1,\"forms\":[{\"webResourceName\":\"../a\"}]}")]
+    [DataRow("{\"version\":1,\"forms\":[{\"webResourceName\":\"x/../../a\"}]}")]
+    [DataRow("{\"version\":1,\"forms\":[{\"webResourceName\":\"a\\\\b\"}]}")]
     public void Build_InvalidSummary_Fails(string json)
     {
         using var env = Setup();
@@ -250,13 +247,28 @@ public sealed class PackMappingTests
     }
 
     [TestMethod]
+    [DataRow("0")]
+    [DataRow("2")]
+    [DataRow("1.5")]
+    public void Build_OtherSummaryVersion_IsAKeyedError(string version)
+    {
+        using var env = Setup();
+        var (temp, solution, dist, _) = env;
+        temp.WriteText("repo/frontend/dist/" + PackMapping.SummaryFileName, "{\"version\":" + version + ",\"forms\":[]}");
+
+        var error = Expect.Error(() => PackMapping.Build(new MappingRequest(solution, [], dist)), version == "1.5" ? "solution.mapping.summaryInvalid" : "solution.mapping.summaryVersionUnsupported");
+
+        Assert.AreEqual(version == "1.5" ? null : version, Expect.Argument(error, "version"));
+    }
+
+    [TestMethod]
     public void Build_NamesThatMerelyContainDots_AreFine()
     {
         using var env = Setup();
         var (temp, solution, dist, _) = env;
         temp.WriteText("repo/solution/WebResources/spk_/a..b.js.data.xml", "<a/>");
-        temp.WriteText("repo/frontend/dist/a..b.js", "x");
-        temp.WriteText("repo/frontend/dist/" + PackMapping.SummaryFileName, Summary(("spk_/a..b.js", "a..b.js")));
+        temp.WriteText("repo/frontend/dist/spk_/a..b.js", "x");
+        temp.WriteText("repo/frontend/dist/" + PackMapping.SummaryFileName, Summary("spk_/a..b.js"));
 
         Assert.AreEqual(1, PackMapping.Build(new MappingRequest(solution, [], dist)).Count);
     }

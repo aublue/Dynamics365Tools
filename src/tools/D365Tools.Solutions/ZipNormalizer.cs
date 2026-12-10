@@ -11,13 +11,13 @@ namespace D365Tools.Solutions;
 
 /// <summary>
 /// Makes a solution zip byte-reproducible: every entry gets the same modification time (1980-01-01, the
-/// earliest zip time), entries are ordered (<c>[Content_Types].xml</c> first, then by name, ordinal) and the
+/// earliest zip time), entries are ordered (by name, ordinal, with <c>[Content_Types].xml</c> last as pac writes it) and the
 /// entry attributes are fixed. Entry content is unchanged. The output is stable for one .NET runtime; a
 /// different zlib build may compress differently.
 /// </summary>
 public static class ZipNormalizer
 {
-    /// <summary>The name of the OPC content types entry; it goes first.</summary>
+    /// <summary>The name of the OPC content types entry; it goes last, as in pac output.</summary>
     public const string ContentTypesEntry = "[Content_Types].xml";
 
     /// <summary>The fixed modification time of all entries.</summary>
@@ -38,7 +38,7 @@ public static class ZipNormalizer
             using var target = new MemoryStream();
             using (var output = new ZipArchive(target, ZipArchiveMode.Create))
             {
-                foreach (var entry in source.Entries.OrderBy(entry => entry.FullName == ContentTypesEntry ? 0 : 1).ThenBy(entry => entry.FullName, StringComparer.Ordinal))
+                foreach (var entry in source.Entries.OrderBy(entry => entry.FullName == ContentTypesEntry ? 1 : 0).ThenBy(entry => entry.FullName, StringComparer.Ordinal))
                 {
                     Copy(entry, output);
                 }

@@ -124,27 +124,27 @@ public static class PackMapping
     private static List<MappingEntry> ForWebResources(string solutionFolder, string distFolder)
     {
         var resources = WebResourceSummary.Read(Path.Combine(distFolder, SummaryFileName));
-        var duplicate = resources.GroupBy(resource => resource.Name, StringComparer.Ordinal).FirstOrDefault(group => group.Count() > 1);
+        var duplicate = resources.GroupBy(resource => resource, StringComparer.Ordinal).FirstOrDefault(group => group.Count() > 1);
         if (duplicate is not null)
         {
             throw new D365Exception(SolutionErrorKeys.DuplicateWebResource, new TranslationArgument("name", duplicate.Key));
         }
 
         return resources
-            .OrderBy(resource => resource.Name, StringComparer.Ordinal)
-            .Select(resource => ForWebResource(solutionFolder, distFolder, resource))
+            .Order(StringComparer.Ordinal)
+            .Select(name => ForWebResource(solutionFolder, distFolder, name))
             .ToList();
     }
 
-    private static MappingEntry ForWebResource(string solutionFolder, string distFolder, WebResourceOutput resource)
+    private static MappingEntry ForWebResource(string solutionFolder, string distFolder, string name)
     {
-        var inSolution = Path.Combine(solutionFolder, "WebResources", resource.Name);
+        var inSolution = Path.Combine(solutionFolder, "WebResources", name);
         if (!File.Exists(inSolution) && !File.Exists(inSolution + ".data.xml"))
         {
-            throw new D365Exception(SolutionErrorKeys.WebResourceNotInSolution, new TranslationArgument("name", resource.Name));
+            throw new D365Exception(SolutionErrorKeys.WebResourceNotInSolution, new TranslationArgument("name", name));
         }
 
-        return Entry(solutionFolder, "WebResources/" + resource.Name, Path.Combine(distFolder, resource.File));
+        return Entry(solutionFolder, "WebResources/" + name, Path.Combine(distFolder, name));
     }
 
     private static MappingEntry Entry(string solutionFolder, string map, string built)

@@ -33,11 +33,11 @@ Edits only the `<Version>` element directly below `SolutionManifest` in `Other/S
 
 ## Pack mapping (`mapping`)
 
-Writes the file for `pac solution pack --map`, so built binaries stay out of the solution source: one `FileToFile` directive per plug-in assembly and web resource, plug-ins first, each group ordered by name. Targets are written relative to the solution folder, which is how pac 2.16.1 resolves them (checked on Linux; forward slashes only). Web resources are read from `registration-summary.json` in the build output folder (see the ADR for the assumed layout).
+Writes the file for `pac solution pack --map`, so built binaries stay out of the solution source: one `FileToFile` directive per plug-in assembly and web resource, plug-ins first, each group ordered by name. Targets are written relative to the solution folder, which is how pac 2.16.1 resolves them (checked on Linux; forward slashes only). Web resources are read from `registration-summary.json` in the build output folder (version 1: `{ "version": 1, "forms": [ { "webResourceName": ... } ] }`; the built file is `<folder>/<webResourceName>`; other versions are an error).
 
 ## Zip reproducibility (`normalize-zip`)
 
-Rewrites all entry times to 1980-01-01 00:00, orders the entries (`[Content_Types].xml` first, then ordinal by name) and fixes the entry attributes. Entry content is unchanged.
+Rewrites all entry times to 1980-01-01 00:00, orders the entries (ordinal by name, `[Content_Types].xml` last as pac writes it) and fixes the entry attributes. Entry content is unchanged.
 
 ## Tests
 
