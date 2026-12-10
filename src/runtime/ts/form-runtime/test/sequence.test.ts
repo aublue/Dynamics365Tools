@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { describe, expect, it } from "vitest";
-import { guard, isThenable, runSequential } from "../src/sequence.ts";
+import { afterwards, guard, isThenable, runSequential } from "../src/sequence.ts";
 import { later } from "./fixtures.ts";
 
 describe("isThenable", () => {
@@ -13,6 +13,26 @@ describe("isThenable", () => {
     expect(isThenable(undefined)).toBe(false);
     expect(isThenable("then")).toBe(false);
     expect(isThenable(Object.assign(() => undefined, { then: () => undefined }))).toBe(false);
+  });
+});
+
+describe("afterwards", () => {
+  it("calls back at once for a plain value and returns it", () => {
+    const calls: string[] = [];
+
+    expect(afterwards(7, () => calls.push("done"))).toBe(7);
+    expect(calls).toEqual(["done"]);
+  });
+
+  it("calls back after a promise settles and returns the chained promise", async () => {
+    const calls: string[] = [];
+
+    const result = afterwards(later(1), () => calls.push("done"));
+
+    expect(calls).toEqual([]);
+    expect(isThenable(result)).toBe(true);
+    await result;
+    expect(calls).toEqual(["done"]);
   });
 });
 

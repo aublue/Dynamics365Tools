@@ -51,6 +51,7 @@ describe("process data", () => {
     const { process } = createFormContext({ entityName: "account" }).data;
 
     expect(() => process.getActiveProcess()).toThrow(XrmFakeError);
+    expect(() => process.getActiveProcess()).toThrow(/no active process/);
     expect(() => process.getActiveStage()).toThrow(/stage ''/);
     expect(() => {
       process.setActiveStage("x");

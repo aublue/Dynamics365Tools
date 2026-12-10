@@ -172,9 +172,10 @@ describe("runOnLoad", () => {
     await load();
 
     expect(trace.events).toEqual(["Visibility.onLoad", 'update name x "A"']);
-    expect(logger.entries.filter((entry) => entry.message === LogKeys.elementMissing)).toHaveLength(
-      2,
-    );
+    expect(logger.entries.map((entry) => [entry.level, entry.message])).toEqual([
+      ["warn", LogKeys.elementMissing],
+      ["warn", LogKeys.elementMissing],
+    ]);
   });
 
   it("does not run for a script whose onLoad failed", async () => {
@@ -299,6 +300,14 @@ describe("onSave duration", () => {
 
     expect(trace.events).toEqual(["saved"]);
     expect(logger.entries).toEqual([]);
+
+    const now = vi.spyOn(performance, "now");
+    now.mockReturnValueOnce(100).mockReturnValueOnce(100).mockReturnValue(9100);
+    await form.triggerSave();
+    now.mockRestore();
+
+    expect(logger.entries.map((entry) => entry.message)).toEqual([LogKeys.saveSlow]);
+    expect(logger.entries[0]?.context).toMatchObject({ totalMs: 9000 });
   });
 });
 
@@ -381,9 +390,13 @@ describe("FieldWriter", () => {
 
     expect(form.attribute("name").getValue()).toBe("Fabrikam");
     expect(trace.events).toEqual(['changed "Fabrikam"', "set true", "missing false"]);
-    expect(
-      logger.entries.map((entry) => [entry.level, entry.message, entry.context?.["name"]]),
-    ).toEqual([["warn", LogKeys.elementMissing, "nope"]]);
+    expect(logger.entries).toEqual([
+      {
+        level: "warn",
+        message: LogKeys.elementMissing,
+        context: { correlationId: CORRELATION_ID, event: "setAndNotify", name: "nope" },
+      },
+    ]);
   });
 });
 
@@ -412,6 +425,7 @@ describe("start failure reporting", () => {
       `error ${LogKeys.loadFailed} undefined`,
       `warn ${LogKeys.notificationFailed} undefined`,
     ]);
+    expect(logger.entries[1]?.context?.["error"]).toEqual(new Error("translations broken"));
   });
 
   it("never lets a failing notification escape to the platform", async () => {
@@ -426,6 +440,7 @@ describe("start failure reporting", () => {
       LogKeys.loadFailed,
       LogKeys.notificationFailed,
     ]);
+    expect(logger.entries[1]?.context?.["error"]).toEqual(new Error("ui broken"));
   });
 });
 

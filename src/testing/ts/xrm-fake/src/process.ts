@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { FakeItemCollection, byId } from "./collection.ts";
+import { FakeItemCollection, byId, byName } from "./collection.ts";
 import { XrmFakeError, partialFake } from "./errors.ts";
 import { FakeEventContext, HandlerList, runSync, type EventHost } from "./events.ts";
 import type { ProcessSpec, ProcessStageSpec } from "./spec.ts";
@@ -60,7 +60,7 @@ class FakeStage implements Xrm.ProcessFlow.Stage {
   }
 
   public getSteps(): Xrm.Collection.ItemCollection<Xrm.ProcessFlow.Step> {
-    return new FakeItemCollection<Xrm.ProcessFlow.Step>(() => "");
+    return new FakeItemCollection<Xrm.ProcessFlow.Step>(byName);
   }
 }
 
@@ -115,13 +115,14 @@ export class FakeProcessManager {
     spec: ProcessSpec | undefined,
     entityName: string,
   ) {
-    const stages = spec?.stages ?? [];
-    this.activeId = spec?.activeStage ?? stages[0]?.id;
+    this.activeId = spec?.activeStage ?? spec?.stages[0]?.id;
     this.selectedId = this.activeId;
     this.status = spec?.status ?? "active";
     this.stages = new FakeItemCollection<Xrm.ProcessFlow.Stage>(
       byId,
-      stages.map((stage) => new FakeStage(stage, entityName, () => stage.id === this.activeId)),
+      spec?.stages.map(
+        (stage) => new FakeStage(stage, entityName, () => stage.id === this.activeId),
+      ),
     );
     this.process = this.createProcess(spec);
   }
