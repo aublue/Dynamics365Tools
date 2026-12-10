@@ -12,3 +12,11 @@ dist/
 
 # Generated reports (SBOM, third-party notices, mutation)
 reports/
+
+# OpenTofu
+.terraform/
+*.tfstate
+*.tfstate.*
+infra/**/*.tfvars
+!infra/**/*.tfvars.example
+infra/**/backend.hcl

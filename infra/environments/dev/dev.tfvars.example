@@ -1,0 +1,5 @@
+# Copy to dev.tfvars (ignored by git) and fill in. Never commit real ids; never put secrets here.
+subscription_id = "00000000-0000-0000-0000-000000000000"
+tenant_id       = "00000000-0000-0000-0000-000000000000"
+location        = "westeurope"
+image           = "registry.example.invalid/d365tools-mcp@sha256:0000000000000000000000000000000000000000000000000000000000000000"

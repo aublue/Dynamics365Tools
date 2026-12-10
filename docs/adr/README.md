@@ -58,5 +58,6 @@ Status values: Proposed (depends on a spike or review), Accepted, Superseded.
 | 0042   | [Unified validation runtime: TypeScript rules, JSON bundle, Jint host](0042-unified-validation-runtime.md)                                | Accepted           |
 | 0043   | [PCF test fake, reference control and PCF-free Web API client](0043-pcf-fake-and-reference-control.md)                                    | Accepted           |
 | 0044   | [MCP write tools with two-step confirmation and the developer toolset](0044-mcp-write-tools-and-confirmation.md)                          | Accepted           |
+| 0047   | [Container image and OpenTofu infrastructure skeleton](0047-container-image-and-infrastructure.md)                                        | Accepted           |
 | Number | Title                                                                                                                                     | Status             |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------------- | --------           |

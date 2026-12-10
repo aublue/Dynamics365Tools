@@ -1,0 +1,6 @@
+# Template only. Copy to backend.hcl (ignored by git). Authentication uses Azure AD, no access keys.
+resource_group_name  = "<state-resource-group>"
+storage_account_name = "<state-storage-account>"
+container_name       = "tfstate"
+key                  = "d365tools-dev.tfstate"
+use_azuread_auth     = true

@@ -1,0 +1,28 @@
+# Image of the stdio MCP server (src/tools/D365Tools.Mcp.Host). Build from the repository root:
+#   podman build -f container/Containerfile -t d365tools-mcp .
+# Base images are pinned by digest; update tag and digest together.
+
+FROM mcr.microsoft.com/dotnet/sdk:11.0@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS build
+WORKDIR /src
+ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+COPY global.json nuget.config Directory.Build.props Directory.Build.targets Directory.Packages.props BannedSymbols.txt CodeMetricsConfig.txt .editorconfig ./
+COPY src ./src
+RUN dotnet publish src/tools/D365Tools.Mcp.Host/D365Tools.Mcp.Host.csproj \
+    -c Release -o /out --no-self-contained -p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/runtime:11.0-azurelinux3.0-distroless@sha256:415f8f86693ac2c8f40c3f258330cd86467d8cf6c3baa26fea181f7271546f97 AS runtime
+ARG VERSION=0.0.0
+ARG REVISION=unknown
+ARG SBOM_REF=
+LABEL org.opencontainers.image.title="d365tools-mcp" \
+      org.opencontainers.image.licenses="AGPL-3.0-only" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.revision="${REVISION}" \
+      io.d365tools.sbom="${SBOM_REF}"
+WORKDIR /app
+COPY --from=build /out/ ./
+# The image holds no secrets; credentials come from the environment (managed identity) at run time.
+# Run with a read-only root file system; only /tmp needs a writable mount.
+ENV DOTNET_EnableDiagnostics=0
+USER 1654:1654
+ENTRYPOINT ["dotnet", "d365tools-mcp.dll"]
