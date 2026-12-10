@@ -99,4 +99,12 @@ public sealed class TagPartsTests
 
         Assert.AreEqual("<a y='it\"s' z=\"1>2\"/>", TagParts.Parse(Tag).Sorted(Tag));
     }
+
+    [TestMethod]
+    public void Sorted_NamespaceDeclarationsStayBeforeUppercaseAttributes()
+    {
+        const string Tag = "<r A=\"1\" Z=\"2\" xmlns:x=\"u\">";
+
+        Assert.AreEqual("<r xmlns:x=\"u\" A=\"1\" Z=\"2\">", TagParts.Parse(Tag).Sorted(Tag));
+    }
 }

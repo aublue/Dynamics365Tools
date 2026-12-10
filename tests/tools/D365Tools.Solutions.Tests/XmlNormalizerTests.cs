@@ -88,26 +88,26 @@ public sealed class XmlNormalizerTests
     [TestMethod]
     public void Normalize_RootComponents_UsesIdWhenThereIsNoSchemaName()
     {
-        var output = Body("<RootComponents><RootComponent type=\"2\" id=\"{b}\"/><RootComponent type=\"2\" id=\"{a}\"/></RootComponents>");
+        var output = Body("<RootComponents><RootComponent type=\"2\" id=\"{b}\" behavior=\"1\"/><RootComponent type=\"2\" id=\"{a}\" behavior=\"2\"/></RootComponents>");
 
-        Assert.AreEqual("<RootComponents><RootComponent id=\"{a}\" type=\"2\"/><RootComponent id=\"{b}\" type=\"2\"/></RootComponents>", output);
+        Assert.AreEqual("<RootComponents><RootComponent behavior=\"2\" id=\"{a}\" type=\"2\"/><RootComponent behavior=\"1\" id=\"{b}\" type=\"2\"/></RootComponents>", output);
     }
 
     [TestMethod]
     public void Normalize_RootComponents_SchemaNameWinsOverId()
     {
-        var output = Body("<RootComponents><RootComponent type=\"2\" id=\"{a}\" schemaName=\"z\"/><RootComponent type=\"2\" id=\"{z}\" schemaName=\"a\"/></RootComponents>");
+        var output = Body("<RootComponents><RootComponent type=\"2\" id=\"{a}\" schemaName=\"z\" behavior=\"1\"/><RootComponent type=\"2\" id=\"{z}\" schemaName=\"a\" behavior=\"2\"/></RootComponents>");
 
-        Assert.IsTrue(output.IndexOf("schemaName=\"a\"", StringComparison.Ordinal) < output.IndexOf("schemaName=\"z\"", StringComparison.Ordinal));
+        Assert.AreEqual("<RootComponents><RootComponent behavior=\"2\" id=\"{z}\" schemaName=\"a\" type=\"2\"/><RootComponent behavior=\"1\" id=\"{a}\" schemaName=\"z\" type=\"2\"/></RootComponents>", output);
     }
 
     [TestMethod]
     public void Normalize_RootComponents_UnknownTypeAndMissingNameSortLast()
     {
-        var output = Body("<RootComponents><RootComponent type=\"x\" schemaName=\"a\"/><RootComponent schemaName=\"b\"/><RootComponent type=\"99\" schemaName=\"c\"/><RootComponent type=\"99\"/></RootComponents>");
+        var output = Body("<RootComponents><RootComponent type=\"x\" schemaName=\"a\"/><RootComponent schemaName=\"b\"/><RootComponent type=\"99\" schemaName=\"c\"/><RootComponent type=\"99\"/><RootComponent type=\"99\" schemaName=\"A\"/></RootComponents>");
 
         Assert.AreEqual(
-            "<RootComponents><RootComponent type=\"99\"/><RootComponent schemaName=\"c\" type=\"99\"/><RootComponent schemaName=\"a\" type=\"x\"/><RootComponent schemaName=\"b\"/></RootComponents>",
+            "<RootComponents><RootComponent type=\"99\"/><RootComponent schemaName=\"A\" type=\"99\"/><RootComponent schemaName=\"c\" type=\"99\"/><RootComponent schemaName=\"a\" type=\"x\"/><RootComponent schemaName=\"b\"/></RootComponents>",
             output);
     }
 

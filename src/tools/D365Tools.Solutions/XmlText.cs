@@ -20,7 +20,7 @@ internal static class XmlText
 {
     private const char ByteOrderMark = '﻿';
 
-    private static readonly UTF8Encoding _utf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+    private static readonly Encoding _utf8 = Encoding.GetEncoding("utf-8", EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
 
     /// <summary>Decodes a file and checks that it is well-formed UTF-8 XML.</summary>
     /// <param name="bytes">The file content.</param>
@@ -43,12 +43,6 @@ internal static class XmlText
 
     private static string Decode(byte[] bytes, string path)
     {
-        var utf16 = bytes.Length >= 2 && ((bytes[0] == 0xFF && bytes[1] == 0xFE) || (bytes[0] == 0xFE && bytes[1] == 0xFF));
-        if (utf16)
-        {
-            throw Unsupported(path);
-        }
-
         try
         {
             return _utf8.GetString(bytes);
@@ -61,10 +55,9 @@ internal static class XmlText
 
     private static void Validate(string text, string path)
     {
-        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
         try
         {
-            using var reader = XmlReader.Create(new StringReader(text), settings);
+            using var reader = XmlReader.Create(new StringReader(text));
             var document = XDocument.Load(reader);
             if (!IsUtf8(document.Declaration?.Encoding))
             {

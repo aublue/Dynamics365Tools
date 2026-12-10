@@ -162,6 +162,7 @@ public sealed class SolutionVersionTests
     [DataRow("<ImportExportXml><SolutionManifest><UniqueName>S</UniqueName></SolutionManifest></ImportExportXml>")]
     [DataRow("<ImportExportXml><SolutionManifest><Version></Version></SolutionManifest></ImportExportXml>")]
     [DataRow("<ImportExportXml><SolutionManifest><Version/></SolutionManifest></ImportExportXml>")]
+    [DataRow("<ImportExportXml><SolutionManifest>\n  <Version></Version>\n</SolutionManifest></ImportExportXml>")]
     [DataRow("<ImportExportXml><Version>1.0.0.0</Version><SolutionManifest/></ImportExportXml>")]
     [DataRow("<ImportExportXml><SolutionManifest><Other><Version>1.0.0.0</Version></Other></SolutionManifest></ImportExportXml>")]
     public void Edit_ManifestWithoutAVersion_Fails(string xml)

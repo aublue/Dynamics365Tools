@@ -85,8 +85,7 @@ internal sealed class TagParts
     public string Sorted(string original)
     {
         var ordered = Attributes
-            .OrderBy(attribute => attribute.IsNamespace ? 0 : 1)
-            .ThenBy(attribute => attribute.IsNamespace ? string.Empty : attribute.Name, StringComparer.Ordinal)
+            .OrderBy(attribute => attribute.IsNamespace ? string.Empty : attribute.Name, StringComparer.Ordinal)
             .ToList();
         return ordered.SequenceEqual(Attributes)
             ? original

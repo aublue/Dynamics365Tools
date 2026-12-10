@@ -36,7 +36,7 @@ public static class ZipNormalizer
         {
             using var source = new ZipArchive(new MemoryStream(zip), ZipArchiveMode.Read);
             using var target = new MemoryStream();
-            using (var output = new ZipArchive(target, ZipArchiveMode.Create, leaveOpen: true))
+            using (var output = new ZipArchive(target, ZipArchiveMode.Create))
             {
                 foreach (var entry in source.Entries.OrderBy(entry => entry.FullName == ContentTypesEntry ? 0 : 1).ThenBy(entry => entry.FullName, StringComparer.Ordinal))
                 {

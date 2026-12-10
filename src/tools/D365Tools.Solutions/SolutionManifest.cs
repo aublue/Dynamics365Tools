@@ -42,19 +42,19 @@ public static class SolutionManifest
         var document = XmlText.Read(File.ReadAllBytes(path), path);
         var tokens = XmlScanner.Scan(document.Text);
         var index = FindVersionText(tokens);
-        if (index < 0)
+        if (index is not { } textIndex)
         {
             throw new D365Exception(SolutionErrorKeys.ManifestVersionMissing, new TranslationArgument("path", path));
         }
 
-        var previous = SolutionVersion.Parse(tokens[index].Text.Trim());
+        var previous = SolutionVersion.Parse(tokens[textIndex].Text.Trim());
         var current = change(previous);
-        tokens[index] = tokens[index] with { Text = current.ToString() };
+        tokens[textIndex] = tokens[textIndex] with { Text = current.ToString() };
         File.WriteAllBytes(path, XmlText.Write(string.Concat(tokens.Select(token => token.Text)), document.HasBom));
         return new VersionChange(previous, current);
     }
 
-    private static int FindVersionText(List<XmlToken> tokens)
+    private static int? FindVersionText(List<XmlToken> tokens)
     {
         var stack = new List<string>();
         for (var i = 0; i < tokens.Count; i++)
@@ -69,13 +69,13 @@ public static class SolutionManifest
                 var name = TagParts.Parse(token.Text).Name;
                 if (name == "Version" && stack.SequenceEqual(_versionPath))
                 {
-                    return tokens[i + 1].Kind == XmlTokenKind.Text ? i + 1 : -1;
+                    return tokens[i + 1].Kind == XmlTokenKind.Text ? i + 1 : null;
                 }
 
                 stack.Add(name);
             }
         }
 
-        return -1;
+        return null;
     }
 }

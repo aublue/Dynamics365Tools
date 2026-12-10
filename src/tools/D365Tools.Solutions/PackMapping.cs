@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Xml;
 using System.Xml.Linq;
 using D365Tools.Runtime.Errors;
 using D365Tools.Runtime.I18n;
@@ -77,8 +78,14 @@ public static class PackMapping
     public static string Render(IReadOnlyList<MappingEntry> entries)
     {
         var root = new XElement("Mapping", entries.Select(entry => new XElement("FileToFile", new XAttribute("map", entry.Map), new XAttribute("to", entry.To))));
-        var xml = root.ToString().Replace("\r\n", "\n", StringComparison.Ordinal);
-        return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" + xml + "\n";
+        var settings = new XmlWriterSettings { Indent = true, NewLineChars = "\n", OmitXmlDeclaration = true };
+        using var text = new StringWriter();
+        using (var writer = XmlWriter.Create(text, settings))
+        {
+            root.WriteTo(writer);
+        }
+
+        return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" + text + "\n";
     }
 
     /// <summary>Builds the directives and writes the file, creating its folder.</summary>
@@ -100,7 +107,6 @@ public static class PackMapping
         var directories = (Directory.Exists(root) ? Directory.EnumerateDirectories(root) : [])
             .Select(Path.GetFileName)
             .Where(directory => HoldsAssembly(root, directory!, plugin.Name))
-            .Order(StringComparer.Ordinal)
             .ToList();
         if (directories.Count != 1)
         {

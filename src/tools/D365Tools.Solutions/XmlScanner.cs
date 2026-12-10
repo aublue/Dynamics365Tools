@@ -55,7 +55,7 @@ internal static class XmlScanner
     private static int EndOfText(string xml, int start)
     {
         var next = xml.IndexOf('<', start);
-        return next < 0 ? xml.Length : next;
+        return next == -1 ? xml.Length : next;
     }
 
     private static int EndOfMarkup(string xml, int start)

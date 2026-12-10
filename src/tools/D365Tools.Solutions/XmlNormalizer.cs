@@ -52,7 +52,7 @@ public static class XmlNormalizer
         {
             if (IsStartOf(tokens[start], RootComponents))
             {
-                var end = tokens.FindIndex(start, token => token.Kind == XmlTokenKind.EndTag && token.Text.StartsWith("</" + RootComponents, StringComparison.Ordinal));
+                var end = tokens.FindIndex(start, token => token.Kind == XmlTokenKind.EndTag);
                 SortBlock(tokens, start + 1, end);
             }
         }
