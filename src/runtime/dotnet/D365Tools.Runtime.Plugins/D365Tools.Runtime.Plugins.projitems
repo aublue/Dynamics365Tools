@@ -4,7 +4,8 @@
   Shared items of the plug-in runtime. A plug-in project imports this file:
     <Import Project="path/to/D365Tools.Runtime.Plugins.projitems" Label="Shared" />
   It must reference the Xrm SDK of its target framework (net462: Microsoft.CrmSdk.CoreAssemblies) and
-  D365Tools.Runtime.Errors. The sources use no reflection and no packages beyond the SDK.
+  D365Tools.Runtime.Errors. The sources use no reflection and no packages beyond the SDK. The registration attributes
+  (PluginStep, PluginImage, CustomApi*) are read from the built assembly by tools, never at runtime.
 -->
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
@@ -16,6 +17,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)CompositeTranslationCatalog.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CustomApiAttributes.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ContextExpectation.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ContextExpectationExtensions.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)IPluginLog.cs" />
@@ -25,12 +27,15 @@
     <Compile Include="$(MSBuildThisFileDirectory)PluginContextExtensions.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)PluginErrorMapper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)PluginExecution.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PluginImageAttribute.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)PluginImages.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)PluginLog.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)PluginMessage.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)PluginMode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PluginRegistrationTypes.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)PluginServices.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)PluginStage.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PluginStepAttribute.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)PluginTextCatalog.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)PluginTextKeys.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)RowConverter.cs" />
