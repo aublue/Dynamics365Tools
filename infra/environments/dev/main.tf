@@ -59,6 +59,22 @@ variable "image" {
   description = "MCP server image reference pinned by digest."
 }
 
+variable "mcp_audience" {
+  type        = string
+  description = "Application id URI (and/or client id) of the MCP server app registration; tokens must carry it."
+}
+
+variable "mcp_required_role" {
+  type        = string
+  default     = "Mcp.Read"
+  description = "App role that callers of the MCP server must hold."
+}
+
+variable "dataverse_url" {
+  type        = string
+  description = "URL of the Dataverse environment the server reads."
+}
+
 locals {
   # Naming convention: <workload>-<environment>-<resource type suffix>.
   prefix = "${var.workload}-${var.environment}"
@@ -120,5 +136,10 @@ module "app" {
   identity_client_id         = module.identity.client_id
   subnet_id                  = module.network.apps_subnet_id
   log_analytics_workspace_id = module.logs.id
+  auth_tenant_id             = var.tenant_id
+  auth_audience              = var.mcp_audience
+  auth_required_role         = var.mcp_required_role
+  dataverse_url              = var.dataverse_url
+  dataverse_environment_type = "Dev"
   tags                       = local.tags
 }

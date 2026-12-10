@@ -132,6 +132,18 @@ public static class McpErrorKeys
     /// <summary>The confirmation token was already used.</summary>
     public static readonly TranslationKey ConfirmationUsed = new("mcp.confirmation.used");
 
+    /// <summary>A required setting of the hosted server is not set. Placeholder: <c>{variable}</c>.</summary>
+    public static readonly TranslationKey HttpSettingMissing = new("mcp.http.settingMissing");
+
+    /// <summary>A setting of the hosted server has an invalid value. Placeholders: <c>{variable}</c>, <c>{value}</c>.</summary>
+    public static readonly TranslationKey HttpSettingInvalid = new("mcp.http.settingInvalid");
+
+    /// <summary>Neither a required app role nor a required scope is configured. Placeholders: <c>{role}</c>, <c>{scope}</c>.</summary>
+    public static readonly TranslationKey HttpPermissionMissing = new("mcp.http.permissionMissing");
+
+    /// <summary>Write access is enabled for the hosted server without a write role. Placeholder: <c>{variable}</c>.</summary>
+    public static readonly TranslationKey HttpWriteRoleMissing = new("mcp.http.writeRoleMissing");
+
     /// <summary>An unexpected error inside the server.</summary>
     public static readonly TranslationKey Unexpected = new("mcp.server.unexpected");
 }

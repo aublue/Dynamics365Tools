@@ -1,6 +1,7 @@
 # Infrastructure (OpenTofu)
 
-Azure hosting for the MCP server, described as code. See [ADR 0047](../docs/adr/0047-container-image-and-infrastructure.md).
+Azure hosting for the MCP server, described as code. See [ADR 0047](../docs/adr/0047-container-image-and-infrastructure.md)
+and, for ingress and authentication of the hosted server, [ADR 0048](../docs/adr/0048-hosted-mcp-server-over-http.md).
 
 ## Layout
 
@@ -25,4 +26,6 @@ Without cloud access use `tofu init -backend=false` and `tofu validate` only. CI
 ## Image
 
 Build from the repository root: `podman build -f container/Containerfile -t d365tools-mcp .`
-Reference the pushed image in `dev.tfvars` by digest.
+Reference the pushed image in `dev.tfvars` by digest. The image runs the HTTP host on port 8080; the container app
+exposes it through internal ingress (HTTPS) and probes `GET /healthz`. The server's app registration (audience,
+role) is created outside OpenTofu and only referenced in `dev.tfvars`.

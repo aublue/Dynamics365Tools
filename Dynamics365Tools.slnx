@@ -26,6 +26,7 @@
     <Project Path="src/tools/D365Tools.Solutions/D365Tools.Solutions.csproj" />
     <Project Path="src/tools/D365Tools.Mcp/D365Tools.Mcp.csproj" />
     <Project Path="src/tools/D365Tools.Mcp.Host/D365Tools.Mcp.Host.csproj" />
+    <Project Path="src/tools/D365Tools.Mcp.Http/D365Tools.Mcp.Http.csproj" />
     <Project Path="src/tools/D365Tools.Registration/D365Tools.Registration.csproj" />
     <Project Path="src/tools/D365Tools.Alm/D365Tools.Alm.csproj" />
     <Project Path="src/tools/D365Tools.Scaffolding/D365Tools.Scaffolding.csproj" />
@@ -59,6 +60,7 @@
     <Project Path="tests/tools/D365Tools.Connection.Tests/D365Tools.Connection.Tests.csproj" />
     <Project Path="tests/tools/D365Tools.Solutions.Tests/D365Tools.Solutions.Tests.csproj" />
     <Project Path="tests/tools/D365Tools.Mcp.Tests/D365Tools.Mcp.Tests.csproj" />
+    <Project Path="tests/tools/D365Tools.Mcp.Http.Tests/D365Tools.Mcp.Http.Tests.csproj" />
     <Project Path="tests/tools/D365Tools.Registration.Tests/D365Tools.Registration.Tests.csproj" />
     <Project Path="tests/tools/D365Tools.Alm.Tests/D365Tools.Alm.Tests.csproj" />
     <Project Path="tests/tools/D365Tools.Scaffolding.Tests/D365Tools.Scaffolding.Tests.csproj" />

@@ -23,6 +23,10 @@
     <PackageVersion Include="Microsoft.Identity.Client" Version="4.93.0" />
     <PackageVersion Include="Microsoft.Identity.Client.Extensions.Msal" Version="4.93.0" />
     <PackageVersion Include="ModelContextProtocol.Core" Version="2.4.1" />
+    <!-- Streamable HTTP transport and protected resource metadata of the hosted MCP server (ADR 0048). -->
+    <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="11.0.1" />
     <PackageVersion Include="System.Reflection.MetadataLoadContext" Version="11.0.1" />
     <!-- JavaScript engine of the unified validation (ADR 0042). Limits and PrepareScript change between majors. -->
     <PackageVersion Include="Jint" Version="4.18.2" />

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Coverage is gated per project: this test project measures the hosted server (assembly d365tools-mcp-http).
+     Program.cs is a one-line entry point that only passes the process console and environment to HttpHost.
+     The collector stays off unless a run asks for it with collect "XPlat Code Coverage". -->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage" enabled="false">
+        <Configuration>
+          <Include>[d365tools-mcp-http]*</Include>
+          <ExcludeByFile>**/D365Tools.Mcp.Http/Program.cs</ExcludeByFile>
+          <ExcludeByAttribute>GeneratedCodeAttribute,CompilerGeneratedAttribute</ExcludeByAttribute>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

@@ -49,11 +49,31 @@ public static class DataverseMcpServer
     {
         var writes = new WriteSession(settings, environment, TimeProvider.System);
         var dispatcher = new ToolDispatcher(AllTools(), connection, settings, metadata, audit, logger, TimeProvider.System, writes);
+        var options = new McpServerOptions();
+        Apply(options, settings, connection, metadata, dispatcher, server => ElicitationChannel.For(server, logger));
+        return options;
+    }
+
+    /// <summary>Sets server info, instructions and the tool and resource handlers on <paramref name="options"/>.</summary>
+    /// <param name="options">The options to fill.</param>
+    /// <param name="settings">The settings.</param>
+    /// <param name="connection">The Dataverse connection.</param>
+    /// <param name="metadata">The metadata cache of the connection.</param>
+    /// <param name="dispatcher">Runs the tool calls.</param>
+    /// <param name="confirmations">Creates the confirmation channel of a call from its server.</param>
+    internal static void Apply(
+        McpServerOptions options,
+        McpSettings settings,
+        DataverseConnection connection,
+        MetadataCache metadata,
+        ToolDispatcher dispatcher,
+        Func<McpServer, IConfirmationChannel> confirmations)
+    {
         var handlers = new McpServerHandlers
         {
             ListToolsHandler = (_, _) => ValueTask.FromResult(dispatcher.List()),
             CallToolHandler = (request, cancellationToken) =>
-                dispatcher.CallAsync(request.Params!.Name, request.Params.Arguments, ElicitationChannel.For(request.Server, logger), cancellationToken),
+                dispatcher.CallAsync(request.Params!.Name, request.Params.Arguments, confirmations(request.Server), cancellationToken),
         };
         if (settings.Toolsets.Contains(Toolset.Metadata))
         {
@@ -63,12 +83,9 @@ public static class DataverseMcpServer
             handlers.ReadResourceHandler = (request, cancellationToken) => resources.ReadAsync(request.Params!.Uri, cancellationToken);
         }
 
-        return new McpServerOptions
-        {
-            ServerInfo = new Implementation { Name = Name, Version = Version() },
-            ServerInstructions = Instructions,
-            Handlers = handlers,
-        };
+        options.ServerInfo = new Implementation { Name = Name, Version = Version() };
+        options.ServerInstructions = Instructions;
+        options.Handlers = handlers;
     }
 
     internal static IEnumerable<IMcpTool> AllTools() =>

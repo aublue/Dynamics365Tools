@@ -28,6 +28,7 @@ namespace D365Tools.Mcp.Safeguards;
 /// <param name="Columns">The names (never the values) of the changed columns.</param>
 /// <param name="Stage">How far a write got: <c>preview</c>, <c>execute</c> or <c>declined</c>.</param>
 /// <param name="Confirmation">How a write was confirmed: <c>token</c> or <c>elicitation</c>.</param>
+/// <param name="Caller">The authenticated caller of a hosted server (Entra object id); never a token or name.</param>
 public sealed record AuditEntry(
     DateTimeOffset Time,
     string Tool,
@@ -43,7 +44,8 @@ public sealed record AuditEntry(
     Guid? RecordId = null,
     IReadOnlyList<string>? Columns = null,
     string? Stage = null,
-    string? Confirmation = null);
+    string? Confirmation = null,
+    string? Caller = null);
 
 /// <summary>Receives audit entries.</summary>
 public interface IAuditSink
@@ -51,6 +53,29 @@ public interface IAuditSink
     /// <summary>Records an entry.</summary>
     /// <param name="entry">The entry.</param>
     void Write(AuditEntry entry);
+}
+
+/// <summary>Stamps every entry with the caller of a hosted server before it is passed on.</summary>
+public sealed class CallerAuditSink : IAuditSink
+{
+    private readonly IAuditSink _inner;
+    private readonly string _caller;
+
+    /// <summary>Creates the sink.</summary>
+    /// <param name="inner">Receives the stamped entries.</param>
+    /// <param name="caller">The caller (Entra object id).</param>
+    public CallerAuditSink(IAuditSink inner, string caller)
+    {
+        _inner = inner ?? throw new ArgumentNullException(nameof(inner));
+        _caller = caller ?? throw new ArgumentNullException(nameof(caller));
+    }
+
+    /// <inheritdoc/>
+    public void Write(AuditEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        _inner.Write(entry with { Caller = _caller });
+    }
 }
 
 /// <summary>Writes each entry as one redacted JSON line, for example to standard error.</summary>

@@ -5,6 +5,8 @@ Target framework: `net11.0`. Built on the official MCP C# SDK (`ModelContextProt
 
 - `D365Tools.Mcp` (this library): settings, safeguards, tools, formatting, error mapping and the host logic.
 - `D365Tools.Mcp.Host` (executable `d365tools-mcp`): the thin stdio entry point.
+- `D365Tools.Mcp.Http` (executable `d365tools-mcp-http`): the hosted server over Streamable HTTP with Entra ID
+  authentication and an app-only Dataverse connection; see its README and ADR 0048.
 
 The server signs in through `D365Tools.Connection` with a connection profile (see its README). Tools never see
 how the token was obtained.
@@ -282,8 +284,8 @@ Each is a small component with its own tests:
 ## Not yet included
 
 Bulk writes, the further developer tools (solution layers, dependencies, plug-in steps, system jobs, form XML,
-environment variables) and the hosted HTTP transport. Defaults and metadata decisions are recorded in ADR 0035,
-write tools and the developer toolset in ADR 0044.
+environment variables). Defaults and metadata decisions are recorded in ADR 0035, write tools and the developer
+toolset in ADR 0044, the hosted HTTP server in ADR 0048.
 
 ## Dependencies
 

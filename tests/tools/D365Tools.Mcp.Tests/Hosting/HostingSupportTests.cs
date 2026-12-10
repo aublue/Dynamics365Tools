@@ -208,7 +208,7 @@ public sealed class HostingSupportTests
         var names = typeof(AuditEntry).GetProperties().Select(property => property.Name).ToList();
 
         CollectionAssert.AreEquivalent(
-            new List<string> { "Time", "Tool", "Profile", "Outcome", "Error", "Table", "Rows", "Truncated", "Roundtrips", "DurationMs", "Operation", "RecordId", "Columns", "Stage", "Confirmation" },
+            new List<string> { "Time", "Tool", "Profile", "Outcome", "Error", "Table", "Rows", "Truncated", "Roundtrips", "DurationMs", "Operation", "RecordId", "Columns", "Stage", "Confirmation", "Caller" },
             names);
     }
 }

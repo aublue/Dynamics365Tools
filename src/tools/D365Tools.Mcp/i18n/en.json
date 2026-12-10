@@ -19,6 +19,12 @@
     "host": {
       "deviceCode": "To sign in to Dataverse, open {url} and enter the code {code}."
     },
+    "http": {
+      "permissionMissing": "The hosted server needs a required app role ({role}) or a required scope ({scope}); unrestricted access is not allowed.",
+      "settingInvalid": "The hosted server setting {variable} has the invalid value {value}.",
+      "settingMissing": "The hosted server needs the setting {variable}.",
+      "writeRoleMissing": "Write access in the hosted server needs a write app role ({variable})."
+    },
     "metadata": {
       "choiceSetUnknown": "The global choice {name} does not exist.",
       "columnUnknown": "The column {column} does not exist in table {table}.",
