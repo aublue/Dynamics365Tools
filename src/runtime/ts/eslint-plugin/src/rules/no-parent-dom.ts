@@ -24,7 +24,7 @@ export const noParentDom: Rule.RuleModule = {
       MemberExpression(node) {
         const object = node.object;
         const member = propertyName(node);
-        // Stryker disable next-line ConditionalExpression: other objects have no name, which the lookup rejects as well.
+        // Stryker disable next-line ConditionalExpression,LogicalOperator,BlockStatement: an unnamed object or member never matches the lookup table either.
         if (object.type !== "Identifier" || member === undefined) {
           return;
         }

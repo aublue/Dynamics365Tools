@@ -22,6 +22,7 @@ export const noStringAttributeAccess: Rule.RuleModule = {
           return;
         }
         const method = propertyName(callee);
+        // Stryker disable next-line ConditionalExpression: an unnamed member never matches the method table either.
         if (method !== undefined && METHODS.has(method) && isStringLiteral(node.arguments[0])) {
           context.report({ node, messageId: "literal", data: { method } });
         }
