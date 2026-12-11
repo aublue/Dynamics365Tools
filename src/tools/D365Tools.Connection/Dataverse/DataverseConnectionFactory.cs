@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using D365Tools.Connection.Authentication;
@@ -34,21 +36,33 @@ public interface IServiceClientBuilder
 }
 
 /// <summary>
-/// Default <see cref="IDataverseConnectionFactory"/>: the service client receives a token callback, never a
-/// connection string or secret.
+/// Default <see cref="IDataverseConnectionFactory"/>: a registered <see cref="IServiceConnector"/> opens the session of
+/// its authentication kind (Windows authentication on-premises); every other kind gets the service client with a token
+/// callback, never a connection string or secret.
 /// </summary>
 public sealed class DataverseConnectionFactory : IDataverseConnectionFactory
 {
     private readonly ITokenProviderFactory _tokenProviders;
     private readonly IServiceClientBuilder _clients;
+    private readonly Dictionary<AuthenticationKind, IServiceConnector> _connectors;
+
+    /// <summary>Creates the factory for token-based kinds only.</summary>
+    /// <param name="tokenProviders">Creates the token provider of a profile.</param>
+    /// <param name="clients">Builds the service client.</param>
+    public DataverseConnectionFactory(ITokenProviderFactory tokenProviders, IServiceClientBuilder clients)
+        : this(tokenProviders, clients, [])
+    {
+    }
 
     /// <summary>Creates the factory.</summary>
     /// <param name="tokenProviders">Creates the token provider of a profile.</param>
     /// <param name="clients">Builds the service client.</param>
-    public DataverseConnectionFactory(ITokenProviderFactory tokenProviders, IServiceClientBuilder clients)
+    /// <param name="connectors">Open the sessions of kinds without tokens; at most one per kind.</param>
+    public DataverseConnectionFactory(ITokenProviderFactory tokenProviders, IServiceClientBuilder clients, IEnumerable<IServiceConnector> connectors)
     {
         _tokenProviders = tokenProviders ?? throw new ArgumentNullException(nameof(tokenProviders));
         _clients = clients ?? throw new ArgumentNullException(nameof(clients));
+        _connectors = (connectors ?? throw new ArgumentNullException(nameof(connectors))).ToDictionary(connector => connector.Kind);
     }
 
     /// <inheritdoc/>
@@ -58,6 +72,11 @@ public sealed class DataverseConnectionFactory : IDataverseConnectionFactory
         CancellationToken cancellationToken)
     {
         var capabilities = ConnectionCapabilities.Resolve(profile, request);
+        if (_connectors.TryGetValue(profile.Authentication.Kind, out var connector))
+        {
+            return new DataverseConnection(profile.Name, capabilities, await connector.ConnectAsync(profile, cancellationToken));
+        }
+
         var tokens = await _tokenProviders.CreateAsync(profile, cancellationToken);
         string[] scopes = [DataverseScope.For(profile.EnvironmentUrl)];
         var service = _clients.Build(

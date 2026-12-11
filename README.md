@@ -10,6 +10,7 @@ A toolkit for professional development with **Dynamics 365 / Microsoft Dataverse
 - [Guiding principles](#guiding-principles)
 - [Building blocks](#building-blocks)
 - [ALM workflow](#alm-workflow)
+- [On-premises (Windows authentication)](#on-premises-windows-authentication)
 - [Using the packages](#using-the-packages)
 - [Prerequisites](#prerequisites)
 - [Repository layout](#repository-layout)
@@ -181,6 +182,28 @@ Shared Dev environment                  Repository                         Targe
 - **Configuration data** in CMT format, versioned and sorted in the repository.
 - **Infrastructure as code** for Azure components (Functions, Service Bus, Key Vault, Application Insights, Storage).
 
+## On-premises (Windows authentication)
+
+Dynamics 365 Customer Engagement 9.1 on-premises servers that only accept Windows authentication work from Linux
+with the `windows` authentication kind (ADR 0053). The tools then use the Web API (`api/data/v9.1/`) with the managed
+.NET NTLM implementation instead of `ServiceClient`; no Kerberos setup and no `gss-ntlmssp` are needed.
+
+```bash
+export CRM_PASSWORD='...'   # or keep it in the keyring and use keyring:NAME
+dvt auth profile add onprem --kind windows --url http://crm.contoso.local/contoso \
+  --username 'CONTOSO\jane' --secret-reference env:CRM_PASSWORD --type dev
+dvt auth whoami onprem
+```
+
+- The URL is the organization root; `http` is accepted for this kind only.
+- `dvt auth login` does not apply (there is no token); `dvt auth whoami` tests the connection.
+- Supported are the requests the tools send (CRUD, queries, associate, set state, ExecuteMultiple, ExecuteTransaction,
+  metadata, solution export and import, publish). Any other request fails with `connection.webApi.requestUnsupported`.
+- Accounts with an empty or whitespace-only password cannot sign in, because .NET refuses NTLM without a password.
+- `npm run test:live` runs the smoke tests in `tests/integration/D365Tools.OnPremises.Smoke` against a real server
+  when `D365T_LIVE_URL` (organization root), `D365T_LIVE_USER` and `D365T_LIVE_PASSWORD` are set; otherwise they are
+  skipped. They create and delete records and import a small solution, so use a development organization only.
+
 ## Using the packages
 
 The runtime, the testing library, the analyzers, the tools and the project template are packages (ADR 0051). All share
@@ -276,6 +299,7 @@ container/     Development container
 - `npm run pack:all`: pack every NuGet and npm package and the template into `artifacts/packages`, with one SBOM per package. Publishes nothing.
 - `npm run pack:smoke`: `pack:all`, then create a project from the template outside the repository and build and test it against the local packages only (about a minute plus restore time; not part of `check:full`, runs nightly).
 - `npm run mutate:changed`: mutation testing on changed files (placeholder until the Stryker setup lands).
+- `npm run test:live`: live smoke tests against an on-premises server (see [On-premises](#on-premises-windows-authentication)); skipped without the `D365T_LIVE_*` variables and not part of `check:full`.
 
 The check commands print one summary line on success and only the failing step's output on failure. Add `--json` (`node scripts/check.ts fast --json`) for machine-readable results.
 

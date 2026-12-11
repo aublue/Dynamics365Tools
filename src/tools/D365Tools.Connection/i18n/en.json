@@ -33,6 +33,16 @@
     },
     "tokenCache": {
       "keyringUnavailable": "The token cache cannot be stored in the system keyring (libsecret). Start a keyring service, or explicitly allow an unencrypted cache file."
+    },
+    "webApi": {
+      "queryUnsupported": "The query uses {feature}, which the on-premises Web API client cannot translate to FetchXML.",
+      "requestFailed": "The Web API request failed with HTTP status {status}.",
+      "requestUnsupported": "The request {request} is not supported by the on-premises Web API client.",
+      "tableUnknown": "The table {table} does not exist in the environment.",
+      "valueUnsupported": "The value of column {column} has the type {type}, which the on-premises Web API client cannot send."
+    },
+    "windows": {
+      "authenticationFailed": "The server {host} refused the Windows credentials of the profile."
     }
   }
 }

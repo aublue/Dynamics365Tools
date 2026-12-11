@@ -25,4 +25,10 @@ public enum AuthenticationKind
 
     /// <summary>Device code sign-in for machines without a browser.</summary>
     DeviceCode,
+
+    /// <summary>
+    /// Windows (NTLM/Negotiate) sign-in to an on-premises server with a domain account (<c>DOMAIN\user</c>) and a
+    /// password reference. The session uses the Web API instead of the SDK service client.
+    /// </summary>
+    Windows,
 }

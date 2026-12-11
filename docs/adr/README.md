@@ -66,5 +66,6 @@ Status values: Proposed (depends on a spike or review), Accepted, Superseded.
 | 0050   | [Configuration data tool (CMT-compatible)](0050-configuration-data-tool-cmt-compatible.md)                                                | Accepted           |
 | 0051   | [Packaging: NuGet, npm, .NET tools and the dotnet new template](0051-packaging-nuget-npm-and-dotnet-new-template.md)                      | Accepted           |
 | 0052   | [Registration check source generator](0052-registration-check-source-generator.md)                                                        | Accepted           |
+| 0053   | [On-premises Dynamics 365 with Windows authentication over the Web API](0053-on-premises-windows-authentication-over-web-api.md)          | Accepted           |
 | Number | Title                                                                                                                                     | Status             |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------------- | --------           |

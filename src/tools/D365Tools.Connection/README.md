@@ -25,6 +25,7 @@ token was obtained is invisible to them.
 | `ITokenCachePersistence` / `KeyringTokenCachePersistence`    | Persists the user token cache in the Linux keyring (libsecret).                                                                                 |
 | `ISecretResolver`                                            | Resolves secret references: `env:NAME` (environment variable) or `keyring:NAME` (libsecret via `secret-tool`).                                  |
 | `IDataverseConnectionFactory` / `DataverseConnectionFactory` | Guard + token provider + `ServiceClient` with a token callback (no connection strings).                                                         |
+| `IServiceConnector` / `WindowsServiceConnector`              | Connects kinds without tokens; `windows` returns `OrganizationWebApiClient` (Web API over NTLM, ADR 0053).                                      |
 | `SecretRedactor`, `RedactingLogger`                          | Remove tokens and secrets from log text; the Dataverse client and MSAL log only through them.                                                   |
 
 ## Profiles
@@ -68,6 +69,7 @@ owner-only permissions.
 | `usernamePassword`    | `clientId`, `username`, `secretReference`                               | **Discouraged** (ROPC): fails for accounts with MFA, federation or conditional access; MSAL marks the API obsolete. Logs a warning on every use.                       |
 | `interactiveBrowser`  | `clientId`                                                              | System browser with loopback redirect `http://localhost` (register it on the public client app). `tenantId` defaults to `organizations`; `username` is the login hint. |
 | `deviceCode`          | `clientId`                                                              | For SSH sessions and containers; the code is shown through `IDeviceCodePresenter`.                                                                                     |
+| `windows`             | `username` (`DOMAIN\user`), `secretReference`                           | On-premises 9.1 with NTLM from Linux (managed .NET NTLM). Uses the Web API client instead of `ServiceClient`; `http` is allowed. See ADR 0053.                         |
 
 User flows (the last three) first try the cached token (silent refresh) and sign in only when needed;
 concurrent requests share one sign-in.

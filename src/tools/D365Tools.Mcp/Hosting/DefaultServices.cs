@@ -40,7 +40,7 @@ public static class DefaultServices
         var clients = new MsalIdentityClientFactory(new MsalOptions(), cache, logger);
         var tokens = new TokenProviderFactory(AuthenticationProviders.CreateAll(
             clients, secrets, new CertificateLoader(secrets), environment, new TextWriterDeviceCodePresenter(error), logger));
-        var connections = new DataverseConnectionFactory(tokens, new ServiceClientBuilder(logger));
+        var connections = new DataverseConnectionFactory(tokens, new ServiceClientBuilder(logger), [new WindowsServiceConnector(secrets)]);
         return new McpHost(
             new JsonFileConnectionProfileStore(paths.ProfileFile()),
             connections,

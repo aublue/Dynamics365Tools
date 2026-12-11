@@ -25,7 +25,7 @@ internal sealed class ProfileCommands
     private readonly Argument<string> _name = new("name") { Description = "The profile name." };
     private readonly Option<Uri> _url = new("--url")
     {
-        Description = "The environment URL (https).",
+        Description = "The environment URL (https; http only with the windows kind for on-premises servers).",
         Required = true,
         CustomParser = ParseUrl,
     };
@@ -40,7 +40,7 @@ internal sealed class ProfileCommands
     private readonly Option<string?> _clientId = new("--client-id") { Description = "The application (client) ID." };
     private readonly Option<string?> _thumbprint = new("--certificate-thumbprint") { Description = "The certificate thumbprint." };
     private readonly Option<string?> _certificatePath = new("--certificate-path") { Description = "The PKCS#12 certificate file." };
-    private readonly Option<string?> _username = new("--username") { Description = "The user name or login hint." };
+    private readonly Option<string?> _username = new("--username") { Description = "The user name or login hint; DOMAIN\\user for the windows kind." };
     private readonly Option<string?> _secretReference = new("--secret-reference") { Description = "Where the secret is read from: env:NAME or keyring:NAME. Never the secret itself." };
     private readonly Option<string?> _tokenFile = new("--token-file") { Description = "The federated token file." };
     private readonly Option<bool> _force = new("--force") { Description = "Replace an existing profile." };

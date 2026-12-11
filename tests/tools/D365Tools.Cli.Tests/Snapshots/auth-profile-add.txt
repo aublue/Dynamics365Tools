@@ -8,19 +8,19 @@ Arguments:
   <name>  The profile name.
 
 Options:
-  --url <url> (REQUIRED)                                                                                                           The environment URL (https).
-  --type <build|dev|prod|test>                                                                                                     The environment type. [default: dev]
-  --kind <certificate|clientSecret|deviceCode|federatedCredential|interactiveBrowser|managedIdentity|usernamePassword> (REQUIRED)  The authentication kind.
-  --tenant-id <tenant-id>                                                                                                          The tenant ID.
-  --client-id <client-id>                                                                                                          The application (client) ID.
-  --certificate-thumbprint <certificate-thumbprint>                                                                                The certificate thumbprint.
-  --certificate-path <certificate-path>                                                                                            The PKCS#12 certificate file.
-  --username <username>                                                                                                            The user name or login hint.
-  --secret-reference <secret-reference>                                                                                            Where the secret is read from: env:NAME or keyring:NAME. Never the secret itself.
-  --token-file <token-file>                                                                                                        The federated token file.
-  --force                                                                                                                          Replace an existing profile.
-  -?, -h, --help                                                                                                                   Show help and usage information
-  --json                                                                                                                           Write machine-readable JSON instead of text.
-  --verbose                                                                                                                        Write diagnostics to standard error.
-  --no-color                                                                                                                       Do not use colors.
+  --url <url> (REQUIRED)                                                                                                                   The environment URL (https; http only with the windows kind for on-premises servers).
+  --type <build|dev|prod|test>                                                                                                             The environment type. [default: dev]
+  --kind <certificate|clientSecret|deviceCode|federatedCredential|interactiveBrowser|managedIdentity|usernamePassword|windows> (REQUIRED)  The authentication kind.
+  --tenant-id <tenant-id>                                                                                                                  The tenant ID.
+  --client-id <client-id>                                                                                                                  The application (client) ID.
+  --certificate-thumbprint <certificate-thumbprint>                                                                                        The certificate thumbprint.
+  --certificate-path <certificate-path>                                                                                                    The PKCS#12 certificate file.
+  --username <username>                                                                                                                    The user name or login hint; DOMAIN\user for the windows kind.
+  --secret-reference <secret-reference>                                                                                                    Where the secret is read from: env:NAME or keyring:NAME. Never the secret itself.
+  --token-file <token-file>                                                                                                                The federated token file.
+  --force                                                                                                                                  Replace an existing profile.
+  -?, -h, --help                                                                                                                           Show help and usage information
+  --json                                                                                                                                   Write machine-readable JSON instead of text.
+  --verbose                                                                                                                                Write diagnostics to standard error.
+  --no-color                                                                                                                               Do not use colors.
 

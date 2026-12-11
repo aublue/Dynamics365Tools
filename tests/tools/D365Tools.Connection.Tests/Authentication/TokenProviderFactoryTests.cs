@@ -66,7 +66,7 @@ public sealed class TokenProviderFactoryTests
     }
 
     [TestMethod]
-    public void CreateAll_CoversEveryKindOnce()
+    public void CreateAll_CoversEveryTokenKindOnce()
     {
         var providers = AuthenticationProviders.CreateAll(
             Substitute.For<IIdentityClientFactory>(),
@@ -76,7 +76,8 @@ public sealed class TokenProviderFactoryTests
             Substitute.For<IDeviceCodePresenter>(),
             NullLogger.Instance);
 
-        CollectionAssert.AreEquivalent(Enum.GetValues<AuthenticationKind>(), providers.Select(provider => provider.Kind).ToArray());
+        // Windows authentication connects through a service connector, not with tokens.
+        CollectionAssert.AreEquivalent(Enum.GetValues<AuthenticationKind>().Where(kind => kind != AuthenticationKind.Windows).ToArray(), providers.Select(provider => provider.Kind).ToArray());
         _ = new TokenProviderFactory(providers);
     }
 }

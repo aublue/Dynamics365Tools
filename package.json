@@ -28,7 +28,8 @@
     "push:web": "dotnet run --project src/tools/D365Tools.Cli -v q -- push web --webresources templates/dataverse-project/frontend/dist/Main/WebResources",
     "push:plugin": "dotnet run --project src/tools/D365Tools.Cli -v q -- push plugin --manifest templates/dataverse-project/backend/Plugins/registration.json --assembly templates/dataverse-project/backend/Plugins/bin/Debug/net462/Acme.Plugins.dll",
     "env:diff": "dotnet run --project src/tools/D365Tools.Cli -v q -- env diff --solution-folder templates/dataverse-project/solutions/Main --manifest templates/dataverse-project/backend/Plugins/registration.json --plugin-assembly Acme.Plugins=templates/dataverse-project/backend/Plugins/bin/Debug/net462/Acme.Plugins.dll --webresources templates/dataverse-project/frontend/dist/Main/WebResources",
-    "mutate:changed": "node scripts/mutate-changed.ts"
+    "mutate:changed": "node scripts/mutate-changed.ts",
+    "test:live": "dotnet test tests/integration/D365Tools.OnPremises.Smoke/D365Tools.OnPremises.Smoke.csproj"
   },
   "devDependencies": {
     "@cyclonedx/cyclonedx-npm": "7.0.1",

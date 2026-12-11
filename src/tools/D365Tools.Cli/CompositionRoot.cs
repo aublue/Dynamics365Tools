@@ -103,6 +103,7 @@ internal static class CompositionRoot
         services.AddSingleton<ITokenProviderFactory>(provider =>
             new TokenProviderFactory(provider.GetRequiredService<IReadOnlyList<IAuthenticationProvider>>()));
         services.AddSingleton<IServiceClientBuilder>(provider => new ServiceClientBuilder(new VerboseOnlyLogger(provider.GetRequiredService<ILogger>(), provider.GetRequiredService<CliRuntime>())));
+        services.AddSingleton<IServiceConnector>(provider => new WindowsServiceConnector(provider.GetRequiredService<ISecretResolver>()));
         services.AddSingleton<IDataverseConnectionFactory, DataverseConnectionFactory>();
     }
 }

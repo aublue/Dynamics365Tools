@@ -56,4 +56,22 @@ public static class ConnectionErrorKeys
 
     /// <summary>The Dataverse client could not connect. Placeholder: <c>{host}</c>.</summary>
     public static readonly TranslationKey DataverseConnectFailed = new("connection.dataverse.connectFailed");
+
+    /// <summary>The on-premises server refused the Windows credentials (HTTP 401). Placeholder: <c>{host}</c>.</summary>
+    public static readonly TranslationKey WindowsAuthenticationFailed = new("connection.windows.authenticationFailed");
+
+    /// <summary>The Web API client does not implement an organization request. Placeholder: <c>{request}</c>.</summary>
+    public static readonly TranslationKey WebApiRequestUnsupported = new("connection.webApi.requestUnsupported");
+
+    /// <summary>A query cannot be translated to FetchXML. Placeholder: <c>{feature}</c>.</summary>
+    public static readonly TranslationKey WebApiQueryUnsupported = new("connection.webApi.queryUnsupported");
+
+    /// <summary>A column value cannot be sent through the Web API. Placeholders: <c>{column}</c>, <c>{type}</c>.</summary>
+    public static readonly TranslationKey WebApiValueUnsupported = new("connection.webApi.valueUnsupported");
+
+    /// <summary>The Web API answered with an error that carries no Dataverse fault. Placeholder: <c>{status}</c>.</summary>
+    public static readonly TranslationKey WebApiRequestFailed = new("connection.webApi.requestFailed");
+
+    /// <summary>The Web API knows no table with the logical name. Placeholder: <c>{table}</c>.</summary>
+    public static readonly TranslationKey WebApiTableUnknown = new("connection.webApi.tableUnknown");
 }

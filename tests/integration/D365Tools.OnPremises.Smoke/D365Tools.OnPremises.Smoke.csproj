@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Live smoke tests against a Dynamics 365 on-premises Dev organization with Windows authentication (ADR 0053).
+    Not part of the solution, check:fast or check:full: run with `npm run test:live`. Every test is inconclusive
+    (skipped) unless D365T_LIVE_URL, D365T_LIVE_USER and D365T_LIVE_PASSWORD are set. The tests create and delete
+    their own rows; point them only at a Dev organization.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>D365Tools.OnPremises.Smoke</RootNamespace>
+    <!-- Test code: inline expected arrays are intended. -->
+    <NoWarn>$(NoWarn);CA1861</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="MSTest.TestFramework" />
+    <PackageReference Include="MSTest.TestAdapter" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\tools\D365Tools.Connection\D365Tools.Connection.csproj" />
+  </ItemGroup>
+
+</Project>
