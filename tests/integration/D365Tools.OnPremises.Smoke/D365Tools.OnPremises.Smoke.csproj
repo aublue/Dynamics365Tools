@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\tools\D365Tools.Connection\D365Tools.Connection.csproj" />
+    <ProjectReference Include="..\..\..\src\tools\D365Tools.Mcp\D365Tools.Mcp.csproj" />
   </ItemGroup>
 
 </Project>

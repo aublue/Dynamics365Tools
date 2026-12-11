@@ -1,0 +1,52 @@
+{
+  "name": "set_external_values",
+  "title": "Set external values of Dataverse choice options in Dev",
+  "description": "Sets the external values of several options of a choice column (table and column) or of a global choice (optionSet) at once; an empty text clears a value. The choice must be part of the given unmanaged developer solution: the write imports a minimal unmanaged solution with only that choice and publishes it. Two steps like the other write tools (elicitation or preview plus confirmationToken). Dev profiles only. Afterwards export the developer solution to the repository.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "type": "string",
+        "description": "Logical name of the table."
+      },
+      "column": {
+        "type": "string",
+        "description": "Logical name of the choice column."
+      },
+      "optionSet": {
+        "type": "string",
+        "description": "Alternative to table and column: name of a global choice."
+      },
+      "solution": {
+        "type": "string",
+        "description": "Unique name of the unmanaged developer solution that contains the table or choice."
+      },
+      "values": {
+        "type": "array",
+        "minItems": 1,
+        "description": "The new external values.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "integer",
+              "description": "The option value."
+            },
+            "externalValue": {
+              "type": "string",
+              "description": "The external value; empty clears it."
+            }
+          },
+          "required": ["value", "externalValue"],
+          "additionalProperties": false
+        }
+      },
+      "confirmationToken": {
+        "type": "string",
+        "description": "Token from the preview; only after the user approved the change."
+      }
+    },
+    "required": ["solution", "values"],
+    "additionalProperties": false
+  }
+}

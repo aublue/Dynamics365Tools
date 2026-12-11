@@ -16,6 +16,9 @@ public static class McpTextKeys
     /// </summary>
     public static readonly TranslationKey ConfirmWrite = new("mcp.write.confirmMessage");
 
+    /// <summary>Reminder in the result of a customizing write that the change exists in Dev only.</summary>
+    public static readonly TranslationKey CustomizingNextStep = new("mcp.customizing.nextStep");
+
     /// <summary>Label of the yes/no field of the confirmation dialog.</summary>
     public static readonly TranslationKey ConfirmField = new("mcp.write.confirmField");
 }

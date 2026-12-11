@@ -21,6 +21,9 @@ namespace D365Tools.Mcp.Tools;
 /// <param name="AlsoIn">A second toolset that offers the same tool, if any.</param>
 internal sealed record ToolDescriptor(Toolset Toolset, bool IsWrite, Tool Definition, Toolset? AlsoIn = null)
 {
+    /// <summary>Gets a value indicating whether the tool changes customizations and may only run against Dev profiles.</summary>
+    public bool DevOnly { get; init; }
+
     /// <summary>Gets the tool name.</summary>
     public string Name => Definition.Name;
 

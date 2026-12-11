@@ -144,6 +144,15 @@ public static class McpErrorKeys
     /// <summary>Write access is enabled for the hosted server without a write role. Placeholder: <c>{variable}</c>.</summary>
     public static readonly TranslationKey HttpWriteRoleMissing = new("mcp.http.writeRoleMissing");
 
+    /// <summary>A customizing write was called for a profile that is not Dev. Placeholder: <c>{type}</c>.</summary>
+    public static readonly TranslationKey CustomizingDevOnly = new("mcp.customizing.devOnly");
+
+    /// <summary>A customizing response exceeds the response budget. Placeholders: <c>{length}</c>, <c>{budget}</c>.</summary>
+    public static readonly TranslationKey CustomizingResponseTooLarge = new("mcp.customizing.responseTooLarge");
+
+    /// <summary>A label names a language that is not provisioned. Placeholders: <c>{language}</c>, <c>{languages}</c>.</summary>
+    public static readonly TranslationKey CustomizingLanguageNotProvisioned = new("mcp.customizing.languageNotProvisioned");
+
     /// <summary>An unexpected error inside the server.</summary>
     public static readonly TranslationKey Unexpected = new("mcp.server.unexpected");
 }

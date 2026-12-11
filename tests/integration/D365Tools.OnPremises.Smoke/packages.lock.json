@@ -44,6 +44,11 @@
         "resolved": "18.13.0",
         "contentHash": "O8AU4DCcO3P0PTkdW5lmXLwvYhF0Kv9EyDZTmNRxhlZuRUEcZxVlvOIlASW9zSMiQT6UPgsqdKFqo+pcKIMRfg=="
       },
+      "Microsoft.Extensions.AI.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.11.0",
+        "contentHash": "h4DX/TdJU4fk1GGaf19n6Kujkj6VXbGeL4UEOsQ8+ZJC5fVApPauokCtvBP684BYbczUYZQNfo1mbmyHG4WVSg=="
+      },
       "Microsoft.Extensions.Caching.Memory": {
         "type": "Transitive",
         "resolved": "3.1.9",
@@ -197,6 +202,18 @@
           "Microsoft.PowerPlatform.Dataverse.Client": "[1.2.27, )"
         }
       },
+      "d365tools.generators": {
+        "type": "Project"
+      },
+      "d365tools.mcp": {
+        "type": "Project",
+        "dependencies": {
+          "D365Tools.Connection": "[0.1.0, )",
+          "D365Tools.Generators": "[0.1.0, )",
+          "D365Tools.Solutions": "[0.1.0, )",
+          "ModelContextProtocol.Core": "[2.4.1, )"
+        }
+      },
       "d365tools.runtime.errors": {
         "type": "Project",
         "dependencies": {
@@ -205,6 +222,12 @@
       },
       "d365tools.runtime.i18n": {
         "type": "Project"
+      },
+      "d365tools.solutions": {
+        "type": "Project",
+        "dependencies": {
+          "D365Tools.Runtime.Errors": "[0.1.0, )"
+        }
       },
       "Microsoft.Extensions.DependencyInjection": {
         "type": "CentralTransitive",
@@ -258,6 +281,15 @@
           "System.Security.Permissions": "6.0.0",
           "System.ServiceModel.Http": "8.1.2",
           "System.ServiceModel.Primitives": "8.1.2"
+        }
+      },
+      "ModelContextProtocol.Core": {
+        "type": "CentralTransitive",
+        "requested": "[2.4.1, )",
+        "resolved": "2.4.1",
+        "contentHash": "wo7SzY5Ro6+YEPFpONnODZVz5rQQ/mKw0NziJr0iM6fvMpmbUAvlVBdK8DlXDeQS93YS3EmYCt4UueCxPSYzBg==",
+        "dependencies": {
+          "Microsoft.Extensions.AI.Abstractions": "10.11.0"
         }
       },
       "System.Security.Cryptography.Pkcs": {

@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Threading.Tasks;
 using D365Tools.Connection.Dataverse;
 using D365Tools.Mcp.Configuration;
+using D365Tools.Mcp.Customizing;
 using D365Tools.Mcp.Metadata;
 using D365Tools.Mcp.Safeguards;
 using D365Tools.Mcp.Tools;
@@ -93,6 +94,7 @@ public static class DataverseMcpServer
         new RetrieveTool(), new RetrieveMultipleTool(), new WhoAmITool(), new DescribeTableTool(), new SearchMetadataTool(), new ListChoicesTool(),
         new CreateTool(), new UpdateTool(), new DeleteTool(), RelationshipTool.Associate(), RelationshipTool.Disassociate(),
         new ListSolutionsTool(), new PluginTraceTailTool(),
+        new DescribeLabelsTool(), new RibbonExportTool(), new RibbonImportTool(), new SetLabelsTool(), new SetExternalValuesTool(),
     ];
 
     private static string Version() =>

@@ -180,7 +180,7 @@ public sealed class HostingSupportTests
         foreach (var name in new[]
         {
             "retrieve", "retrieve_multiple", "whoami", "create", "update", "delete", "associate", "disassociate", "list_solutions",
-            "plugin_trace_tail",
+            "plugin_trace_tail", "describe_labels", "ribbon_export", "ribbon_import", "set_labels", "set_external_values",
         })
         {
             using var stream = typeof(EnglishMessages).Assembly.GetManifestResourceStream("D365Tools.Mcp.Tools.Definitions." + name + ".json")!;

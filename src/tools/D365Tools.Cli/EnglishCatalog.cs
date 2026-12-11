@@ -34,6 +34,7 @@ internal static class EnglishCatalog
         .. Read(typeof(AlmErrorKeys).Assembly, "D365Tools.Alm.i18n.en.json"),
         .. Read(typeof(ScaffoldErrorKeys).Assembly, "D365Tools.Scaffolding.i18n.en.json"),
         .. Read(typeof(ConfigDataErrorKeys).Assembly, "D365Tools.ConfigData.i18n.en.json"),
+        .. Read(typeof(Solutions.Customizing.CustomizingErrorKeys).Assembly, "D365Tools.Solutions.i18n.en.json"),
     ];
 
     private static List<TranslationEntry> Read(Assembly assembly, string resource)

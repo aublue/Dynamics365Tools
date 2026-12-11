@@ -54,7 +54,7 @@ example `DVT_MCP_ROW_LIMIT`). Command-line arguments win. Lists are comma-separa
 | Option                      | Default        | Meaning                                                                                                    |
 | --------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------- |
 | `--profile <name>`          | (required)     | Connection profile.                                                                                        |
-| `--toolsets <list>`         | `data`         | Enabled toolsets: `data`, `metadata`, `dev`.                                                               |
+| `--toolsets <list>`         | `data`         | Enabled toolsets: `data`, `metadata`, `dev`, `customizing`.                                                |
 | `--allow-write`             | off            | Registers the write tools and opens a write-capable session.                                               |
 | `--allow-production-write`  | off            | Required in addition for profiles with `environmentType: prod`; otherwise the connection guard refuses.    |
 | `--row-limit <n>`           | `50`           | Maximum rows per call, 1 to 5000.                                                                          |
@@ -198,6 +198,36 @@ Every write takes two steps:
    `confirmationToken`. The result is `{"status": "executed", "operation", "table", "id"}`.
 
 There is no multi-row write tool. Decisions are recorded in ADR 0044.
+
+### Customizing tools
+
+The `customizing` toolset changes customizations of the developer's own unmanaged solution on a **Dev** profile
+(ADR 0054). Read tools work everywhere; write tools are only offered with `--allow-write` on a profile of type `dev`
+and refuse any other profile at call time (`mcp.customizing.devOnly`). Writes use the same preview, elicitation and
+confirmation token flow as the data write tools and publish what they changed; the result names what was published
+and reminds to bring the change into the repository with `dvt solution export`.
+
+| Tool                  | Input                                                                                                           | Roundtrips                                  |
+| --------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `describe_labels`     | `table` and `column`, **or** `optionSet`                                                                        | 2                                           |
+| `ribbon_export`       | `table`, `solution`, `includeMergedCommands`                                                                    | 1, plus 1 with merged commands              |
+| `ribbon_import`       | `table`, `solution`, `ribbonDiffXml`                                                                            | preview 1-2; write 4                        |
+| `set_labels`          | `table` and `column`, **or** `optionSet`; `displayName`, `description` (`{"1031": "…"}`), `options`, `solution` | preview 2-3; write 1 per change + 1 publish |
+| `set_external_values` | `table` and `column`, **or** `optionSet`; `solution`, `values` (`[{"value": 1, "externalValue": "A"}]`)         | preview 1; write 4                          |
+
+- `describe_labels` returns the display name and description of a column in every language, the provisioned
+  languages, and per option the value, labels, descriptions and external value.
+- `ribbon_export` returns the table's `RibbonDiffXml` as stored in the solution; `includeMergedCommands` adds the
+  command ids of the table's full (merged) ribbon. A ribbon larger than the response budget fails with
+  `mcp.customizing.responseTooLarge` instead of being cut.
+- `ribbon_import` checks the XML (well-formed, no DTD, required sections, unique ids, defined labels), that every
+  referenced command and rule is defined in the diff or in the table's merged ribbon, and that every
+  `$webresource:` exists. It then imports only the table with its new ribbon into the solution; columns, forms and
+  views of the table are not part of the import and stay as they are. The given XML replaces the whole ribbon.
+- `set_labels` accepts only provisioned language codes (`mcp.customizing.languageNotProvisioned`) and changes only
+  the given languages; the other languages keep their text.
+- `set_external_values` sets or (with `""`) clears external values of several options at once, for local and global
+  choices. Dataverse 9.1 has no message for this, so the tool imports the choice through the solution.
 
 ## Metadata
 

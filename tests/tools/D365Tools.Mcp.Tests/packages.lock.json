@@ -238,6 +238,7 @@
         "dependencies": {
           "D365Tools.Connection": "[0.1.0, )",
           "D365Tools.Generators": "[0.1.0, )",
+          "D365Tools.Solutions": "[0.1.0, )",
           "ModelContextProtocol.Core": "[2.4.1, )"
         }
       },
@@ -255,6 +256,12 @@
       },
       "d365tools.runtime.i18n": {
         "type": "Project"
+      },
+      "d365tools.solutions": {
+        "type": "Project",
+        "dependencies": {
+          "D365Tools.Runtime.Errors": "[0.1.0, )"
+        }
       },
       "Microsoft.Extensions.DependencyInjection": {
         "type": "CentralTransitive",

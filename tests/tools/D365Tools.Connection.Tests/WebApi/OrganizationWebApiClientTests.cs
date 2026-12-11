@@ -529,7 +529,8 @@ public sealed class OrganizationWebApiClientTests : IDisposable
             {
                 "Create", "Update", "Delete", "Associate", "Disassociate", "SetState", "ExecuteTransaction", "ExecuteMultiple", "Retrieve", "RetrieveMultiple",
                 "RetrieveEntity", "RetrieveAllEntities", "RetrieveOptionSet", "RetrieveMetadataChanges", "WhoAmI", "RetrieveVersion", "ExportSolution",
-                "ImportSolution", "ImportSolutionAsync", "PublishXml", "PublishAllXml",
+                "ImportSolution", "ImportSolutionAsync", "PublishXml", "PublishAllXml", "RetrieveAttribute", "UpdateAttribute", "UpdateOptionValue",
+                "RetrieveProvisionedLanguages", "RetrieveEntityRibbon",
             },
             client.SupportedRequests.ToArray());
     }

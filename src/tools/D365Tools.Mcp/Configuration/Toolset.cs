@@ -13,4 +13,10 @@ public enum Toolset
 
     /// <summary>Read-only developer diagnostics: identity, solutions and plug-in trace logs.</summary>
     Dev,
+
+    /// <summary>
+    /// Customizing of the Dev environment: table ribbons, localized labels of columns and choices, and external values
+    /// of options. The writing tools need write access and are only offered for Dev profiles.
+    /// </summary>
+    Customizing,
 }

@@ -1,0 +1,23 @@
+{
+  "name": "describe_labels",
+  "title": "Describe the localized labels of a Dataverse column or choice",
+  "description": "Returns the display name and description of a column in every language, and for choice columns the options with value, labels and descriptions per language code and the external value; or the options of a global choice (optionSet). Also lists the provisioned language codes. Read-only.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "type": "string",
+        "description": "Logical name of the table."
+      },
+      "column": {
+        "type": "string",
+        "description": "Logical name of the column."
+      },
+      "optionSet": {
+        "type": "string",
+        "description": "Alternative to table and column: name of a global choice."
+      }
+    },
+    "additionalProperties": false
+  }
+}

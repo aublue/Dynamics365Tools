@@ -1,0 +1,28 @@
+{
+  "name": "ribbon_import",
+  "title": "Import the ribbon of a Dataverse table into Dev",
+  "description": "Replaces the RibbonDiffXml of a table in the Dev environment. The first call checks the XML (well-formed, required sections, unique ids, defined labels, known commands and rules, existing web resources) and either asks the user (elicitation) or returns a preview with a confirmationToken; call again with the same arguments plus the token after the user approved. The write imports a minimal unmanaged solution with only the table's ribbon (no columns, forms or views) under the solution's own name and publishes the table. Dev profiles only. Afterwards export the developer solution to the repository.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "type": "string",
+        "description": "Logical name of the table."
+      },
+      "solution": {
+        "type": "string",
+        "description": "Unique name of the unmanaged developer solution that contains the table or choice."
+      },
+      "ribbonDiffXml": {
+        "type": "string",
+        "description": "The complete RibbonDiffXml element of the table."
+      },
+      "confirmationToken": {
+        "type": "string",
+        "description": "Token from the preview; only after the user approved the change."
+      }
+    },
+    "required": ["table", "solution", "ribbonDiffXml"],
+    "additionalProperties": false
+  }
+}

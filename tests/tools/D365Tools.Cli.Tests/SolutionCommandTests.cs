@@ -242,4 +242,66 @@ public sealed class SolutionCommandTests
         Assert.AreEqual(1, exitCode);
         StringAssert.Contains(harness.Error.ToString(), "error solution.file.notFound", StringComparison.Ordinal);
     }
+
+    private const string Ribbon =
+        "<RibbonDiffXml><CustomActions><HideCustomAction HideActionId=\"acme.hide\" Location=\"Mscrm.Form.account.Delete\" /></CustomActions>"
+        + "<Templates /><CommandDefinitions /><RuleDefinitions /><LocLabels /></RibbonDiffXml>";
+
+    [TestMethod]
+    public async Task Ribbon_ShowsTheTableRibbon_AsTextOrJson()
+    {
+        using var harness = new CliHarness();
+        var path = Write(harness, "sol/Entities/Account/RibbonDiff.xml", Ribbon);
+        var folder = Path.Combine(harness.Directory, "sol");
+
+        Assert.AreEqual(0, await harness.RunAsync("solution", "ribbon", folder, "--table", "account"));
+        StringAssert.StartsWith(harness.Out.ToString(), "<RibbonDiffXml>", StringComparison.Ordinal);
+        harness.Out.GetStringBuilder().Clear();
+        Assert.AreEqual(0, await harness.RunAsync("solution", "ribbon", folder, "--table", "account", "--json"));
+
+        var json = System.Text.Json.JsonElement.Parse(harness.Out.ToString());
+        Assert.AreEqual(path, json.GetProperty("path").GetString());
+        Assert.AreEqual(1, json.GetProperty("summary").GetProperty("hideCustomActions").GetInt32());
+        Assert.IsFalse(json.GetProperty("changed").GetBoolean());
+    }
+
+    [TestMethod]
+    public async Task Ribbon_Set_ChecksThenWritesTheFile()
+    {
+        using var harness = new CliHarness();
+        var path = Write(harness, "sol/Entities/account/RibbonDiff.xml", Ribbon);
+        var file = Write(harness, "new.xml", Ribbon.Replace("<LocLabels />", "<LocLabels></LocLabels>", StringComparison.Ordinal));
+        var folder = Path.Combine(harness.Directory, "sol");
+
+        Assert.AreEqual(1, await harness.RunAsync("solution", "ribbon", folder, "--table", "account", "--set", file, "--check"));
+        Assert.AreEqual("would change " + path + "\n", Lines(harness.Out));
+        Assert.AreEqual(Ribbon, File.ReadAllText(path));
+        harness.Out.GetStringBuilder().Clear();
+
+        Assert.AreEqual(0, await harness.RunAsync("solution", "ribbon", folder, "--table", "account", "--set", file));
+        Assert.AreEqual("wrote " + path + "\n", Lines(harness.Out));
+        StringAssert.Contains(File.ReadAllText(path), "acme.hide", StringComparison.Ordinal);
+        Assert.AreNotEqual(Ribbon, File.ReadAllText(path));
+        harness.Out.GetStringBuilder().Clear();
+
+        Assert.AreEqual(0, await harness.RunAsync("solution", "ribbon", folder, "--table", "account", "--set", file, "--check"));
+        Assert.AreEqual(string.Empty, harness.Out.ToString());
+    }
+
+    [TestMethod]
+    [DataRow("missing.xml", "error solution.file.notFound")]
+    [DataRow("bad.xml", "error customizing.ribbon.xmlInvalid")]
+    [DataRow(null, "error customizing.repository.tableNotFound")]
+    public async Task Ribbon_Failures_AreReported(string? file, string error)
+    {
+        using var harness = new CliHarness();
+        Write(harness, "bad.xml", "<RibbonDiffXml>");
+        Directory.CreateDirectory(Path.Combine(harness.Directory, "sol"));
+        var args = file is null
+            ? new[] { "solution", "ribbon", Path.Combine(harness.Directory, "sol"), "--table", "account" }
+            : ["solution", "ribbon", Path.Combine(harness.Directory, "sol"), "--table", "account", "--set", Path.Combine(harness.Directory, file)];
+
+        Assert.AreEqual(1, await harness.RunAsync(args));
+        StringAssert.Contains(harness.Error.ToString(), error, StringComparison.Ordinal);
+    }
 }

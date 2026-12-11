@@ -1,0 +1,18 @@
+Description:
+  Show the ribbon of a table in an unpacked solution, or check a RibbonDiffXml file and write it there.
+
+Usage:
+  dvt solution ribbon <folder> [options]
+
+Arguments:
+  <folder>  The unpacked solution folder.
+
+Options:
+  --table <table> (REQUIRED)  The table logical name.
+  --set <set>                 A RibbonDiffXml file to check and write into the folder.
+  --check                     Report only; exit code 1 when a file would change.
+  -?, -h, --help              Show help and usage information
+  --json                      Write machine-readable JSON instead of text.
+  --verbose                   Write diagnostics to standard error.
+  --no-color                  Do not use colors.
+

@@ -165,6 +165,11 @@ internal sealed class OrganizationWebApiClient : IOrganizationServiceAsync2, IOr
             MessageHandler<ImportSolutionAsyncResponse>.Action("ImportSolutionAsync"),
             MessageHandler<PublishXmlResponse>.Action("PublishXml"),
             MessageHandler<PublishAllXmlResponse>.Action("PublishAllXml"),
+            new RetrieveAttributeHandler(),
+            new UpdateAttributeHandler(),
+            CustomizationMessages.UpdateOptionValue(),
+            CustomizationMessages.RetrieveProvisionedLanguages(),
+            CustomizationMessages.RetrieveEntityRibbon(),
         ];
     }
 }

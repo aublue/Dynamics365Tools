@@ -15,6 +15,7 @@ Commands:
   version <folder>     Set or bump the solution version in Other/Solution.xml.
   mapping <out-file>   Write the pack mapping file for built plug-in assemblies and web resources.
   normalize-zip <zip>  Make a solution zip byte-reproducible.
+  ribbon <folder>      Show the ribbon of a table in an unpacked solution, or check a RibbonDiffXml file and write it there.
   export <solution>    Check the build, export a developer solution from Dev, unpack, normalize and update the repository folder.
   deploy <source>      Pack a developer solution with the build outputs and import it into Dev, holding the deployment lock; with --environment-url, import a managed zip from a pipeline.
 

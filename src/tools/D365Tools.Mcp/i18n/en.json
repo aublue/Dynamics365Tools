@@ -9,6 +9,12 @@
       "invalid": "The confirmation token is invalid or belongs to other arguments, another tool or another session; call the tool again without a token for a new preview.",
       "used": "The confirmation token was already used; call the tool again without a token for a new preview."
     },
+    "customizing": {
+      "devOnly": "Customizing tools change Dev environments only; this profile is of type {type}.",
+      "languageNotProvisioned": "The language {language} is not provisioned in the environment (provisioned: {languages}).",
+      "nextStep": "The change exists in Dev only: export the developer solution to the repository (dvt solution export) so that it is not lost.",
+      "responseTooLarge": "The response would have {length} characters, more than the response budget of {budget}; raise --response-budget."
+    },
     "dataverse": {
       "accessDenied": "The signed-in user lacks the privilege for this operation.",
       "failed": "Dataverse rejected the request (fault code {code}).",

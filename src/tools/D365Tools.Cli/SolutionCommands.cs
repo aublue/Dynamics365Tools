@@ -2,11 +2,14 @@
 
 using System;
 using System.CommandLine;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using D365Tools.Runtime.Errors;
 using D365Tools.Runtime.I18n;
 using D365Tools.Solutions;
+using D365Tools.Solutions.Customizing;
 
 namespace D365Tools.Cli;
 
@@ -24,6 +27,8 @@ internal sealed class SolutionCommands
     private readonly Option<string> _solutionFolder = new("--solution-folder") { Description = "The unpacked solution folder.", Required = true };
     private readonly Option<string[]> _plugins = new("--plugin-assembly") { Description = "A built plug-in assembly as name=path; repeatable." };
     private readonly Option<string?> _webResources = new("--webresources") { Description = "The web resource build output folder with registration-summary.json." };
+    private readonly Option<string> _table = new("--table") { Description = "The table logical name.", Required = true };
+    private readonly Option<string?> _ribbonFile = new("--set") { Description = "A RibbonDiffXml file to check and write into the folder." };
 
     /// <summary>Creates the commands.</summary>
     /// <param name="runner">Binds the handlers.</param>
@@ -42,6 +47,7 @@ internal sealed class SolutionCommands
             Build("version", "Set or bump the solution version in Other/Solution.xml.", Version, [_folder], [_set, _bump]),
             Build("mapping", "Write the pack mapping file for built plug-in assemblies and web resources.", Mapping, [_outFile], [_solutionFolder, _plugins, _webResources]),
             Build("normalize-zip", "Make a solution zip byte-reproducible.", NormalizeZip, [_zip], [_check]),
+            Build("ribbon", "Show the ribbon of a table in an unpacked solution, or check a RibbonDiffXml file and write it there.", Ribbon, [_folder], [_table, _ribbonFile, _check]),
         };
 
     private Command Build(string name, string description, Func<CommandContext, Task<int>> handler, Argument[] arguments, Option[] options)
@@ -112,8 +118,41 @@ internal sealed class SolutionCommands
         return Task.FromResult(check && changed ? ExitCodes.Failure : ExitCodes.Success);
     }
 
+    private Task<int> Ribbon(CommandContext context)
+    {
+        var folder = context.Result.GetValue(_folder)!;
+        var table = context.Result.GetValue(_table)!;
+        var file = context.Result.GetValue(_ribbonFile);
+        if (file is null)
+        {
+            var current = RepositoryRibbon.Read(folder, table);
+            context.Output.Result(new RibbonDocument(RepositoryRibbon.PathOf(folder, table), current.Summary, Changed: false, CheckOnly: true), writer => writer.WriteLine(current.ToXml()));
+            return Task.FromResult(ExitCodes.Success);
+        }
+
+        if (!File.Exists(file))
+        {
+            throw new D365Exception(SolutionErrorKeys.FileNotFound, new TranslationArgument("path", file));
+        }
+
+        var ribbon = RibbonDiff.Parse(File.ReadAllText(file, Encoding.UTF8));
+        var check = context.Result.GetValue(_check);
+        var written = RepositoryRibbon.Write(folder, table, ribbon, check);
+        context.Output.Result(
+            new RibbonDocument(written.Path, ribbon.Summary, written.Changed, check),
+            written.Changed ? writer => writer.WriteLine((check ? "would change " : "wrote ") + written.Path) : null);
+        return Task.FromResult(check && written.Changed ? ExitCodes.Failure : ExitCodes.Success);
+    }
+
     private static D365Exception Usage(string reason) => new(CliKeys.UsageInvalid, new TranslationArgument("reason", reason));
 }
+
+/// <summary>Result of <c>solution ribbon --json</c>.</summary>
+/// <param name="Path">The ribbon file in the solution folder.</param>
+/// <param name="Summary">What the ribbon contains.</param>
+/// <param name="Changed">Whether the file was or would be changed.</param>
+/// <param name="CheckOnly">Whether nothing was written.</param>
+internal sealed record RibbonDocument(string Path, RibbonSummary Summary, bool Changed, bool CheckOnly);
 
 /// <summary>Result of <c>solution normalize --json</c>.</summary>
 /// <param name="FilesChecked">The number of XML files looked at.</param>

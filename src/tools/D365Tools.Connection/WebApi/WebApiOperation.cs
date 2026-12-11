@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Text.Json.Nodes;
 
@@ -13,6 +14,9 @@ namespace D365Tools.Connection.WebApi;
 /// <param name="IfMatch">The <c>If-Match</c> header value, or <see langword="null"/>.</param>
 internal sealed record WebApiOperation(HttpMethod Method, string Path, JsonNode? Body = null, string? IfMatch = null)
 {
+    /// <summary>Gets further request headers (for example <c>MSCRM.MergeLabels</c>); only sent outside of batches.</summary>
+    public IReadOnlyList<KeyValuePair<string, string>> Headers { get; init; } = [];
+
     /// <summary>The <c>If-Match</c> value that makes <c>PATCH</c> an update only (no upsert).</summary>
     public const string AnyVersion = "*";
 }

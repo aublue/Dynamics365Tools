@@ -285,6 +285,6 @@ public sealed class RetrieveMultipleToolTests
         // The reader seam exposes no write operation; this documents the contract for read tools.
         var methods = typeof(D365Tools.Mcp.Tools.IDataverseReader).GetMethods().Select(method => method.Name).ToArray();
 
-        CollectionAssert.AreEquivalent(new[] { "get_Roundtrips", "RetrieveAsync", "RetrieveMultipleAsync", "WhoAmIAsync", "RetrieveMetadataChangesAsync", "RetrieveEntityAsync", "RetrieveOptionSetAsync" }, methods);
+        CollectionAssert.AreEquivalent(new[] { "get_Roundtrips", "RetrieveAsync", "RetrieveMultipleAsync", "WhoAmIAsync", "RetrieveMetadataChangesAsync", "RetrieveEntityAsync", "RetrieveOptionSetAsync", "ExecuteReadAsync" }, methods);
     }
 }

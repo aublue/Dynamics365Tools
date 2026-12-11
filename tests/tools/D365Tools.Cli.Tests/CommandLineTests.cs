@@ -35,6 +35,7 @@ public sealed class CommandLineTests
     [DataRow("solution-version", new[] { "solution", "version" })]
     [DataRow("solution-mapping", new[] { "solution", "mapping" })]
     [DataRow("solution-normalize-zip", new[] { "solution", "normalize-zip" })]
+    [DataRow("solution-ribbon", new[] { "solution", "ribbon" })]
     [DataRow("new", new[] { "new" })]
     [DataRow("new-plugin", new[] { "new", "plugin" })]
     [DataRow("new-custom-api", new[] { "new", "custom-api" })]

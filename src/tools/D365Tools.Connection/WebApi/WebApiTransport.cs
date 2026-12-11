@@ -67,6 +67,11 @@ internal sealed class WebApiTransport : IDisposable
             request.Headers.TryAddWithoutValidation("If-Match", ifMatch);
         }
 
+        foreach (var (name, value) in operation.Headers)
+        {
+            request.Headers.TryAddWithoutValidation(name, value);
+        }
+
         if (operation.Body is { } body)
         {
             request.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Crm.Sdk.Messages;
@@ -34,6 +35,13 @@ internal interface IDataverseReader
 
     /// <summary>Retrieves a global choice.</summary>
     Task<OrganizationResponse> RetrieveOptionSetAsync(RetrieveOptionSetRequest request, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Runs one of the read-only customization requests (<see cref="OrganizationServiceReader.ReadRequests"/>):
+    /// column metadata, provisioned languages, the merged ribbon of a table or an unmanaged solution export.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The request is not on the read list.</exception>
+    Task<OrganizationResponse> ExecuteReadAsync(OrganizationRequest request, CancellationToken cancellationToken);
 }
 
 /// <summary>The single-record write operations; only write tools get them, and only after confirmation.</summary>
@@ -53,6 +61,9 @@ internal interface IDataverseWriter
 
     /// <summary>Removes links between records.</summary>
     Task DisassociateAsync(string table, Guid id, Relationship relationship, EntityReferenceCollection related, CancellationToken cancellationToken);
+
+    /// <summary>Sends a customization request (label update, solution import, publish).</summary>
+    Task<OrganizationResponse> ExecuteAsync(OrganizationRequest request, CancellationToken cancellationToken);
 }
 
 /// <summary>Counts roundtrips of reads and writes; one instance per tool call.</summary>
@@ -66,7 +77,19 @@ internal sealed class OrganizationServiceReader : IDataverseReader, IDataverseWr
         _service = service ?? throw new ArgumentNullException(nameof(service));
     }
 
+    /// <summary>The requests <see cref="ExecuteReadAsync"/> accepts; none of them changes the environment.</summary>
+    public static readonly IReadOnlySet<string> ReadRequests = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "RetrieveAttribute", "RetrieveProvisionedLanguages", "RetrieveEntityRibbon", "ExportSolution",
+    };
+
     public int Roundtrips => _roundtrips;
+
+    public Task<OrganizationResponse> ExecuteReadAsync(OrganizationRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return ReadRequests.Contains(request.RequestName) ? ExecuteAsync(request, cancellationToken) : throw new InvalidOperationException(request.RequestName);
+    }
 
     public Task<Entity> RetrieveAsync(string table, Guid id, ColumnSet columns, CancellationToken cancellationToken)
     {
@@ -127,7 +150,7 @@ internal sealed class OrganizationServiceReader : IDataverseReader, IDataverseWr
         return _service.DisassociateAsync(table, id, relationship, related, cancellationToken);
     }
 
-    private Task<OrganizationResponse> ExecuteAsync(OrganizationRequest request, CancellationToken cancellationToken)
+    public Task<OrganizationResponse> ExecuteAsync(OrganizationRequest request, CancellationToken cancellationToken)
     {
         Interlocked.Increment(ref _roundtrips);
         return _service.ExecuteAsync(request, cancellationToken);

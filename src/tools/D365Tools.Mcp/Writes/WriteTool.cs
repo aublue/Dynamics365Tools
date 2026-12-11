@@ -20,13 +20,13 @@ namespace D365Tools.Mcp.Writes;
 
 /// <summary>A checked write, ready to be previewed or executed.</summary>
 /// <param name="Operation">The operation name.</param>
-/// <param name="Table">The table.</param>
+/// <param name="Table">The table; null for a change of a global choice (its name is in <paramref name="Details"/>).</param>
 /// <param name="Id">The record id, when the record exists already.</param>
 /// <param name="Details">Operation-specific preview fields (values, relationship ...).</param>
-/// <param name="Execute">Sends the write; returns the id of the written record.</param>
+/// <param name="Execute">Sends the write; returns the id of the written record, or <see cref="Guid.Empty"/> for customizations.</param>
 internal sealed record WritePlan(
     string Operation,
-    string Table,
+    string? Table,
     Guid? Id,
     JsonObject Details,
     Func<IDataverseWriter, CancellationToken, Task<Guid>> Execute)
@@ -39,6 +39,9 @@ internal sealed record WritePlan(
 
     /// <summary>Gets the primary name of the affected record, when it was read for the preview.</summary>
     public string? Name { get; init; }
+
+    /// <summary>Gets fields added to the result of an executed write (for example the published components).</summary>
+    public JsonObject? Outcome { get; init; }
 }
 
 /// <summary>
@@ -59,9 +62,21 @@ internal abstract class WriteTool : IMcpTool
     /// <summary>The confirmation method recorded for elicitation confirmations.</summary>
     public const string ByElicitation = "elicitation";
 
+    /// <summary>The detail that names the global choice of a plan without table.</summary>
+    public const string ChoiceTargetField = "optionSet";
+
     protected WriteTool(string name)
+        : this(name, Toolset.Data, devOnly: false)
     {
-        Descriptor = ToolDescriptor.Load(name, Toolset.Data, isWrite: true);
+    }
+
+    /// <summary>Creates a write tool of another toolset.</summary>
+    /// <param name="name">The tool name.</param>
+    /// <param name="toolset">The toolset.</param>
+    /// <param name="devOnly">The tool changes customizations and may only run against Dev profiles.</param>
+    protected WriteTool(string name, Toolset toolset, bool devOnly)
+    {
+        Descriptor = ToolDescriptor.Load(name, toolset, isWrite: true) with { DevOnly = devOnly };
     }
 
     public ToolDescriptor Descriptor { get; }
@@ -71,6 +86,11 @@ internal abstract class WriteTool : IMcpTool
         ArgumentNullException.ThrowIfNull(arguments);
         ArgumentNullException.ThrowIfNull(context);
         var write = EnsureWritable(context);
+        if (Descriptor.DevOnly && !ToolEnablement.IsDev(context.Capabilities))
+        {
+            throw new D365Exception(McpErrorKeys.CustomizingDevOnly, new TranslationArgument("type", context.Capabilities.EnvironmentType.ToString()));
+        }
+
         var scope = new ConfirmationScope(Descriptor.Name, arguments.Fingerprint(TokenArgument), write.Session.Id);
         if (arguments.OptionalString(TokenArgument) is { } token)
         {
@@ -163,20 +183,26 @@ internal abstract class WriteTool : IMcpTool
         write.Session.RateLimiter.Acquire();
         write.Audit.Stage = WriteAudit.Execute;
         var id = await plan.Execute(write.Writer, cancellationToken);
-        write.Audit.Id = id;
-        var payload = new JsonObject
+        var payload = new JsonObject { ["status"] = "executed", ["operation"] = plan.Operation };
+        Add(payload, plan.Table, plan.Details);
+        if (id != Guid.Empty)
         {
-            ["status"] = "executed",
-            ["operation"] = plan.Operation,
-            ["table"] = plan.Table,
-            ["id"] = id.ToString(),
-        };
+            write.Audit.Id = id;
+            payload["id"] = id.ToString();
+        }
+
+        foreach (var (key, value) in plan.Outcome ?? [])
+        {
+            payload[key] = value?.DeepClone();
+        }
+
         return new ToolResult(payload, plan.Table);
     }
 
     private static JsonObject Preview(WritePlan plan, ToolContext context, WriteSession session)
     {
-        var preview = new JsonObject { ["operation"] = plan.Operation, ["table"] = plan.Table };
+        var preview = new JsonObject { ["operation"] = plan.Operation };
+        Add(preview, plan.Table, plan.Details);
         if (plan.Id is { } id)
         {
             preview["id"] = id.ToString();
@@ -198,11 +224,24 @@ internal abstract class WriteTool : IMcpTool
         return preview;
     }
 
+    // The target is the table, or the global choice of a choice-only customization.
+    private static void Add(JsonObject payload, string? table, JsonObject details)
+    {
+        if (table is not null)
+        {
+            payload["table"] = table;
+        }
+        else
+        {
+            payload[ChoiceTargetField] = details[ChoiceTargetField]?.DeepClone();
+        }
+    }
+
     private static string Message(WritePlan plan, ToolContext context, WriteSession session, JsonObject preview) =>
         EnglishMessages.Default.Text(
             McpTextKeys.ConfirmWrite,
             new TranslationArgument("operation", plan.Operation),
-            new TranslationArgument("table", plan.Table),
+            new TranslationArgument("table", plan.Table ?? (string?)plan.Details[ChoiceTargetField]),
             new TranslationArgument("environment", session.Environment),
             new TranslationArgument("profile", context.ProfileName),
             new TranslationArgument("preview", McpJson.Text(preview)));

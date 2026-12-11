@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using D365Tools.Connection.Dataverse;
+using D365Tools.Connection.Profiles;
 using D365Tools.Mcp.Configuration;
 using D365Tools.Mcp.Tools;
 
@@ -28,7 +29,7 @@ internal static class ToolEnablement
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(capabilities);
         var offered = settings.Toolsets.Contains(tool.Toolset) || (tool.AlsoIn is { } other && settings.Toolsets.Contains(other));
-        return offered && (!tool.IsWrite || MayWrite(settings, capabilities));
+        return offered && (!tool.IsWrite || MayWrite(settings, capabilities)) && (!tool.DevOnly || IsDev(capabilities));
     }
 
     /// <summary>Returns whether the settings and the session allow writes at all.</summary>
@@ -41,6 +42,11 @@ internal static class ToolEnablement
         ArgumentNullException.ThrowIfNull(capabilities);
         return settings.AllowWrite && capabilities.CanWrite && (!capabilities.IsProduction || settings.AllowProductionWrite);
     }
+
+    /// <summary>Returns whether the session's environment is a Dev environment (customizing writes are Dev only).</summary>
+    /// <param name="capabilities">What the session may do.</param>
+    /// <returns><see langword="true"/> for Dev.</returns>
+    public static bool IsDev(ConnectionCapabilities capabilities) => capabilities.EnvironmentType == EnvironmentType.Dev;
 
     /// <summary>Filters tools to the enabled ones, keyed by name.</summary>
     /// <param name="tools">All tools.</param>

@@ -1,0 +1,24 @@
+{
+  "customizing": {
+    "option": {
+      "unknown": "The choice {choice} has no option with the value {value}."
+    },
+    "repository": {
+      "tableNotFound": "The solution folder {path} has no ribbon file Entities/<table>/RibbonDiff.xml for the table {table}."
+    },
+    "ribbon": {
+      "commandUnknown": "The ribbon uses the command {command}, which is defined neither in the ribbon diff nor in the table's ribbon.",
+      "duplicateId": "The ribbon defines the id {id} more than once.",
+      "elementMissing": "The ribbon diff lacks the required element {element}.",
+      "labelUnknown": "The ribbon refers to the localized label {label}, which LocLabels does not define.",
+      "rootInvalid": "The ribbon diff must have the root element RibbonDiffXml, not {element}.",
+      "ruleUnknown": "The ribbon uses the rule {rule}, which is defined neither in the ribbon diff nor in the table's ribbon.",
+      "webResourceUnknown": "The ribbon refers to the web resource {name}, which does not exist.",
+      "xmlInvalid": "The ribbon XML is not well-formed: {reason}"
+    },
+    "solution": {
+      "componentMissing": "The component {component} is not part of the solution {solution}.",
+      "zipInvalid": "The exported solution is unreadable or lacks the part {part}."
+    }
+  }
+}

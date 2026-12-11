@@ -1,0 +1,95 @@
+{
+  "name": "set_labels",
+  "title": "Change localized labels of a Dataverse column or choice in Dev",
+  "description": "Changes the display name and description of a column and the labels and descriptions of its options, per language code (for example {\"1031\": \"Größe\"}); languages must be provisioned, other languages keep their texts. For a column that uses a global choice, or with optionSet, option changes apply to the global choice and every column using it. Two steps like the other write tools (elicitation or preview plus confirmationToken). Publishes the table or choice. Dev profiles only. Afterwards export the developer solution to the repository.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "type": "string",
+        "description": "Logical name of the table."
+      },
+      "column": {
+        "type": "string",
+        "description": "Logical name of the column."
+      },
+      "optionSet": {
+        "type": "string",
+        "description": "Alternative to table and column: name of a global choice (options only)."
+      },
+      "displayName": {
+        "type": "object",
+        "minProperties": 1,
+        "propertyNames": {
+          "pattern": "^[0-9]+$"
+        },
+        "additionalProperties": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "New display names by language code."
+      },
+      "description": {
+        "type": "object",
+        "minProperties": 1,
+        "propertyNames": {
+          "pattern": "^[0-9]+$"
+        },
+        "additionalProperties": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "New descriptions by language code."
+      },
+      "options": {
+        "type": "array",
+        "minItems": 1,
+        "description": "Option changes.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "integer",
+              "description": "The option value."
+            },
+            "label": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "pattern": "^[0-9]+$"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "New labels by language code."
+            },
+            "description": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "pattern": "^[0-9]+$"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "New descriptions by language code."
+            }
+          },
+          "required": ["value"],
+          "additionalProperties": false
+        }
+      },
+      "solution": {
+        "type": "string",
+        "description": "Optional unmanaged solution the changed column or choice is added to."
+      },
+      "confirmationToken": {
+        "type": "string",
+        "description": "Token from the preview; only after the user approved the change."
+      }
+    },
+    "additionalProperties": false
+  }
+}

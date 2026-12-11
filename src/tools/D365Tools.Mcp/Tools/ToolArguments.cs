@@ -91,6 +91,9 @@ internal sealed class ToolArguments
         return Convert.ToHexString(SHA256.HashData(buffer.ToArray()));
     }
 
+    /// <summary>The raw value of an argument, or null when it is absent or JSON null.</summary>
+    public JsonElement? Optional(string name) => Find(name);
+
     /// <summary>An optional array of objects; empty when absent.</summary>
     public IReadOnlyList<JsonElement> OptionalObjects(string name) =>
         Find(name) is { } value
