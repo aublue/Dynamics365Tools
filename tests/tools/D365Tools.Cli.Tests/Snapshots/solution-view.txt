@@ -1,0 +1,17 @@
+Description:
+  List and check the system views of a table in an unpacked solution, or show one view.
+
+Usage:
+  dvt solution view <folder> [options]
+
+Arguments:
+  <folder>  The unpacked solution folder.
+
+Options:
+  --table <table> (REQUIRED)  The table logical name.
+  --view <view>               The id or name of one view to show.
+  -?, -h, --help              Show help and usage information
+  --json                      Write machine-readable JSON instead of text.
+  --verbose                   Write diagnostics to standard error.
+  --no-color                  Do not use colors.
+

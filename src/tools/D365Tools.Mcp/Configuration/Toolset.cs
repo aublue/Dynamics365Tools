@@ -15,8 +15,8 @@ public enum Toolset
     Dev,
 
     /// <summary>
-    /// Customizing of the Dev environment: table ribbons, localized labels of columns and choices, and external values
-    /// of options. The writing tools need write access and are only offered for Dev profiles.
+    /// Customizing of the Dev environment: table ribbons, localized labels of columns and choices, external values
+    /// of options and system views. The writing tools need write access and are only offered for Dev profiles.
     /// </summary>
     Customizing,
 }

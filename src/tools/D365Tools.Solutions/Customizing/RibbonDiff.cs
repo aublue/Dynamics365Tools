@@ -114,9 +114,10 @@ public sealed class RibbonDiff
 
     /// <summary>Reads well-formed XML without DTD processing.</summary>
     /// <param name="xml">The text.</param>
+    /// <param name="error">The error key for malformed XML; by default <see cref="CustomizingErrorKeys.RibbonXmlInvalid"/>.</param>
     /// <returns>The root element.</returns>
-    /// <exception cref="D365Exception"><see cref="CustomizingErrorKeys.RibbonXmlInvalid"/>.</exception>
-    internal static XElement Load(string xml)
+    /// <exception cref="D365Exception">The XML is malformed.</exception>
+    internal static XElement Load(string xml, TranslationKey? error = null)
     {
         try
         {
@@ -126,7 +127,7 @@ public sealed class RibbonDiff
         }
         catch (XmlException exception)
         {
-            throw new D365Exception(CustomizingErrorKeys.RibbonXmlInvalid, new TranslationArgument("reason", exception.Message));
+            throw new D365Exception(error ?? CustomizingErrorKeys.RibbonXmlInvalid, new TranslationArgument("reason", exception.Message));
         }
     }
 

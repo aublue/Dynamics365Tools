@@ -68,5 +68,6 @@ Status values: Proposed (depends on a spike or review), Accepted, Superseded.
 | 0052   | [Registration check source generator](0052-registration-check-source-generator.md)                                                        | Accepted           |
 | 0053   | [On-premises Dynamics 365 with Windows authentication over the Web API](0053-on-premises-windows-authentication-over-web-api.md)          | Accepted           |
 | 0054   | [MCP customizing tools: ribbon, labels and external values](0054-mcp-customizing-tools.md)                                                | Accepted           |
+| 0055   | [MCP tools for system views](0055-mcp-view-tools.md)                                                                                      | Accepted           |
 | Number | Title                                                                                                                                     | Status             |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------------- | --------           |

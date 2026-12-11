@@ -170,6 +170,9 @@ internal sealed class OrganizationWebApiClient : IOrganizationServiceAsync2, IOr
             CustomizationMessages.UpdateOptionValue(),
             CustomizationMessages.RetrieveProvisionedLanguages(),
             CustomizationMessages.RetrieveEntityRibbon(),
+            new RetrieveLocLabelsHandler(),
+            new SetLocLabelsHandler(),
+            MessageHandler<AddSolutionComponentResponse>.Action("AddSolutionComponent"),
         ];
     }
 }

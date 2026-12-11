@@ -95,6 +95,7 @@ public static class DataverseMcpServer
         new CreateTool(), new UpdateTool(), new DeleteTool(), RelationshipTool.Associate(), RelationshipTool.Disassociate(),
         new ListSolutionsTool(), new PluginTraceTailTool(),
         new DescribeLabelsTool(), new RibbonExportTool(), new RibbonImportTool(), new SetLabelsTool(), new SetExternalValuesTool(),
+        new ListViewsTool(), new DescribeViewTool(), new CreateViewTool(), new UpdateViewTool(), new DeleteViewTool(), new SetDefaultViewTool(),
     ];
 
     private static string Version() =>

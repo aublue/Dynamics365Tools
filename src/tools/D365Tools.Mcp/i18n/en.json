@@ -13,7 +13,17 @@
       "devOnly": "Customizing tools change Dev environments only; this profile is of type {type}.",
       "languageNotProvisioned": "The language {language} is not provisioned in the environment (provisioned: {languages}).",
       "nextStep": "The change exists in Dev only: export the developer solution to the repository (dvt solution export) so that it is not lost.",
-      "responseTooLarge": "The response would have {length} characters, more than the response budget of {budget}; raise --response-budget."
+      "responseTooLarge": "The response would have {length} characters, more than the response budget of {budget}; raise --response-budget.",
+      "view": {
+        "inactive": "The view {view} is inactive and cannot be the default view.",
+        "isDefault": "The view {view} is the default view; make another view the default first (set_default_view).",
+        "managed": "The view {view} comes from a managed solution and cannot be deleted here.",
+        "notCustomizable": "The view {view} is not customizable.",
+        "notPublic": "The view {view} is a {queryType} view; only public views can be deleted or made the default view.",
+        "otherTable": "The view {view} belongs to the table {table}; a copy stays on the table of its source.",
+        "sourceAmbiguous": "Give either fetchXml/layoutXml or structured changes (columns, sort, filter, links), not both.",
+        "systemRequired": "The view {view} is required by the system and cannot be deleted."
+      }
     },
     "dataverse": {
       "accessDenied": "The signed-in user lacks the privilege for this operation.",

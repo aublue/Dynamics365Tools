@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 using System;
+using System.Collections.Generic;
 using System.CommandLine;
 using System.IO;
 using System.Linq;
@@ -29,6 +30,7 @@ internal sealed class SolutionCommands
     private readonly Option<string?> _webResources = new("--webresources") { Description = "The web resource build output folder with registration-summary.json." };
     private readonly Option<string> _table = new("--table") { Description = "The table logical name.", Required = true };
     private readonly Option<string?> _ribbonFile = new("--set") { Description = "A RibbonDiffXml file to check and write into the folder." };
+    private readonly Option<string?> _view = new("--view") { Description = "The id or name of one view to show." };
 
     /// <summary>Creates the commands.</summary>
     /// <param name="runner">Binds the handlers.</param>
@@ -48,6 +50,7 @@ internal sealed class SolutionCommands
             Build("mapping", "Write the pack mapping file for built plug-in assemblies and web resources.", Mapping, [_outFile], [_solutionFolder, _plugins, _webResources]),
             Build("normalize-zip", "Make a solution zip byte-reproducible.", NormalizeZip, [_zip], [_check]),
             Build("ribbon", "Show the ribbon of a table in an unpacked solution, or check a RibbonDiffXml file and write it there.", Ribbon, [_folder], [_table, _ribbonFile, _check]),
+            Build("view", "List and check the system views of a table in an unpacked solution, or show one view.", View, [_folder], [_table, _view]),
         };
 
     private Command Build(string name, string description, Func<CommandContext, Task<int>> handler, Argument[] arguments, Option[] options)
@@ -144,8 +147,64 @@ internal sealed class SolutionCommands
         return Task.FromResult(check && written.Changed ? ExitCodes.Failure : ExitCodes.Success);
     }
 
+    private Task<int> View(CommandContext context)
+    {
+        var table = context.Result.GetValue(_table)!;
+        var views = RepositoryViews.Read(context.Result.GetValue(_folder)!, table);
+        if (context.Result.GetValue(_view) is { } name)
+        {
+            var view = RepositoryViews.Find(views, name);
+            ViewChecks.Check(view.Query, table, view.QueryType, schema: null);
+            var document = new ViewDocument(view.Path, Entry(view, null), view.Query.Layout, view.Query.Shape(), view.Query.FetchXml, view.Query.LayoutXml);
+            context.Output.Result(document, writer => writer.WriteLine(view.Query.FetchXml + Environment.NewLine + view.Query.LayoutXml));
+            return Task.FromResult(ExitCodes.Success);
+        }
+
+        var entries = views.Select(view => Entry(view, Problem(context, view, table))).ToList();
+        context.Output.Result(new ViewListDocument(entries), writer => entries.ForEach(entry => writer.WriteLine(entry.Id + " " + entry.QueryType + " " + entry.Name + (entry.Problem is null ? string.Empty : " - " + entry.Problem))));
+        return Task.FromResult(entries.Any(entry => entry.Problem is not null) ? ExitCodes.Failure : ExitCodes.Success);
+    }
+
+    private static ViewEntry Entry(RepositoryView view, string? problem) =>
+        new(view.Id, view.Names.Values.FirstOrDefault() ?? string.Empty, ViewQueryTypes.Name(view.QueryType), view.IsDefault, view.Names, problem);
+
+    private static string? Problem(CommandContext context, RepositoryView view, string table)
+    {
+        try
+        {
+            ViewChecks.Check(view.Query, table, view.QueryType, schema: null);
+            return null;
+        }
+        catch (D365Exception exception)
+        {
+            return context.Output.Text(exception.Error);
+        }
+    }
+
     private static D365Exception Usage(string reason) => new(CliKeys.UsageInvalid, new TranslationArgument("reason", reason));
 }
+
+/// <summary>A view in the result of <c>solution view --json</c>.</summary>
+/// <param name="Id">The view id.</param>
+/// <param name="Name">The name in the first language.</param>
+/// <param name="QueryType">The query type name.</param>
+/// <param name="IsDefault">Whether it is the default view of its type.</param>
+/// <param name="Names">The names by language code.</param>
+/// <param name="Problem">The first problem the check found, or null.</param>
+internal sealed record ViewEntry(Guid Id, string Name, string QueryType, bool IsDefault, IReadOnlyDictionary<int, string> Names, string? Problem);
+
+/// <summary>Result of <c>solution view --json</c> without <c>--view</c>.</summary>
+/// <param name="Views">The views.</param>
+internal sealed record ViewListDocument(IReadOnlyList<ViewEntry> Views);
+
+/// <summary>Result of <c>solution view --view … --json</c>.</summary>
+/// <param name="Path">The view file.</param>
+/// <param name="View">The summary.</param>
+/// <param name="Layout">The grid settings.</param>
+/// <param name="Content">The columns, sort, filter and links.</param>
+/// <param name="FetchXml">The FetchXML.</param>
+/// <param name="LayoutXml">The layout XML.</param>
+internal sealed record ViewDocument(string Path, ViewEntry View, ViewLayout Layout, ViewShape Content, string FetchXml, string LayoutXml);
 
 /// <summary>Result of <c>solution ribbon --json</c>.</summary>
 /// <param name="Path">The ribbon file in the solution folder.</param>

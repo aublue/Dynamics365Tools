@@ -1,0 +1,17 @@
+{
+  "name": "describe_view",
+  "title": "Describe a Dataverse system view",
+  "description": "Returns one system view as a structured model: grid settings (object type code, jump column, row id), columns with widths in display order, sort orders, the filter with nested filters and operators, linked tables with their aliases and filters, name and description per language code, plus the raw fetchXml and layoutXml. The structured sections have the same shape as the arguments of update_view.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "view": {
+        "type": "string",
+        "description": "Id of the system view (savedquery), from list_views.",
+        "format": "uuid"
+      }
+    },
+    "required": ["view"],
+    "additionalProperties": false
+  }
+}

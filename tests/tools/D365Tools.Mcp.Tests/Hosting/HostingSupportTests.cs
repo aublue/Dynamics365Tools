@@ -181,6 +181,7 @@ public sealed class HostingSupportTests
         {
             "retrieve", "retrieve_multiple", "whoami", "create", "update", "delete", "associate", "disassociate", "list_solutions",
             "plugin_trace_tail", "describe_labels", "ribbon_export", "ribbon_import", "set_labels", "set_external_values",
+            "list_views", "describe_view", "create_view", "update_view", "delete_view", "set_default_view",
         })
         {
             using var stream = typeof(EnglishMessages).Assembly.GetManifestResourceStream("D365Tools.Mcp.Tools.Definitions." + name + ".json")!;

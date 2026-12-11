@@ -38,7 +38,7 @@ internal interface IDataverseReader
 
     /// <summary>
     /// Runs one of the read-only customization requests (<see cref="OrganizationServiceReader.ReadRequests"/>):
-    /// column metadata, provisioned languages, the merged ribbon of a table or an unmanaged solution export.
+    /// column metadata, provisioned languages, the merged ribbon of a table, an unmanaged solution export or the labels of a record column (view names).
     /// </summary>
     /// <exception cref="InvalidOperationException">The request is not on the read list.</exception>
     Task<OrganizationResponse> ExecuteReadAsync(OrganizationRequest request, CancellationToken cancellationToken);
@@ -80,7 +80,7 @@ internal sealed class OrganizationServiceReader : IDataverseReader, IDataverseWr
     /// <summary>The requests <see cref="ExecuteReadAsync"/> accepts; none of them changes the environment.</summary>
     public static readonly IReadOnlySet<string> ReadRequests = new HashSet<string>(StringComparer.Ordinal)
     {
-        "RetrieveAttribute", "RetrieveProvisionedLanguages", "RetrieveEntityRibbon", "ExportSolution",
+        "RetrieveAttribute", "RetrieveProvisionedLanguages", "RetrieveEntityRibbon", "ExportSolution", "RetrieveLocLabels",
     };
 
     public int Roundtrips => _roundtrips;

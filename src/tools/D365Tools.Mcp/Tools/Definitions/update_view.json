@@ -1,0 +1,229 @@
+{
+  "name": "update_view",
+  "title": "Change a system view of a Dataverse table in Dev",
+  "description": "Changes a system view in the Dev environment: each given section (columns, sort, filter, links) replaces the current one, others stay; or raw fetchXml/layoutXml; name and description per language; isDefault. The preview lists every changed section with current and new content. Get the current content with describe_view first. Structured sections or raw XML, not both; the result is checked: layout columns must be fetched (linked columns as alias.column), columns must exist and be valid for read and grid, the grid object type code, jump column and row id must fit the table, operators need the right number of values, and only the quick find view has the quick find filter. Two steps like the other write tools (elicitation or preview plus confirmationToken). Adds the view to the developer solution and publishes the table. Dev profiles only. Afterwards export the developer solution to the repository (dvt solution export).",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "view": {
+        "type": "string",
+        "description": "Id of the system view (savedquery), from list_views.",
+        "format": "uuid"
+      },
+      "solution": {
+        "type": "string",
+        "description": "Unique name of the unmanaged developer solution the view is added to."
+      },
+      "name": {
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "pattern": "^[0-9]+$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "description": "New name: one text (user language), or texts by language code; other languages keep theirs."
+      },
+      "description": {
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "pattern": "^[0-9]+$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "description": "New description: one text, or texts by language code."
+      },
+      "columns": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Column, or alias.column for a linked table."
+                },
+                "width": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Width in pixels, default 150."
+                }
+              },
+              "required": ["name"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "description": "The grid columns in display order; replaces all columns (add, remove, reorder and widths in one list). The fetched attributes follow."
+      },
+      "sort": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "description": "Column of the view's table."
+            },
+            "descending": {
+              "type": "boolean"
+            }
+          },
+          "required": ["column"],
+          "additionalProperties": false
+        },
+        "description": "Replaces the sort orders."
+      },
+      "filter": {
+        "$ref": "#/$defs/filter",
+        "description": "Replaces the filter of the view's table; an object without conditions and filters removes it."
+      },
+      "links": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/link"
+        },
+        "description": "Replaces the linked tables (link-entity)."
+      },
+      "fetchXml": {
+        "type": "string",
+        "description": "Instead of the structured sections: the complete new FetchXML (the layout stays unless layoutXml is given)."
+      },
+      "layoutXml": {
+        "type": "string",
+        "description": "Instead of the structured sections: the complete new layout XML (the FetchXML stays unless fetchXml is given)."
+      },
+      "isDefault": {
+        "type": "boolean",
+        "enum": [true],
+        "description": "Make this public view the default view; the former default is cleared."
+      },
+      "confirmationToken": {
+        "type": "string",
+        "description": "Token from the preview; only after the user approved the change."
+      }
+    },
+    "required": ["view", "solution"],
+    "additionalProperties": false,
+    "$defs": {
+      "condition": {
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": "string",
+            "description": "Column of the filtered table; in the top filter also alias.column for a linked table."
+          },
+          "operator": {
+            "type": "string",
+            "description": "FetchXML operator, default eq (eq, ne, gt, ge, lt, le, like, not-like, begins-with, in, not-in, between, null, not-null, eq-userid, today, last-x-days, this-month ...)."
+          },
+          "value": {
+            "type": ["string", "number", "boolean"],
+            "description": "The value of a single-value operator."
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": ["string", "number", "boolean"]
+            },
+            "description": "The values of in, not-in, between and similar operators."
+          }
+        },
+        "required": ["column"],
+        "additionalProperties": false
+      },
+      "filter": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["and", "or"],
+            "description": "How conditions and nested filters combine; default and."
+          },
+          "quickFind": {
+            "type": "boolean",
+            "description": "The quick find filter (isquickfindfields); only in the quick find view, whose conditions all search for the value {0}."
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/condition"
+            }
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/filter"
+            },
+            "description": "Nested filters."
+          }
+        },
+        "additionalProperties": false
+      },
+      "link": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "description": "Alias used by columns (alias.column) and conditions."
+          },
+          "table": {
+            "type": "string",
+            "description": "Logical name of the linked table."
+          },
+          "from": {
+            "type": "string",
+            "description": "Column of the linked table (usually its primary key)."
+          },
+          "to": {
+            "type": "string",
+            "description": "Column of the parent table (usually the lookup)."
+          },
+          "linkType": {
+            "type": "string",
+            "enum": ["outer", "inner"],
+            "description": "Default outer."
+          },
+          "filter": {
+            "$ref": "#/$defs/filter"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/link"
+            }
+          }
+        },
+        "required": ["alias", "table", "from", "to"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

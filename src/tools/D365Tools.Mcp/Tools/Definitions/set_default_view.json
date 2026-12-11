@@ -1,0 +1,25 @@
+{
+  "name": "set_default_view",
+  "title": "Make a public view the default view of a Dataverse table in Dev",
+  "description": "Makes an active public view the default view of its table in the Dev environment and clears the former default; both views are added to the developer solution. Two steps like the other write tools (elicitation or preview plus confirmationToken). Publishes the table. Dev profiles only. Afterwards export the developer solution to the repository (dvt solution export).",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "view": {
+        "type": "string",
+        "description": "Id of the system view (savedquery), from list_views.",
+        "format": "uuid"
+      },
+      "solution": {
+        "type": "string",
+        "description": "Unique name of the unmanaged developer solution the view is added to."
+      },
+      "confirmationToken": {
+        "type": "string",
+        "description": "Token from the preview; only after the user approved the change."
+      }
+    },
+    "required": ["view", "solution"],
+    "additionalProperties": false
+  }
+}

@@ -27,8 +27,8 @@ work against such servers from Linux, without changing the tools themselves.
   tools send): Create, Retrieve, RetrieveMultiple (QueryExpression, QueryByAttribute and FetchXML, all as FetchXML),
   Update, Delete (with optimistic concurrency via `If-Match`), Associate, Disassociate, SetState, ExecuteMultiple,
   ExecuteTransaction, WhoAmI, RetrieveVersion, RetrieveEntity, RetrieveAllEntities, RetrieveOptionSet,
-  RetrieveMetadataChanges, ExportSolution, ImportSolution, ImportSolutionAsync, PublishXml and PublishAllXml (ADR 0054
-  adds the customizing requests). Any
+  RetrieveMetadataChanges, ExportSolution, ImportSolution, ImportSolutionAsync, PublishXml and PublishAllXml (ADRs 0054
+  and 0055 add the customizing requests). Any
   other request fails with `connection.webApi.requestUnsupported` naming it (for example `StageAndUpgradeAsync`,
   which 9.1 does not offer as a Web API action).
 - **Mapping.** Entities map to JSON with a per-connection metadata cache (entity set, primary id, column types,

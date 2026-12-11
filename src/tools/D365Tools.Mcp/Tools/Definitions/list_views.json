@@ -1,0 +1,39 @@
+{
+  "name": "list_views",
+  "title": "List the system views of a Dataverse table",
+  "description": "Lists the system views (savedquery) of a table: id, name, query type (public, advancedFind, associated, quickFind, lookup ...), default and quick find flags, state, and whether a view is managed, customizable and deletable. Use describe_view for the content of one view.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "type": "string",
+        "description": "Logical name of the table."
+      },
+      "queryType": {
+        "type": "string",
+        "enum": [
+          "public",
+          "advancedFind",
+          "associated",
+          "quickFind",
+          "reporting",
+          "offlineFilters",
+          "lookup",
+          "appointmentBook",
+          "outlookFilters",
+          "addressBookFilters",
+          "mainWithoutSubject",
+          "other",
+          "interactiveWorkflow",
+          "offlineTemplate",
+          "customDefined",
+          "exportFieldTranslations",
+          "outlookTemplate"
+        ],
+        "description": "Only views of this query type."
+      }
+    },
+    "required": ["table"],
+    "additionalProperties": false
+  }
+}

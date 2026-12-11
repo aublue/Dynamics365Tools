@@ -4,7 +4,9 @@
       "unknown": "The choice {choice} has no option with the value {value}."
     },
     "repository": {
-      "tableNotFound": "The solution folder {path} has no ribbon file Entities/<table>/RibbonDiff.xml for the table {table}."
+      "tableNotFound": "The solution folder {path} has no ribbon file Entities/<table>/RibbonDiff.xml for the table {table}.",
+      "viewNotFound": "The table has no view with the id or name {view} in the solution folder.",
+      "viewsNotFound": "The solution folder {path} has no view folder Entities/<table>/SavedQueries for the table {table}."
     },
     "ribbon": {
       "commandUnknown": "The ribbon uses the command {command}, which is defined neither in the ribbon diff nor in the table's ribbon.",
@@ -19,6 +21,28 @@
     "solution": {
       "componentMissing": "The component {component} is not part of the solution {solution}.",
       "zipInvalid": "The exported solution is unreadable or lacks the part {part}."
+    },
+    "view": {
+      "aliasUnknown": "No linked table of the view has the alias {alias}.",
+      "columnDuplicate": "The layout shows the column {column} more than once.",
+      "columnNotFetched": "The layout column {column} is not fetched by the FetchXML; columns of linked tables are written as alias.column and need an attribute in their link-entity.",
+      "columnNotForGrid": "The column {column} of the table {table} cannot be shown in a view's grid.",
+      "columnNotReadable": "The column {column} of the table {table} cannot be used in queries.",
+      "columnUnknown": "The view uses the column {column}, which the table {table} does not have.",
+      "columnWidthInvalid": "The layout column {column} needs a positive width in pixels.",
+      "fetchInvalid": "The FetchXML of a view needs a fetch root element with exactly one entity element that has a name.",
+      "jumpMismatch": "The layout jump column is {value}; it must be the primary name column {expected}.",
+      "layoutInvalid": "The layout XML of a view needs a grid root element with a row element.",
+      "objectTypeMismatch": "The layout grid has the object type code {value}; the view's table has {expected}.",
+      "operatorUnknown": "The condition operator {operator} is not a FetchXML operator views can use.",
+      "operatorValues": "The condition on {column} has the wrong number of values for the operator {operator}.",
+      "quickFindMissing": "A quick find view needs exactly one filter with isquickfindfields=\"1\" whose conditions all search for {placeholder}, and no search condition elsewhere.",
+      "quickFindNotAllowed": "Only the quick find view may have a filter with isquickfindfields or conditions with the search value {placeholder}.",
+      "rowIdMismatch": "The layout row id is {value}; it must be the primary key {expected}.",
+      "rowIdNotFetched": "The layout row id {column} must be an attribute of the view's table in the FetchXML.",
+      "tableMismatch": "The FetchXML queries the table {table}, but the view belongs to the table {expected}.",
+      "tableUnknown": "The view uses the table {table}, which does not exist.",
+      "xmlInvalid": "The view XML is not well-formed: {reason}"
     }
   }
 }

@@ -1,0 +1,21 @@
+{
+  "name": "delete_view",
+  "title": "Delete a custom public view of a Dataverse table in Dev",
+  "description": "Deletes a public view in the Dev environment. Refuses other query types, managed views, the default view (use set_default_view first) and views the system requires. Two steps like the other write tools (elicitation or preview plus confirmationToken). Publishes the table. Dev profiles only. Afterwards export the developer solution to the repository (dvt solution export).",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "view": {
+        "type": "string",
+        "description": "Id of the system view (savedquery), from list_views.",
+        "format": "uuid"
+      },
+      "confirmationToken": {
+        "type": "string",
+        "description": "Token from the preview; only after the user approved the change."
+      }
+    },
+    "required": ["view"],
+    "additionalProperties": false
+  }
+}

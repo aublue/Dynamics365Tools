@@ -229,6 +229,29 @@ and reminds to bring the change into the repository with `dvt solution export`.
 - `set_external_values` sets or (with `""`) clears external values of several options at once, for local and global
   choices. Dataverse 9.1 has no message for this, so the tool imports the choice through the solution.
 
+System views (ADR 0055) are in the same toolset:
+
+| Tool               | Input                                                                                                                                     | Roundtrips                                    |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `list_views`       | `table`, `queryType`                                                                                                                      | 2                                             |
+| `describe_view`    | `view`                                                                                                                                    | 3                                             |
+| `create_view`      | `table`, `solution`, `name`, `description`, `copyFrom`, `columns`, `sort`, `filter`, `links` **or** `fetchXml` + `layoutXml`, `isDefault` | preview 1-4; write 3-6                        |
+| `update_view`      | `view`, `solution`, `name`, `description`, `columns`, `sort`, `filter`, `links` **or** `fetchXml`/`layoutXml`, `isDefault`                | preview 2-5; write 2-6                        |
+| `delete_view`      | `view`                                                                                                                                    | preview 1; write 2                            |
+| `set_default_view` | `view`, `solution`                                                                                                                        | preview 2; write 3, plus 2 per former default |
+
+- `describe_view` returns the grid settings, the columns with widths, sort, filter (nested, with FetchXML operators),
+  linked tables with aliases, name and description per language, and the raw `fetchXml` and `layoutXml`. The
+  structured sections have the shape of the `update_view` arguments: each given section replaces the current one.
+- Every write checks the result before the preview: grid columns are fetched (linked columns as `alias.column`), the
+  columns exist and are valid for read and for grids, the grid's type code, jump column and row id fit the table,
+  operators get the right number of values, and only the quick find view has the quick find filter with `{0}`.
+- `create_view` creates public views only; `delete_view` refuses other query types, managed views, the default view
+  and views the system requires. `set_default_view` (or `isDefault`) clears the former default explicitly.
+- Changed and created views are added to the developer solution with `AddSolutionComponent`; the table is published.
+- `dvt solution view <folder> --table <name> [--view <id or name>]` lists and checks the views of a table in an
+  unpacked solution offline (structure only, no metadata), or shows one view.
+
 ## Metadata
 
 Metadata comes from the environment (live) or from a snapshot folder (`--metadata-snapshot`, the format of the

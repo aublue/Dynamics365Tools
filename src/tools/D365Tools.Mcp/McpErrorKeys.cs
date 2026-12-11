@@ -153,6 +153,30 @@ public static class McpErrorKeys
     /// <summary>A label names a language that is not provisioned. Placeholders: <c>{language}</c>, <c>{languages}</c>.</summary>
     public static readonly TranslationKey CustomizingLanguageNotProvisioned = new("mcp.customizing.languageNotProvisioned");
 
+    /// <summary>Raw XML and structured changes were mixed.</summary>
+    public static readonly TranslationKey ViewSourceAmbiguous = new("mcp.customizing.view.sourceAmbiguous");
+
+    /// <summary>The view cannot be customized. Placeholder: <c>{view}</c>.</summary>
+    public static readonly TranslationKey ViewNotCustomizable = new("mcp.customizing.view.notCustomizable");
+
+    /// <summary>The operation needs a public view. Placeholders: <c>{view}</c>, <c>{queryType}</c>.</summary>
+    public static readonly TranslationKey ViewNotPublic = new("mcp.customizing.view.notPublic");
+
+    /// <summary>A managed view cannot be deleted. Placeholder: <c>{view}</c>.</summary>
+    public static readonly TranslationKey ViewManaged = new("mcp.customizing.view.managed");
+
+    /// <summary>The default view cannot be deleted. Placeholder: <c>{view}</c>.</summary>
+    public static readonly TranslationKey ViewIsDefault = new("mcp.customizing.view.isDefault");
+
+    /// <summary>A system-required view cannot be deleted. Placeholder: <c>{view}</c>.</summary>
+    public static readonly TranslationKey ViewSystemRequired = new("mcp.customizing.view.systemRequired");
+
+    /// <summary>An inactive view cannot be the default. Placeholder: <c>{view}</c>.</summary>
+    public static readonly TranslationKey ViewInactive = new("mcp.customizing.view.inactive");
+
+    /// <summary>The view belongs to another table. Placeholders: <c>{view}</c>, <c>{table}</c>.</summary>
+    public static readonly TranslationKey ViewOtherTable = new("mcp.customizing.view.otherTable");
+
     /// <summary>An unexpected error inside the server.</summary>
     public static readonly TranslationKey Unexpected = new("mcp.server.unexpected");
 }

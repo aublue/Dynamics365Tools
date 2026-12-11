@@ -45,4 +45,70 @@ public static class CustomizingErrorKeys
 
     /// <summary>The unpacked solution has no ribbon for the table. Placeholders: <c>{table}</c>, <c>{path}</c>.</summary>
     public static readonly TranslationKey RepositoryTableNotFound = new("customizing.repository.tableNotFound");
+
+    /// <summary>The view XML is not well-formed. Placeholder: <c>{reason}</c>.</summary>
+    public static readonly TranslationKey ViewXmlInvalid = new("customizing.view.xmlInvalid");
+
+    /// <summary>The FetchXML lacks a <c>fetch</c> root with exactly one named <c>entity</c>.</summary>
+    public static readonly TranslationKey ViewFetchInvalid = new("customizing.view.fetchInvalid");
+
+    /// <summary>The layout XML lacks a <c>grid</c> root with a <c>row</c>.</summary>
+    public static readonly TranslationKey ViewLayoutInvalid = new("customizing.view.layoutInvalid");
+
+    /// <summary>The FetchXML queries another table. Placeholders: <c>{table}</c>, <c>{expected}</c>.</summary>
+    public static readonly TranslationKey ViewTableMismatch = new("customizing.view.tableMismatch");
+
+    /// <summary>The row id is not a fetched attribute. Placeholder: <c>{column}</c>.</summary>
+    public static readonly TranslationKey ViewRowIdNotFetched = new("customizing.view.rowIdNotFetched");
+
+    /// <summary>A grid column is listed twice. Placeholder: <c>{column}</c>.</summary>
+    public static readonly TranslationKey ViewColumnDuplicate = new("customizing.view.columnDuplicate");
+
+    /// <summary>A grid column has no positive width. Placeholder: <c>{column}</c>.</summary>
+    public static readonly TranslationKey ViewColumnWidthInvalid = new("customizing.view.columnWidthInvalid");
+
+    /// <summary>A grid column is not fetched. Placeholder: <c>{column}</c>.</summary>
+    public static readonly TranslationKey ViewColumnNotFetched = new("customizing.view.columnNotFetched");
+
+    /// <summary>An alias names no link-entity. Placeholder: <c>{alias}</c>.</summary>
+    public static readonly TranslationKey ViewAliasUnknown = new("customizing.view.aliasUnknown");
+
+    /// <summary>A condition operator is unknown. Placeholder: <c>{operator}</c>.</summary>
+    public static readonly TranslationKey ViewOperatorUnknown = new("customizing.view.operatorUnknown");
+
+    /// <summary>A condition has the wrong number of values. Placeholders: <c>{operator}</c>, <c>{column}</c>.</summary>
+    public static readonly TranslationKey ViewOperatorValues = new("customizing.view.operatorValues");
+
+    /// <summary>A quick find view lacks its search filter. Placeholder: <c>{placeholder}</c>.</summary>
+    public static readonly TranslationKey ViewQuickFindMissing = new("customizing.view.quickFindMissing");
+
+    /// <summary>A view other than quick find searches. Placeholder: <c>{placeholder}</c>.</summary>
+    public static readonly TranslationKey ViewQuickFindNotAllowed = new("customizing.view.quickFindNotAllowed");
+
+    /// <summary>A table of the view does not exist. Placeholder: <c>{table}</c>.</summary>
+    public static readonly TranslationKey ViewTableUnknown = new("customizing.view.tableUnknown");
+
+    /// <summary>The grid object is not the table's type code. Placeholders: <c>{value}</c>, <c>{expected}</c>.</summary>
+    public static readonly TranslationKey ViewObjectTypeMismatch = new("customizing.view.objectTypeMismatch");
+
+    /// <summary>The row id is not the primary key. Placeholders: <c>{value}</c>, <c>{expected}</c>.</summary>
+    public static readonly TranslationKey ViewRowIdMismatch = new("customizing.view.rowIdMismatch");
+
+    /// <summary>The jump column is not the primary name. Placeholders: <c>{value}</c>, <c>{expected}</c>.</summary>
+    public static readonly TranslationKey ViewJumpMismatch = new("customizing.view.jumpMismatch");
+
+    /// <summary>A column does not exist. Placeholders: <c>{table}</c>, <c>{column}</c>.</summary>
+    public static readonly TranslationKey ViewColumnUnknown = new("customizing.view.columnUnknown");
+
+    /// <summary>A column cannot be queried. Placeholders: <c>{table}</c>, <c>{column}</c>.</summary>
+    public static readonly TranslationKey ViewColumnNotReadable = new("customizing.view.columnNotReadable");
+
+    /// <summary>A column cannot be shown in a grid. Placeholders: <c>{table}</c>, <c>{column}</c>.</summary>
+    public static readonly TranslationKey ViewColumnNotForGrid = new("customizing.view.columnNotForGrid");
+
+    /// <summary>The unpacked solution has no views for the table. Placeholders: <c>{table}</c>, <c>{path}</c>.</summary>
+    public static readonly TranslationKey RepositoryViewsNotFound = new("customizing.repository.viewsNotFound");
+
+    /// <summary>No view has the id or name. Placeholder: <c>{view}</c>.</summary>
+    public static readonly TranslationKey RepositoryViewNotFound = new("customizing.repository.viewNotFound");
 }

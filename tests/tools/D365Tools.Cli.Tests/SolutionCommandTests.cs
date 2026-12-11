@@ -304,4 +304,87 @@ public sealed class SolutionCommandTests
         Assert.AreEqual(1, await harness.RunAsync(args));
         StringAssert.Contains(harness.Error.ToString(), error, StringComparison.Ordinal);
     }
+
+    private const string ActiveView =
+        """
+        <savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+          <savedquery>
+            <isquickfindquery>0</isquickfindquery>
+            <isdefault>1</isdefault>
+            <savedqueryid>{2757a6a2-6b2b-4ff5-914c-7c99e2f4b3b4}</savedqueryid>
+            <layoutxml>
+              <grid name="resultset" jump="acme_name" select="1" icon="1" preview="1">
+                <row name="result" id="acme_thingid"><cell name="acme_name" width="300" /></row>
+              </grid>
+            </layoutxml>
+            <querytype>0</querytype>
+            <fetchxml>
+              <fetch version="1.0" mapping="logical">
+                <entity name="acme_thing"><attribute name="acme_thingid" /><attribute name="acme_name" /></entity>
+              </fetch>
+            </fetchxml>
+            <LocalizedNames><LocalizedName description="Active things" languagecode="1033" /></LocalizedNames>
+          </savedquery>
+        </savedqueries>
+        """;
+
+    [TestMethod]
+    public async Task View_ListsAndChecksTheViews_FailingOnAProblem()
+    {
+        using var harness = new CliHarness();
+        Write(harness, "sol/Entities/acme_Thing/SavedQueries/{2757a6a2-6b2b-4ff5-914c-7c99e2f4b3b4}.xml", ActiveView);
+        var folder = Path.Combine(harness.Directory, "sol");
+
+        Assert.AreEqual(0, await harness.RunAsync("solution", "view", folder, "--table", "acme_thing"));
+        Assert.AreEqual("2757a6a2-6b2b-4ff5-914c-7c99e2f4b3b4 public Active things\n", Lines(harness.Out));
+        harness.Out.GetStringBuilder().Clear();
+
+        Write(harness, "sol/Entities/acme_Thing/SavedQueries/{b}.xml", ActiveView.Replace("2757a6a2", "1757a6a2", StringComparison.Ordinal).Replace("width=\"300\"", "width=\"0\"", StringComparison.Ordinal));
+        Assert.AreEqual(1, await harness.RunAsync("solution", "view", folder, "--table", "acme_thing", "--json"));
+        var views = System.Text.Json.JsonElement.Parse(harness.Out.ToString()).GetProperty("views");
+        Assert.AreEqual(2, views.GetArrayLength());
+        Assert.IsFalse(views[0].TryGetProperty("problem", out _));
+        Assert.AreEqual("The layout column acme_name needs a positive width in pixels.", views[1].GetProperty("problem").GetString());
+        harness.Out.GetStringBuilder().Clear();
+
+        Write(harness, "sol/Entities/acme_Thing/SavedQueries/{b}.xml", ActiveView.Replace("2757a6a2", "1757a6a2", StringComparison.Ordinal).Replace("width=\"300\"", "width=\"0\"", StringComparison.Ordinal)
+            .Replace("<LocalizedNames><LocalizedName description=\"Active things\" languagecode=\"1033\" /></LocalizedNames>", string.Empty, StringComparison.Ordinal));
+        Assert.AreEqual(1, await harness.RunAsync("solution", "view", folder, "--table", "acme_thing"));
+        Assert.AreEqual(
+            "2757a6a2-6b2b-4ff5-914c-7c99e2f4b3b4 public Active things\n1757a6a2-6b2b-4ff5-914c-7c99e2f4b3b4 public  - The layout column acme_name needs a positive width in pixels.\n",
+            Lines(harness.Out));
+    }
+
+    [TestMethod]
+    public async Task View_ShowsOneViewByName_AsTextOrJson()
+    {
+        using var harness = new CliHarness();
+        var path = Write(harness, "sol/Entities/acme_thing/SavedQueries/a.xml", ActiveView);
+        var folder = Path.Combine(harness.Directory, "sol");
+
+        Assert.AreEqual(0, await harness.RunAsync("solution", "view", folder, "--table", "acme_thing", "--view", "active things"));
+        StringAssert.StartsWith(harness.Out.ToString(), "<fetch version=\"1.0\"", StringComparison.Ordinal);
+        harness.Out.GetStringBuilder().Clear();
+
+        Assert.AreEqual(0, await harness.RunAsync("solution", "view", folder, "--table", "acme_thing", "--view", "2757a6a2-6b2b-4ff5-914c-7c99e2f4b3b4", "--json"));
+        var json = System.Text.Json.JsonElement.Parse(harness.Out.ToString());
+        Assert.AreEqual(path, json.GetProperty("path").GetString());
+        Assert.AreEqual("acme_thingid", json.GetProperty("layout").GetProperty("rowId").GetString());
+        Assert.AreEqual(300, json.GetProperty("content").GetProperty("columns")[0].GetProperty("width").GetInt32());
+        Assert.IsTrue(json.GetProperty("view").GetProperty("isDefault").GetBoolean());
+    }
+
+    [TestMethod]
+    [DataRow("acme_thing", "nope", "error customizing.repository.viewNotFound")]
+    [DataRow("acme_other", null, "error customizing.repository.viewsNotFound")]
+    [DataRow("acme_thing", "Broken", "error customizing.view.tableMismatch")]
+    public async Task View_Failures_AreReported(string table, string? view, string error)
+    {
+        using var harness = new CliHarness();
+        Write(harness, "sol/Entities/acme_thing/SavedQueries/a.xml", ActiveView.Replace("Active things", "Broken", StringComparison.Ordinal).Replace("<entity name=\"acme_thing\">", "<entity name=\"acme_other\">", StringComparison.Ordinal));
+        string[] args = ["solution", "view", Path.Combine(harness.Directory, "sol"), "--table", table];
+
+        Assert.AreEqual(1, await harness.RunAsync(view is null ? args : [.. args, "--view", view]));
+        StringAssert.Contains(harness.Error.ToString(), error, StringComparison.Ordinal);
+    }
 }

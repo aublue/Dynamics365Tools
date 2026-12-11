@@ -161,4 +161,103 @@ public sealed class CustomizationHandlerTests : IDisposable
         StringAssert.Contains(put.Body, "\"DisplayName\":{\"LocalizedLabels\":[{\"Label\":\"keep\"");
         StringAssert.Contains(put.Body, "\"Description\":{\"LocalizedLabels\":[{\"Label\":\"d\",\"LanguageCode\":1033}]}");
     }
+
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public async Task RetrieveLocLabels_PassesTheRecordAsAlias_AndReadsTheLabel(bool unpublished)
+    {
+        var user = Guid.Parse("22222222-2222-2222-2222-222222222222");
+        _fake.Json(HttpMethod.Get, "RetrieveLocLabels(", """{"Label":{"LocalizedLabels":[{"Label":"Aktiv","LanguageCode":1031},{"Label":"Active","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Active","LanguageCode":1033}}}""");
+        using var client = _fake.Client();
+
+        var response = (RetrieveLocLabelsResponse)await client.ExecuteAsync(
+            new RetrieveLocLabelsRequest { EntityMoniker = new EntityReference("systemuser", user), AttributeName = "it's", IncludeUnpublished = unpublished },
+            TestContext.CancellationToken);
+
+        CollectionAssert.AreEqual(new[] { "1031=Aktiv", "1033=Active" }, response.Label.LocalizedLabels.Select(label => label.LanguageCode + "=" + label.Label).ToArray());
+        Assert.AreEqual(
+            FakeWebApi.Root + "RetrieveLocLabels(EntityMoniker=@p0,AttributeName=@p1,IncludeUnpublished=@p2)?@p0="
+            + "{'@odata.id':'systemusers(" + user + ")'}&@p1='it''s'&@p2=" + (unpublished ? "true" : "false"),
+            _fake.DataRequests.Single().Url);
+    }
+
+    [TestMethod]
+    public async Task RetrieveLocLabels_EmptyAnswer_HasNoLabel()
+    {
+        _fake.NoContent(HttpMethod.Get, "RetrieveLocLabels(");
+        using var client = _fake.Client();
+
+        var response = (RetrieveLocLabelsResponse)await client.ExecuteAsync(
+            new RetrieveLocLabelsRequest { EntityMoniker = new EntityReference("systemuser", Guid.Empty), AttributeName = "name" }, TestContext.CancellationToken);
+
+        Assert.IsNull(response.Label);
+    }
+
+    [TestMethod]
+    public async Task SetLocLabels_PostsTheRecordAndTheLabels()
+    {
+        var user = Guid.Parse("22222222-2222-2222-2222-222222222222");
+        _fake.NoContent(HttpMethod.Post, "SetLocLabels");
+        using var client = _fake.Client();
+
+        var response = await client.ExecuteAsync(
+            new SetLocLabelsRequest { EntityMoniker = new EntityReference("systemuser", user), AttributeName = "name", Labels = [new LocalizedLabel("Aktiv", 1031), new LocalizedLabel("Active", 1033)] },
+            TestContext.CancellationToken);
+
+        Assert.IsInstanceOfType<SetLocLabelsResponse>(response);
+        var request = _fake.DataRequests.Single();
+        Assert.AreEqual(("POST", FakeWebApi.Root + "SetLocLabels"), (request.Method, request.Url));
+        Assert.AreEqual(
+            "{\"EntityMoniker\":{\"@odata.id\":\"systemusers(" + user + ")\"},\"AttributeName\":\"name\",\"Labels\":[{\"Label\":\"Aktiv\",\"LanguageCode\":1031},{\"Label\":\"Active\",\"LanguageCode\":1033}]}",
+            JsonNode.Parse(request.Body)!.ToJsonString());
+    }
+
+    [TestMethod]
+    public async Task SetLocLabels_WithoutLabels_SendsAnEmptyList()
+    {
+        _fake.NoContent(HttpMethod.Post, "SetLocLabels");
+        using var client = _fake.Client();
+        var request = new OrganizationRequest("SetLocLabels") { ["EntityMoniker"] = new EntityReference("systemuser", Guid.Empty), ["AttributeName"] = "name" };
+
+        await client.ExecuteAsync(request, TestContext.CancellationToken);
+
+        Assert.AreEqual("[]", JsonNode.Parse(_fake.DataRequests.Single().Body)!["Labels"]!.ToJsonString());
+    }
+
+    [TestMethod]
+    public async Task AddSolutionComponent_PostsTheParameters_AndReadsTheId()
+    {
+        var id = Guid.Parse("33333333-3333-3333-3333-333333333333");
+        _fake.Json(HttpMethod.Post, "AddSolutionComponent", "{\"id\":\"" + id + "\"}");
+        using var client = _fake.Client();
+
+        var response = (AddSolutionComponentResponse)await client.ExecuteAsync(
+            new AddSolutionComponentRequest { ComponentId = id, ComponentType = 26, SolutionUniqueName = "Acme", AddRequiredComponents = false },
+            TestContext.CancellationToken);
+
+        Assert.AreEqual(id, response.id);
+        var body = JsonNode.Parse(_fake.DataRequests.Single().Body)!;
+        Assert.AreEqual((id.ToString(), 26, "Acme", false), ((string?)body["ComponentId"], (int?)body["ComponentType"], (string?)body["SolutionUniqueName"], (bool?)body["AddRequiredComponents"]));
+    }
+
+    [TestMethod]
+    public async Task Retrieve_ReadsManagedProperties()
+    {
+        _fake.Json(
+            HttpMethod.Get,
+            "accounts(",
+            """{"accountid":"11111111-1111-1111-1111-111111111111","iscustomizable":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"iscustomizableanddeletable"},"canbedeleted":{"Value":false,"ManagedPropertyLogicalName":"canbedeleted"},"other":{"Value":true}}""");
+        using var client = _fake.Client();
+
+        var row = await client.RetrieveAsync("account", Guid.Parse("11111111-1111-1111-1111-111111111111"), new Microsoft.Xrm.Sdk.Query.ColumnSet("iscustomizable"), TestContext.CancellationToken);
+
+        var customizable = row.GetAttributeValue<BooleanManagedProperty>("iscustomizable");
+        Assert.AreEqual((true, true), (customizable.Value, customizable.CanBeChanged));
+        var deletable = row.GetAttributeValue<BooleanManagedProperty>("canbedeleted");
+        Assert.AreEqual((false, false), (deletable.Value, deletable.CanBeChanged));
+        Assert.IsFalse(row.Contains("other"));
+        Assert.IsNull(D365Tools.Connection.WebApi.EntityJsonReader.ManagedProperty(JsonNode.Parse("""{"ManagedPropertyLogicalName":"x"}""")));
+        Assert.IsNull(D365Tools.Connection.WebApi.EntityJsonReader.ManagedProperty(JsonValue.Create(1)));
+    }
 }

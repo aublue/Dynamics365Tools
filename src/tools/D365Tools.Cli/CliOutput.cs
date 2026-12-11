@@ -2,6 +2,7 @@
 
 using System;
 using System.IO;
+using D365Tools.Runtime.Errors;
 using D365Tools.Runtime.I18n;
 
 namespace D365Tools.Cli;
@@ -52,6 +53,11 @@ internal sealed class CliOutput
     /// <returns>The text.</returns>
     public string Text(TranslationKey key, params TranslationArgument[] arguments) =>
         _translator.Translate(key, TranslationArguments.Create(arguments));
+
+    /// <summary>Translates an error, for example a problem listed in a result.</summary>
+    /// <param name="error">The error.</param>
+    /// <returns>The text.</returns>
+    public string Text(D365Error error) => _translator.Translate(error.Key, error.Arguments);
 
     /// <summary>Writes a diagnostic line to standard error when <c>--verbose</c> is set.</summary>
     /// <param name="key">The text key.</param>

@@ -57,10 +57,25 @@ internal static class EntityJsonReader
             {
                 ReadColumn(entity, row, key, value, table, linked);
             }
+            else if (ManagedProperty(node) is { } managed)
+            {
+                entity[key] = managed;
+            }
         }
 
         return entity;
     }
+
+    /// <summary>
+    /// A managed property (<c>iscustomizable</c>, <c>canbedeleted</c> ...), which the Web API writes as an object with
+    /// <c>Value</c>, <c>CanBeChanged</c> and <c>ManagedPropertyLogicalName</c>; null for any other value.
+    /// </summary>
+    /// <param name="node">The JSON value.</param>
+    /// <returns>The property, or null.</returns>
+    internal static BooleanManagedProperty? ManagedProperty(JsonNode? node) =>
+        node is JsonObject { } item && item.ContainsKey("ManagedPropertyLogicalName") && item["Value"] is JsonValue flag
+            ? new BooleanManagedProperty(flag.GetValue<bool>()) { CanBeChanged = (item["CanBeChanged"] as JsonValue)?.GetValue<bool>() ?? false }
+            : null;
 
     /// <summary>The row version of an ETag: <c>W/"1234"</c> becomes <c>1234</c>.</summary>
     /// <param name="node">The ETag.</param>
