@@ -105,7 +105,7 @@ internal static class MetadataMessages
     private static string Key(OrganizationRequest request, string nameParameter) =>
         RequestParameters.Get<string>(request, nameParameter) is { Length: > 0 } name
             ? nameParameter + "=" + ODataText.Quote(name)
-            : RequestParameters.Get<Guid>(request, "MetadataId").ToString("D");
+            : RequestParameters.Get<Guid>(request, "MetadataId").ToString();
 
     private static JsonObject Rename(JsonObject body, string from, string to)
     {
@@ -148,9 +148,11 @@ internal sealed class RetrieveEntityHandler : IRequestHandler
         var columns = (metadata.Attributes ?? []).ToDictionary(column => column.LogicalName, StringComparer.Ordinal);
         foreach (var item in results.SelectMany(Items))
         {
-            var column = columns.GetValueOrDefault((item["LogicalName"] as JsonValue)?.GetValue<string>() ?? string.Empty);
-            var property = column?.GetType().GetProperty("OptionSet");
-            property?.SetValue(column, SdkJsonReader.Read(item["OptionSet"], property.PropertyType));
+            if ((item["LogicalName"] as JsonValue)?.GetValue<string>() is { } name && columns.TryGetValue(name, out var column))
+            {
+                var property = column.GetType().GetProperty("OptionSet");
+                property?.SetValue(column, SdkJsonReader.Read(item["OptionSet"], property.PropertyType));
+            }
         }
     }
 

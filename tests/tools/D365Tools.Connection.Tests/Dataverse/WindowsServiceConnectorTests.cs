@@ -11,6 +11,7 @@ using D365Tools.Connection.Dataverse;
 using D365Tools.Connection.Profiles;
 using D365Tools.Connection.Secrets;
 using D365Tools.Connection.Tests.TestSupport;
+using D365Tools.Connection.WebApi;
 using D365Tools.Runtime.Errors;
 using Microsoft.Crm.Sdk.Messages;
 using Microsoft.PowerPlatform.Dataverse.Client;
@@ -49,6 +50,7 @@ public sealed class WindowsServiceConnectorTests
         Assert.AreEqual("DOMAIN", credential.Domain);
         Assert.AreEqual("secret", credential.Password);
         Assert.IsTrue(inner.PreAuthenticate);
+        Assert.AreEqual(TimeSpan.FromMinutes(10), ((OrganizationWebApiClient)service).Transport.Timeout);
         Assert.IsFalse(inner.AllowAutoRedirect);
         Assert.IsTrue(System.AppContext.TryGetSwitch(WindowsServiceConnector.ManagedNtlmSwitch, out var managed) && managed);
         Assert.AreEqual(AuthenticationKind.Windows, connector.Kind);
@@ -121,7 +123,7 @@ public sealed class WindowsServiceConnectorTests
     [DataRow("http://server", "http://server/api/data/v9.1/")]
     public void ApiRoot_AppendsTheApiPath(string url, string expected)
     {
-        Assert.AreEqual(new Uri(expected), WindowsServiceConnector.ApiRoot(new Uri(url)));
+        Assert.AreEqual(expected, WindowsServiceConnector.ApiRoot(new Uri(url)).AbsoluteUri);
     }
 
     [TestMethod]
@@ -135,6 +137,9 @@ public sealed class WindowsServiceConnectorTests
         Assert.AreEqual("p", domain.Password);
         Assert.AreEqual(string.Empty, upn.Domain);
         Assert.AreEqual("jane@contoso.local", upn.UserName);
+        var leading = WindowsServiceConnector.Credential(@"\jane", "p");
+        Assert.AreEqual(string.Empty, leading.Domain);
+        Assert.AreEqual("jane", leading.UserName);
     }
 
     [TestMethod]

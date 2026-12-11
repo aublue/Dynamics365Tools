@@ -26,6 +26,8 @@ internal static class SdkJsonReader
 {
     private const string TypeAnnotation = "@odata.type";
 
+    private const string CollectionInterface = "ICollection`1";
+
     private static readonly Dictionary<Type, Func<JsonValue, object>> Scalars = new()
     {
         [typeof(string)] = value => value.GetValue<string>(),
@@ -66,6 +68,7 @@ internal static class SdkJsonReader
                 : null;
         }
         catch (Exception exception) when (exception is FormatException or InvalidOperationException)
+        // Stryker disable once Block : an empty catch block also returns null, so both mutants behave the same.
         {
             return null;
         }
@@ -95,7 +98,7 @@ internal static class SdkJsonReader
 
     private static object? ReadCollection(JsonArray array, Type type)
     {
-        var element = type.GetInterfaces().FirstOrDefault(candidate => candidate.IsGenericType && candidate.GetGenericTypeDefinition() == typeof(ICollection<>))?.GetGenericArguments()[0];
+        var element = type.GetInterface(CollectionInterface)?.GetGenericArguments()[0];
         if (element is null || type.IsAbstract || type.IsInterface)
         {
             return null;
@@ -150,11 +153,17 @@ internal static class SdkJsonReader
             : RuntimeHelpers.GetUninitializedObject(type);
 
     // The most derived property wins when a type hides an inherited one.
-    private static Dictionary<string, PropertyInfo> Settable(Type type) =>
-        type.GetProperties(BindingFlags.Instance | BindingFlags.Public)
-            .Where(property => property.GetSetMethod(nonPublic: true) is not null && property.GetIndexParameters().Length == 0)
-            .GroupBy(property => property.Name, StringComparer.Ordinal)
-            .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+    // GetProperties lists the declaring type's properties before inherited ones.
+    private static Dictionary<string, PropertyInfo> Settable(Type type)
+    {
+        var properties = new Dictionary<string, PropertyInfo>(StringComparer.Ordinal);
+        foreach (var property in type.GetProperties(BindingFlags.Instance | BindingFlags.Public).Where(property => property.GetSetMethod(nonPublic: true) is not null))
+        {
+            properties.TryAdd(property.Name, property);
+        }
+
+        return properties;
+    }
 
     // The Web API writes the deleted metadata as parallel key and value lists.
     private static DeletedMetadataCollection ReadDeleted(JsonObject json)

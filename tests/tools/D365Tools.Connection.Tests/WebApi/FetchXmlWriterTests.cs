@@ -211,7 +211,7 @@ public sealed class FetchXmlWriterTests
         Assert.AreEqual(fetch, FetchQuery.From(new FetchExpression(fetch)).FetchXml);
         Assert.AreEqual("account", FetchQuery.From(new QueryExpression("account")).Table);
         Assert.AreEqual("lead", FetchQuery.From(new QueryByAttribute("lead")).Table);
-        Assert.AreEqual("null", Feature(() => FetchQuery.From(null!)));
+        Assert.AreEqual(nameof(QueryBase), Feature(() => FetchQuery.From(null!)));
     }
 
     [TestMethod]

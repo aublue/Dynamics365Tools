@@ -78,6 +78,7 @@ public sealed class WebApiTransportTests
 
     [TestMethod]
     [DataRow("http://server/org/api/data/v9.1/accounts(11111111-1111-1111-1111-111111111111)", "11111111-1111-1111-1111-111111111111")]
+    [DataRow("(11111111-1111-1111-1111-111111111111)", "11111111-1111-1111-1111-111111111111")]
     [DataRow("accounts(not-a-guid)", null)]
     [DataRow("no parenthesis", null)]
     [DataRow(null, null)]
@@ -159,6 +160,16 @@ public sealed class WebApiTransportTests
     }
 
     [TestMethod]
+    public void Batch_ReadEndingInHeaders_HasEmptyBody()
+    {
+        var part = WebApiBatch.Read("HTTP/1.1 204 No Content\nOData-EntityId: (x)").Single();
+
+        Assert.AreEqual(HttpStatusCode.NoContent, part.Status);
+        Assert.AreEqual("(x)", part.EntityId);
+        Assert.AreEqual(string.Empty, part.Body);
+    }
+
+    [TestMethod]
     public void Batch_ReadEndingWithoutBoundary_KeepsBody()
     {
         var parts = WebApiBatch.Read("HTTP/1.1 200 OK\nodata-entityid: (x)\n\n{\"a\":1}");
@@ -236,6 +247,7 @@ public sealed class WebApiTransportTests
         Assert.AreEqual(FakeWebApi.Root + "$batch", request.Url);
         Assert.AreEqual("multipart/mixed; boundary=batch_b1", request.Headers["Content-Type"]);
         StringAssert.Contains(request.Body, "GET " + FakeWebApi.Root + path + " HTTP/1.1");
+        Assert.IsFalse(request.Body.Contains("changeset", StringComparison.Ordinal));
         Assert.AreEqual(0, ((JsonArray)result.Body!["value"]!).Count);
     }
 
@@ -307,11 +319,18 @@ public sealed class WebApiTransportTests
     }
 
     [TestMethod]
-    public void Constructor_DefaultBatchIds_AreUnique()
+    public async Task Constructor_DefaultBatchIds_AreUnique()
     {
         using var fake = new FakeWebApi();
+        fake.Route(HttpMethod.Post, "$batch", _ => FakeWebApi.Response(HttpStatusCode.OK, "--b--", "multipart/mixed; boundary=b"));
         using var transport = new WebApiTransport(new HttpClient(fake), new Uri(FakeWebApi.Root));
 
+        await transport.SendBatchAsync([], atomic: false, TestContext.CancellationToken);
+        await transport.SendBatchAsync([], atomic: false, TestContext.CancellationToken);
+
         Assert.AreEqual(new Uri(FakeWebApi.Root), transport.ApiRoot);
+        var boundaries = fake.Requests.Select(request => request.Headers["Content-Type"]).ToArray();
+        StringAssert.Matches(boundaries[0], new System.Text.RegularExpressions.Regex("^multipart/mixed; boundary=batch_[0-9a-f]{32}$"));
+        Assert.AreNotEqual(boundaries[0], boundaries[1]);
     }
 }

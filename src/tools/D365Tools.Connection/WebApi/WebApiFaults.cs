@@ -62,6 +62,7 @@ internal static class WebApiFaults
             return JsonNode.Parse(body) as JsonObject;
         }
         catch (JsonException)
+        // Stryker disable once Block : an empty catch block also returns null, so both mutants behave the same.
         {
             return null;
         }

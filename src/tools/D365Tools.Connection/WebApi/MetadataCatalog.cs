@@ -48,9 +48,9 @@ internal sealed record TableShape(string Name, string EntitySet, string PrimaryI
     /// column (owner columns point to <c>owner</c>), else the column name.
     /// </summary>
     /// <param name="column">The lookup column.</param>
-    /// <param name="target">The target table.</param>
+    /// <param name="target">The target table, or null for the first navigation property of the column.</param>
     /// <returns>The navigation property.</returns>
-    public string NavigationProperty(string column, string target)
+    public string NavigationProperty(string column, string? target)
     {
         var links = Lookups.Where(link => string.Equals(link.Column, column, StringComparison.Ordinal)).ToList();
         var exact = links.FirstOrDefault(link => string.Equals(link.Target, target, StringComparison.Ordinal));

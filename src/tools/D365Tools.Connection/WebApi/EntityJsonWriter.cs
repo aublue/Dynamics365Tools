@@ -28,7 +28,7 @@ internal sealed class EntityJsonWriter
         [typeof(long)] = value => JsonValue.Create((long)value),
         [typeof(decimal)] = value => JsonValue.Create((decimal)value),
         [typeof(double)] = value => JsonValue.Create((double)value),
-        [typeof(Guid)] = value => JsonValue.Create(((Guid)value).ToString("D")),
+        [typeof(Guid)] = value => JsonValue.Create(((Guid)value).ToString()),
         [typeof(DateTime)] = value => JsonValue.Create(Utc((DateTime)value).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)),
         [typeof(byte[])] = value => JsonValue.Create(Convert.ToBase64String((byte[])value)),
         [typeof(OptionSetValue)] = value => JsonValue.Create(((OptionSetValue)value).Value),
@@ -68,7 +68,7 @@ internal sealed class EntityJsonWriter
             else if (value is null && table.Column(column) is { IsLookup: true })
             {
                 // Deleting the reference of any navigation property of the column clears it.
-                cleared.Add(table.NavigationProperty(column, string.Empty));
+                cleared.Add(table.NavigationProperty(column, null));
             }
             else
             {

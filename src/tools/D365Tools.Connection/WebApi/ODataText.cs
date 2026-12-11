@@ -16,5 +16,5 @@ internal static class ODataText
     /// <param name="entitySet">The entity set name.</param>
     /// <param name="id">The row id.</param>
     /// <returns>The path.</returns>
-    public static string Row(string entitySet, Guid id) => entitySet + "(" + id.ToString("D") + ")";
+    public static string Row(string entitySet, Guid id) => entitySet + "(" + id.ToString() + ")";
 }

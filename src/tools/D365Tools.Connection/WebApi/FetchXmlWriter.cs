@@ -93,7 +93,7 @@ internal static class FetchXmlWriter
     {
         DateTime date => EntityJsonWriter.Utc(date).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture),
         bool flag => flag ? "1" : "0",
-        EntityReference reference => reference.Id.ToString("D"),
+        EntityReference reference => reference.Id.ToString(),
         OptionSetValue option => option.Value.ToString(CultureInfo.InvariantCulture),
         Money money => money.Value.ToString(CultureInfo.InvariantCulture),
         Enum choice => Convert.ToInt32(choice, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture),

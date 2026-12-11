@@ -154,7 +154,7 @@ public sealed class OrganizationWebApiClientTests : IDisposable
              "statecode":0,"statuscode":1,"tags":"1,2","numberofemployees":4,"bignumber":5,"share":0.5,"ratio":0.25,"donotemail":true,
              "lastusedincampaign":"2024-05-06T07:08:09Z","_ownerid_value":"22222222-2222-2222-2222-222222222222",
              "_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value@OData.Community.Display.V1.FormattedValue":"Admin",
-             "_parentaccountid_value":null,"unknownint":7,"unknownnegative":-3,"unknownlarge":3000000000,"unknowndecimal":7.5,"unknownbool":false,"unknowntext":"t","complex":{"a":1},"list":[1]}
+             "_parentaccountid_value":null,".odd":1,"ab_value":"v","_underscored":"u","unknownint":7,"unknownnegative":-3,"unknownlarge":3000000000,"unknowndecimal":7.5,"unknownbool":false,"unknowntext":"t","complex":{"a":1},"list":[1]}
             """);
         using var client = _fake.Client();
 
@@ -194,7 +194,11 @@ public sealed class OrganizationWebApiClientTests : IDisposable
         Assert.IsFalse(row.Contains("complex"));
         Assert.IsFalse(row.Contains("list"));
         Assert.IsFalse(row.Contains("@odata.context"));
-        Assert.AreEqual(20, row.Attributes.Count);
+        Assert.AreEqual("odd", row.GetAttributeValue<AliasedValue>(".odd").AttributeLogicalName);
+        Assert.AreEqual(string.Empty, row.GetAttributeValue<AliasedValue>(".odd").EntityLogicalName);
+        Assert.AreEqual("v", row["ab_value"]);
+        Assert.AreEqual("u", row["_underscored"]);
+        Assert.AreEqual(23, row.Attributes.Count);
     }
 
     [TestMethod]
@@ -477,6 +481,18 @@ public sealed class OrganizationWebApiClientTests : IDisposable
         Assert.AreEqual("{\"ParameterXml\":\"\\u003Cx/\\u003E\"}", requests[5].Body);
         Assert.AreEqual(FakeWebApi.Root + "PublishAllXml", requests[6].Url);
         Assert.AreEqual("{}", requests[6].Body);
+    }
+
+    [TestMethod]
+    public async Task Function_WithoutBody_HasNoResults()
+    {
+        _fake.NoContent(HttpMethod.Get, "WhoAmI");
+        using var client = _fake.Client();
+
+        var response = await client.ExecuteAsync(new WhoAmIRequest(), TestContext.CancellationToken);
+
+        Assert.IsInstanceOfType<WhoAmIResponse>(response);
+        Assert.AreEqual(0, response.Results.Count);
     }
 
     [TestMethod]

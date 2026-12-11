@@ -111,7 +111,6 @@ internal static class WebApiBatch
     {
         var status = (HttpStatusCode)int.Parse(lines[index].AsSpan(HttpPrefix.Length, 3), CultureInfo.InvariantCulture);
         string? entityId = null;
-        index++;
         for (; index < lines.Length && lines[index].Length > 0; index++)
         {
             if (lines[index].StartsWith(EntityIdHeader, StringComparison.OrdinalIgnoreCase))

@@ -26,7 +26,7 @@ internal sealed record FetchQuery(string FetchXml, string Table, IReadOnlyDictio
         FetchExpression fetch => fetch.Query,
         QueryExpression expression => FetchXmlWriter.Write(expression),
         QueryByAttribute byAttribute => FetchXmlWriter.Write(byAttribute),
-        _ => throw new D365Exception(ConnectionErrorKeys.WebApiQueryUnsupported, new TranslationArgument("feature", query?.GetType().Name ?? "null")),
+        _ => throw new D365Exception(ConnectionErrorKeys.WebApiQueryUnsupported, new TranslationArgument("feature", nameof(QueryBase))),
     });
 
     /// <summary>Reads the table and the link aliases of FetchXML; unaliased links are numbered per table.</summary>

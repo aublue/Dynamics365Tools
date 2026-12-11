@@ -22,7 +22,7 @@ public sealed class MetadataHandlerTests : IDisposable
 
     private const string OptionsBatch =
         "--r\r\nContent-Type: application/http\r\n\r\nHTTP/1.1 200 OK\r\n\r\n"
-        + "{\"value\":[{\"LogicalName\":\"industrycode\",\"OptionSet\":{\"Name\":\"industry\",\"Options\":[{\"Value\":1},{\"Value\":2}]}},{\"LogicalName\":\"unknown\",\"OptionSet\":{}}]}\r\n"
+        + "{\"value\":[{\"LogicalName\":\"industrycode\",\"OptionSet\":{\"Name\":\"industry\",\"Options\":[{\"Value\":1},{\"Value\":2}]}},{\"LogicalName\":\"unknown\",\"OptionSet\":{}},{\"OptionSet\":{}}]}\r\n"
         + "--r\r\nContent-Type: application/http\r\n\r\nHTTP/1.1 200 OK\r\n\r\n{}\r\n"
         + "--r\r\nContent-Type: application/http\r\n\r\nHTTP/1.1 200 OK\r\n\r\n{\"value\":[{\"LogicalName\":\"name\",\"OptionSet\":{}}]}\r\n"
         + "--r\r\nContent-Type: application/http\r\n\r\nHTTP/1.1 200 OK\r\n\r\n{\"value\":[]}\r\n"
@@ -65,6 +65,7 @@ public sealed class MetadataHandlerTests : IDisposable
         }
 
         Assert.AreEqual(2, _fake.Requests.Count);
+        Assert.IsFalse(batch.Contains("changeset", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -101,10 +102,10 @@ public sealed class MetadataHandlerTests : IDisposable
         _fake.Json(HttpMethod.Get, "EntityDefinitions?$expand", """{"value":[{"LogicalName":"a"},{"LogicalName":"b"}]}""");
         using var client = _fake.Client();
 
-        var response = (RetrieveAllEntitiesResponse)await client.ExecuteAsync(new RetrieveAllEntitiesRequest { EntityFilters = EntityFilters.Entity }, TestContext.CancellationToken);
+        var response = (RetrieveAllEntitiesResponse)await client.ExecuteAsync(new RetrieveAllEntitiesRequest { EntityFilters = EntityFilters.Attributes }, TestContext.CancellationToken);
 
         CollectionAssert.AreEqual(new[] { "a", "b" }, response.EntityMetadata.Select(entity => entity.LogicalName).ToArray());
-        Assert.AreEqual(FakeWebApi.Root + "EntityDefinitions?$expand=Keys", _fake.Requests.Single().Url);
+        Assert.AreEqual(FakeWebApi.Root + "EntityDefinitions?$expand=Keys,Attributes", _fake.Requests.Single().Url);
     }
 
     [TestMethod]

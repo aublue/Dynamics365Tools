@@ -81,6 +81,8 @@ public sealed class SdkJsonReaderTests
         Assert.AreEqual(1, flags.TrueOption.Value);
         Assert.AreEqual(0, flags.FalseOption.Value);
         Assert.IsNull(SdkJsonReader.Read(JsonNode.Parse("""{"Name":"x"}"""), typeof(OptionSetMetadataBase)));
+        var unrelated = SdkJsonReader.Read(JsonNode.Parse("""{"@odata.type":"#Microsoft.Dynamics.CRM.EntityMetadata","LogicalName":"x"}"""), typeof(AttributeMetadata));
+        Assert.AreEqual(typeof(AttributeMetadata), unrelated!.GetType());
     }
 
     [TestMethod]

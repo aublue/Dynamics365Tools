@@ -38,6 +38,9 @@ internal sealed class OrganizationWebApiClient : IOrganizationServiceAsync2, IOr
         _handlers = CreateHandlers().ToDictionary(handler => handler.RequestName, StringComparer.Ordinal);
     }
 
+    /// <summary>Gets the transport the client sends through.</summary>
+    internal WebApiTransport Transport => _session.Transport;
+
     /// <summary>Gets the names of the supported requests.</summary>
     public IReadOnlyCollection<string> SupportedRequests => _handlers.Keys;
 

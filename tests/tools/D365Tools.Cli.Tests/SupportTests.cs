@@ -193,6 +193,7 @@ public sealed class SupportTests
         Assert.IsNotNull(services.GetService(typeof(ISecretResolver)));
         Assert.IsNotNull(services.GetService(typeof(ITokenCachePersistence)));
         Assert.IsNotNull(services.GetService(typeof(IServiceClientBuilder)));
+        Assert.IsInstanceOfType<WindowsServiceConnector>(services.GetService(typeof(IServiceConnector)));
         Assert.IsInstanceOfType<JsonFileConnectionProfileStore>(services.GetService(typeof(IConnectionProfileStore)));
         var tokens = (ITokenProviderFactory)services.GetService(typeof(ITokenProviderFactory))!;
         var profile = new ConnectionProfile

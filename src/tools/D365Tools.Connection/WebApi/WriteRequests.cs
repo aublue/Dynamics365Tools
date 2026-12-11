@@ -48,7 +48,7 @@ internal sealed class CreateWrite : IWriteRequest
         var (body, _) = await session.Writer.WriteAsync(target, table, cancellationToken);
         if (target.Id != Guid.Empty)
         {
-            body[table.PrimaryId] = target.Id.ToString("D");
+            body[table.PrimaryId] = target.Id.ToString();
         }
 
         return [new WebApiOperation(HttpMethod.Post, table.EntitySet, body)];
@@ -140,7 +140,7 @@ internal sealed class DisassociateWrite : IWriteRequest
     public async Task<IReadOnlyList<WebApiOperation>> PlanAsync(OrganizationRequest request, WebApiSession session, CancellationToken cancellationToken)
     {
         var (path, related) = await RelateWrite.SourceAsync(request, session, cancellationToken);
-        return [.. related.Select(reference => new WebApiOperation(HttpMethod.Delete, path + "(" + reference.Id.ToString("D") + ")/$ref"))];
+        return [.. related.Select(reference => new WebApiOperation(HttpMethod.Delete, path + "(" + reference.Id.ToString() + ")/$ref"))];
     }
 
     /// <inheritdoc/>

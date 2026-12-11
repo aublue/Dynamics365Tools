@@ -45,6 +45,9 @@ internal sealed class WebApiTransport : IDisposable
     /// <summary>Gets the API root.</summary>
     public Uri ApiRoot { get; }
 
+    /// <summary>Gets the request timeout.</summary>
+    internal TimeSpan Timeout => _client.Timeout;
+
     /// <summary>Sends one operation.</summary>
     /// <param name="operation">The operation.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
@@ -72,7 +75,7 @@ internal sealed class WebApiTransport : IDisposable
         using var response = await _client.SendAsync(request, cancellationToken);
         var text = await response.Content.ReadAsStringAsync(cancellationToken);
         return response.IsSuccessStatusCode
-            ? new WebApiResult(ParseBody(text), WebApiResult.ParseEntityId(response.Headers.TryGetValues("OData-EntityId", out var values) ? values.First() : null))
+            ? new WebApiResult(ParseBody(text), WebApiResult.ParseEntityId(response.Headers.NonValidated.TryGetValues("OData-EntityId", out var values) ? values.ToString() : null))
             : throw WebApiFaults.Create(response.StatusCode, text, ApiRoot.Host);
     }
 
