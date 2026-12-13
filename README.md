@@ -2,7 +2,11 @@
 
 A toolkit for professional development with **Dynamics 365 / Microsoft Dataverse**. It runs entirely on **Linux**, follows a strict **repo-first** approach, and gives AI agents efficient access to Dataverse through an MCP server.
 
-> **Status: planning.** This repository does not contain working code yet. This README describes the target picture. Scope and order of implementation are listed in the [Roadmap](#roadmap).
+> **Status: working, not released.** The runtime libraries, the testing library, the generators, the analyzers, the
+> `dvt` CLI, the MCP servers and the project template are implemented and tested offline; no package is published yet.
+> The tools are verified live against Dynamics 365 CE 9.1 on-premises with Windows authentication; Dataverse online is
+> not verified yet (see [Live verification](#live-verification)). Guides, command and tool reference are in the
+> [wiki](https://github.com/aublue/Dynamics365Tools/wiki).
 
 ## Contents
 
@@ -11,6 +15,7 @@ A toolkit for professional development with **Dynamics 365 / Microsoft Dataverse
 - [Building blocks](#building-blocks)
 - [ALM workflow](#alm-workflow)
 - [On-premises (Windows authentication)](#on-premises-windows-authentication)
+- [Live verification](#live-verification)
 - [Using the packages](#using-the-packages)
 - [AI agents in derived projects](#ai-agents-in-derived-projects)
 - [Prerequisites](#prerequisites)
@@ -206,6 +211,23 @@ dvt auth whoami onprem
   when `D365T_LIVE_URL` (organization root), `D365T_LIVE_USER` and `D365T_LIVE_PASSWORD` are set; otherwise they are
   skipped. They create and delete records and import a small solution, so use a development organization only.
 
+## Live verification
+
+Everything is unit-tested offline against fakes. On top of that, the following was run against a real server:
+
+| Area                                                                                                                                                                                                       | Dynamics 365 CE 9.1 on-premises (Windows authentication)    | Dataverse online |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ---------------- |
+| Web API client with direct managed NTLM: WhoAmI, RetrieveVersion, metadata, CRUD, lookups, paging, `$batch`, ExecuteMultiple, ExecuteTransaction, associate, SetState, solution export, import and publish | verified (smoke tests)                                      | not verified     |
+| MCP customizing tools (ribbon export and import, labels, external values), view tools, form tools                                                                                                          | verified (smoke tests; form positions checked in a browser) | not verified     |
+| MCP `capture_screenshot` (form, tab, control with mask, view, command bar, dashboard, German interface)                                                                                                    | verified (smoke tests)                                      | not verified     |
+| `dvt auth profile add --kind windows`, `dvt auth whoami`, `dvt data export`, `dvt data diff`                                                                                                               | verified by hand                                            | not verified     |
+| `dvt data import --apply`, `dvt push`, `dvt solution deploy` with a lock in a pipeline, PCF registration on import                                                                                         | not verified                                                | not verified     |
+| OAuth sign-in (Entra ID), hosted MCP server over HTTP with Entra ID                                                                                                                                        | not applicable                                              | not verified     |
+| Jint inside the plug-in sandbox                                                                                                                                                                            | not verified                                                | not verified     |
+
+The smoke tests live in `tests/integration/D365Tools.OnPremises.Smoke` and run with `npm run test:live` (see
+[On-premises](#on-premises-windows-authentication)).
+
 ## Using the packages
 
 The runtime, the testing library, the analyzers, the tools and the project template are packages (ADR 0051). All share
@@ -313,6 +335,9 @@ container/     Container image of the hosted MCP server
 ```
 
 ## Roadmap
+
+All phases below are implemented. Next up are live checks against Dataverse online and the Kubernetes handlers
+([ADR 0059](docs/adr/0059-kubernetes-handlers.md), proposed).
 
 | Phase | Scope                                                                                                                          |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------ |

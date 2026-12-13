@@ -7,11 +7,14 @@ Tools never sign in themselves. They receive a ready `DataverseConnection` (an
 `IOrganizationServiceAsync2` plus `ConnectionCapabilities`) from `IDataverseConnectionFactory`; how the
 token was obtained is invisible to them.
 
-> **Live behaviour unverified.** Everything in this package is unit-tested offline: the providers against
-> NSubstitute fakes, and the MSAL adapters against an in-process fake of the identity platform (no network,
-> no real tenant, no Dataverse environment). Sign-in against a real Entra tenant, the libsecret keyring on a
-> desktop session, managed identity on Azure, and the connection to a real Dataverse environment have **not**
-> been verified yet.
+> **Live verification.** The `windows` kind and its Web API client (direct managed NTLM) are verified against
+> Dynamics 365 CE 9.1 on-premises by the smoke tests in `tests/integration/D365Tools.OnPremises.Smoke`
+> (`npm run test:live`): WhoAmI, RetrieveVersion, metadata (RetrieveEntity, RetrieveMetadataChanges,
+> RetrieveOptionSet), CRUD with typed values and row versions, lookups, paging, long queries in `$batch`,
+> ExecuteMultiple, ExecuteTransaction, associate and disassociate, SetState, solution export, import and publish.
+> The OAuth kinds are unit-tested offline only (NSubstitute fakes, an in-process fake of the identity platform):
+> sign-in against a real Entra tenant, the libsecret keyring on a desktop session, managed identity on Azure and the
+> connection to Dataverse online have **not** been verified yet.
 
 ## Building blocks
 

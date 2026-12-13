@@ -3,8 +3,10 @@
 ALM operations for developer solutions in the shared Dev environment, used by `dvt`. License: AGPL-3.0-only. Target
 framework: `net11.0`. Decisions: ADR 0046.
 
-> **Live behaviour unverified.** Everything is unit-tested against substitutes of `IOrganizationServiceAsync2`, the
-> solution packager and an in-memory lock; no real Dataverse environment has been used yet.
+> **Live verification.** The requests this package sends (solution export, `ImportSolutionAsync`, `PublishXml`,
+> transactions) are covered by the on-premises smoke tests against Dynamics 365 CE 9.1 (Windows authentication). The
+> package itself is unit-tested only: deploy with a lock in a pipeline, `dvt push`, `StageAndUpgradeAsync`, the
+> registration of PCF controls on import and every path against Dataverse online are **not** verified live yet.
 
 - `IAlmService` / `AlmService`: export, deploy, push of web resources and plug-ins, environment diff, lock status and
   release. The caller checks the environment first with `EnvironmentGuard` (Dev only for writing operations).

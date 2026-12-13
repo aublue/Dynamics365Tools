@@ -3,8 +3,10 @@
 The command line of the D365Tools tools. License: AGPL-3.0-only. Target framework: `net11.0`. Packable as a
 .NET tool with the command name `dvt`.
 
-> **Live behaviour unverified.** `auth login` and `auth whoami` are unit-tested with substitutes only; no
-> sign-in against a real tenant or Dataverse environment has been done.
+> **Live verification.** Verified by hand against Dynamics 365 CE 9.1 on-premises with Windows authentication:
+> `auth profile add --kind windows`, `auth whoami`, `data export` and `data diff`. **Not** verified live yet:
+> `auth login` and every OAuth kind against Dataverse online, `push`, `solution deploy` with a lock in a pipeline and
+> `data import --apply`. The rest is unit-tested with substitutes.
 
 ## Commands
 

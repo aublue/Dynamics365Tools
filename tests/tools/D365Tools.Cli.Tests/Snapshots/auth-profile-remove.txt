@@ -1,0 +1,15 @@
+Description:
+  Remove a connection profile.
+
+Usage:
+  dvt auth profile remove <name> [options]
+
+Arguments:
+  <name>  The profile name.
+
+Options:
+  -?, -h, --help  Show help and usage information
+  --json          Write machine-readable JSON instead of text.
+  --verbose       Write diagnostics to standard error.
+  --no-color      Do not use colors.
+

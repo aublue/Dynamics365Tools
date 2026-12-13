@@ -4,9 +4,10 @@ Configuration and reference data in the format of the Configuration Migration to
 `dvt data export|import|diff|convert`. A Linux replacement for the Windows tool that reads and writes the same files.
 License: AGPL-3.0-only. Target framework: `net11.0`. Decisions: ADR 0026 and ADR 0050.
 
-> **Live behaviour unverified.** Everything is tested against the in-memory organization service of
-> `D365Tools.Testing.Data` and self-made reference files; neither a real Dataverse environment nor the Windows tool
-> has been used yet.
+> **Live verification.** `dvt data export` and `dvt data diff` were verified by hand against Dynamics 365 CE 9.1
+> on-premises (Windows authentication). **Not** verified live yet: `dvt data import --apply`, Dataverse online and
+> files of the Windows tool. Everything is also tested against the in-memory organization service of
+> `D365Tools.Testing.Data` and self-made reference files.
 
 ## Files
 

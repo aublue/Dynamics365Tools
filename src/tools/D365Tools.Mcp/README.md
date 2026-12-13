@@ -11,9 +11,13 @@ Target framework: `net11.0`. Built on the official MCP C# SDK (`ModelContextProt
 The server signs in through `D365Tools.Connection` with a connection profile (see its README). Tools never see
 how the token was obtained.
 
-> **Live behaviour unverified.** Everything is tested offline against a substituted
-> `IOrganizationServiceAsync2` and an in-process MCP client. The server has not yet been run against a real
-> Dataverse environment.
+> **Live verification.** Verified against Dynamics 365 CE 9.1 on-premises with Windows authentication by the smoke
+> tests in `tests/integration/D365Tools.OnPremises.Smoke`: the customizing tools (ribbon export and import, labels,
+> external values), the view tools, the form tools (with the rendered position of changed controls checked in a
+> browser) and `capture_screenshot` (form, tab, control with mask, view with masked column, command bar, dashboard,
+> German interface). The connection underneath (metadata, CRUD, batches) is covered by the same smoke tests.
+> **Not** verified live yet: Dataverse online and the hosted HTTP server with Entra ID.
+> Everything is also tested offline against a substituted `IOrganizationServiceAsync2` and an in-process MCP client.
 
 ## Configuration in an MCP client
 
@@ -345,7 +349,7 @@ Metadata comes from the environment (live) or from a snapshot folder (`--metadat
 generators, see ADR 0031). Live metadata is read with `RetrieveMetadataChanges` (an index of table and column
 names, display names and types), `RetrieveEntity` (one table) and `RetrieveOptionSet` (one global choice).
 The cache keeps everything for `--metadata-ttl` seconds; a refresh sends the last server version stamp and
-applies only what changed. Live metadata access is unverified (see above).
+applies only what changed. Live metadata access is verified on on-premises 9.1 and unverified on Dataverse online.
 
 `describe_table` returns, for example:
 

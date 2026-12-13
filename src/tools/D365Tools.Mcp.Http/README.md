@@ -6,7 +6,8 @@ and reads Dataverse with one app-only connection. License: AGPL-3.0-only. Target
 Decisions: [ADR 0048](../../../docs/adr/0048-hosted-mcp-server-over-http.md).
 
 > **Live behaviour unverified.** Tests run the host in process with locally signed tokens and a substituted
-> Dataverse service. The server has not been run against a real tenant, real MCP clients or Dataverse.
+> Dataverse service. The server has not been run against a real Entra tenant, real MCP clients or Dataverse. (The
+> stdio server is verified against on-premises 9.1; see [D365Tools.Mcp](../D365Tools.Mcp/README.md).)
 
 ## Endpoints
 

@@ -1,0 +1,12 @@
+Description:
+  List the connection profiles.
+
+Usage:
+  dvt auth profile list [options]
+
+Options:
+  -?, -h, --help  Show help and usage information
+  --json          Write machine-readable JSON instead of text.
+  --verbose       Write diagnostics to standard error.
+  --no-color      Do not use colors.
+
