@@ -72,24 +72,37 @@ async function runStep(step: Step): Promise<StepResult> {
   }
 }
 
-/** Runs steps sequentially and stops at the first failure. */
-export async function runSteps(steps: readonly Step[]): Promise<RunResult> {
+export interface RunOptions {
+  /**
+   * Keep running the remaining steps after a failure, for independent steps such as one mutation
+   * run per project, so a single run reports every failure. The exit code is the same either way.
+   */
+  readonly continueOnFailure?: boolean;
+}
+
+/** Runs steps sequentially and, unless `continueOnFailure` is set, stops at the first failure. */
+export async function runSteps(
+  steps: readonly Step[],
+  options: RunOptions = {},
+): Promise<RunResult> {
   const results: StepResult[] = [];
   for (const step of steps) {
     const result = await runStep(step);
     results.push(result);
-    if (!result.ok) {
+    if (!result.ok && options.continueOnFailure !== true) {
       break;
     }
   }
   return { steps: results };
 }
 
-/** Human-readable report: one summary line on success, only the failing step's output on failure. */
+/** Human-readable report: one summary line on success, only the failing steps' output on failure. */
 export function formatText(result: RunResult, label: string): string {
-  const failed = result.steps.find((step) => !step.ok);
-  if (failed !== undefined) {
-    return `FAILED ${label}: step "${failed.name}"\n${failed.output ?? ""}`.trimEnd();
+  const failed = result.steps.filter((step) => !step.ok);
+  if (failed.length > 0) {
+    return failed
+      .map((step) => `FAILED ${label}: step "${step.name}"\n${step.output ?? ""}`.trimEnd())
+      .join("\n");
   }
   const total = result.steps.reduce((sum, step) => sum + step.durationMs, 0);
   return `OK ${label}: ${String(result.steps.length)} steps in ${(total / 1000).toFixed(1)} s`;

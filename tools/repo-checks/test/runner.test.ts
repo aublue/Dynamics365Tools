@@ -35,6 +35,26 @@ describe("runSteps", () => {
     expect(exitCode(result)).toBe(1);
   });
 
+  it("runs every step and still fails when asked to continue after a failure", async () => {
+    const result = await runSteps([fail("a", "first"), ok("b"), fail("c", "second")], {
+      continueOnFailure: true,
+    });
+    expect(result.steps.map((s) => [s.name, s.ok])).toEqual([
+      ["a", false],
+      ["b", true],
+      ["c", false],
+    ]);
+    expect(exitCode(result)).toBe(1);
+    expect(formatText(result, "mutate:net")).toBe(
+      'FAILED mutate:net: step "a"\nfirst\nFAILED mutate:net: step "c"\nsecond',
+    );
+  });
+
+  it("stops at the first failure when continuing is explicitly off", async () => {
+    const result = await runSteps([fail("a", "x"), ok("b")], { continueOnFailure: false });
+    expect(result.steps.map((s) => s.name)).toEqual(["a"]);
+  });
+
   it("stringifies non-Error rejections", async () => {
     const step: Step = { name: "x", run: () => Promise.resolve().then(throwString) };
     const result = await runSteps([step]);

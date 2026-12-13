@@ -92,6 +92,8 @@ describe("strykerArgs", () => {
       "--project",
       "A.csproj",
       "--test-project",
+      "/r/tests/A.Tests/A.Tests.csproj",
+      "--test-project",
       "/r/tests/B.Tests/B.Tests.csproj",
       "--target-framework",
       "net11.0",

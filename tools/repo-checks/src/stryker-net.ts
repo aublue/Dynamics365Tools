@@ -100,7 +100,8 @@ export function planMutationJobs(
 
 /**
  * Stryker switches to solution mode when it finds a solution in the working directory, which forbids
- * `--test-project`. Runs therefore start in the directory of the first test project.
+ * `--test-project`. Runs therefore start in the directory of the first test project, and every test project
+ * is passed with `--test-project`, because naming one turns off the discovery in the working directory.
  */
 export function strykerCwd(job: MutationJob, repoRoot: string): string {
   return join(repoRoot, dirname(job.testProjects[0] ?? job.project));
@@ -116,7 +117,7 @@ export function strykerArgs(job: MutationJob, repoRoot: string): string[] {
     join(repoRoot, STRYKER_NET_CONFIG),
     "--project",
     basename(job.project),
-    ...job.testProjects.slice(1).flatMap((test) => ["--test-project", join(repoRoot, test)]),
+    ...job.testProjects.flatMap((test) => ["--test-project", join(repoRoot, test)]),
     "--target-framework",
     STRYKER_NET_TARGET_FRAMEWORK,
     "-O",
@@ -288,6 +289,7 @@ export async function runStrykerNet(
   if (steps.length === 0) {
     return { ok: true, message: "no changed production C# files" };
   }
-  const result = await runSteps(steps);
+  // Projects are mutated independently, so one failing project must not hide the others.
+  const result = await runSteps(steps, { continueOnFailure: true });
   return { ok: exitCode(result) === 0, message: formatText(result, "mutate:net") };
 }

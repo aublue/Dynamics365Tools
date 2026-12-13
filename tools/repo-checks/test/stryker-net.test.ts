@@ -133,9 +133,12 @@ describe("strykerArgs", () => {
     expect(args).toContain("!**/Generated/**");
   });
 
-  it("runs in the first test project and passes the others explicitly", () => {
+  it("runs in the first test project and passes every test project explicitly", () => {
     expect(strykerCwd(job, "/r")).toBe("/r/tests/A.Tests");
-    expect(strykerArgs(job, "/r")).toContain("/r/tests/B.Tests/B.Tests.csproj");
+    const args = strykerArgs(job, "/r");
+    expect(args.filter((a) => a === "--test-project")).toHaveLength(2);
+    expect(args).toContain("/r/tests/A.Tests/A.Tests.csproj");
+    expect(args).toContain("/r/tests/B.Tests/B.Tests.csproj");
     expect(strykerCwd({ ...job, testProjects: [] }, "/r")).toBe("/r/src/runtime/dotnet/A");
   });
 });
@@ -265,6 +268,24 @@ describe("with a repository on disk", () => {
     const bad = await runStrykerNet(root, ["src/A/Key.cs"], fail);
     expect(bad.ok).toBe(false);
     expect(bad.message).toContain("Key.cs:3 Equality Survived");
+  });
+
+  it("mutates every project even after one has failed and reports all failures", async () => {
+    await mkdir(join(root, "src", "B"), { recursive: true });
+    await writeFile(join(root, "src", "B", "B.csproj"), "<Project/>");
+    await writeFile(join(root, "src", "B", "Other.cs"), "class Other {}\n");
+    const fail: Exec = async () => {
+      await writeReport(["Survived"]);
+      return { code: 2, output: "" };
+    };
+    const outcome = await runStrykerNet(root, ["src/A/Key.cs", "src/B/Other.cs"], fail);
+    expect(outcome.ok).toBe(false);
+    expect(outcome.message).toContain('step "mutate A"');
+    expect(outcome.message).toContain("Key.cs:3 Equality Survived");
+    expect(outcome.message).toContain('step "mutate B"');
+    expect(outcome.message).toContain(
+      "src/B/B.csproj: no test project under tests/ references it.",
+    );
   });
 
   it("passes when every mutant is killed", async () => {
