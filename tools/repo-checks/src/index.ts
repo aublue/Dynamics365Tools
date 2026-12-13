@@ -21,3 +21,4 @@ export * from "./pack.ts";
 export * from "./pack-smoke.ts";
 export * from "./agent-docs.ts";
 export * from "./agent-docs-context.ts";
+export * from "./client-api-coverage.ts";

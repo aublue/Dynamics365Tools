@@ -1,0 +1,4618 @@
+{
+  "$comment": "Source of docs/client-api-coverage.md. Edit this file, then run `npm run docs:client-api` to regenerate the markdown; `check:fast`/`check:full` fail on drift.",
+  "source": "https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference",
+  "onPremSource": "https://learn.microsoft.com/dynamics365/customerengagement/on-premises/developer/clientapi/reference?view=op-9-1",
+  "reviewed": "2026-12-13",
+  "liveVerified": "none",
+  "namespaces": [
+    {
+      "id": "execution-context",
+      "title": "Execution context",
+      "docs": "clientapi/reference/execution-context",
+      "probe": "eventContext",
+      "members": [
+        {
+          "name": "getDepth",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "partial",
+          "tests": ["src/testing/ts/xrm-fake/test/attribute.test.ts"],
+          "notes": "Always returns 1."
+        },
+        {
+          "name": "getEventArgs",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/form-entry.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/events.test.ts",
+            "src/testing/ts/xrm-fake/test/usage.test.ts",
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/testing/ts/xrm-fake/test/process.test.ts",
+            "src/runtime/ts/form-runtime/test/form-entry.test.ts",
+            "src/runtime/ts/form-runtime/test/ordering.test.ts",
+            "src/runtime/ts/form-runtime/test/wiring.test.ts"
+          ],
+          "notes": "The runtime reads the load and save arguments."
+        },
+        {
+          "name": "getEventSource",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/events.test.ts",
+            "src/testing/ts/xrm-fake/test/attribute.test.ts",
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/runtime/ts/form-runtime/test/wiring.test.ts"
+          ],
+          "notes": "Column, control or `data.entity` depending on the event."
+        },
+        {
+          "name": "getFormContext",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/form-entry.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/events.test.ts",
+            "src/testing/ts/xrm-fake/test/usage.test.ts",
+            "src/testing/ts/xrm-fake/test/attribute.test.ts",
+            "src/testing/ts/xrm-fake/test/process.test.ts",
+            "src/runtime/ts/form-runtime/test/form-entry.test.ts",
+            "src/runtime/ts/form-runtime/test/ordering.test.ts",
+            "src/runtime/ts/form-runtime/test/wiring.test.ts"
+          ],
+          "notes": "The runtime passes the form context to every handler (`context.formContext`)."
+        },
+        {
+          "name": "getSharedVariable",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/events.test.ts"],
+          "notes": "Shared variables live for one trigger, as on the platform."
+        },
+        {
+          "name": "setSharedVariable",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/events.test.ts"]
+        }
+      ]
+    },
+    {
+      "id": "save-event-arguments",
+      "title": "Save event arguments",
+      "docs": "clientapi/reference/save-event-arguments",
+      "probe": "saveArgs",
+      "members": [
+        {
+          "name": "disableAsyncTimeout",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/events.test.ts"],
+          "notes": "Lifts the 10 s limit of the fake's async handler pipeline."
+        },
+        {
+          "name": "getEntityReference",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "probe": "postSaveArgs",
+          "tests": ["src/testing/ts/xrm-fake/test/events.test.ts"],
+          "notes": "PostSave arguments."
+        },
+        {
+          "name": "getIsSaveSuccess",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "probe": "postSaveArgs",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/events.test.ts",
+            "src/runtime/ts/form-runtime/test/ordering.test.ts"
+          ],
+          "notes": "PostSave arguments; false after `failNextSave()`."
+        },
+        {
+          "name": "getSaveErrorInfo",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "probe": "postSaveArgs",
+          "tests": ["src/testing/ts/xrm-fake/test/events.test.ts"],
+          "notes": "PostSave arguments; null after a successful save."
+        },
+        {
+          "name": "getSaveMode",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/lifecycle.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/events.test.ts"],
+          "notes": "Exposed as `SaveEventContext.saveMode`."
+        },
+        {
+          "name": "isDefaultPrevented",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/events.test.ts"]
+        },
+        {
+          "name": "preventDefault",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/lifecycle.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/events.test.ts",
+            "src/testing/ts/xrm-fake/test/usage.test.ts",
+            "src/runtime/ts/form-runtime/test/features.test.ts",
+            "src/runtime/ts/form-runtime/test/ordering.test.ts",
+            "src/runtime/ts/form-runtime/test/wiring.test.ts"
+          ],
+          "notes": "`SaveEventContext.preventDefault(error?)` cancels the save and shows the translated error."
+        },
+        {
+          "name": "preventDefaultOnError",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/events.test.ts"],
+          "notes": "A failing handler then cancels the save and is returned as `handlerError`."
+        }
+      ]
+    },
+    {
+      "id": "event-arguments",
+      "title": "Other event arguments",
+      "docs": "clientapi/reference/events",
+      "probe": "loadArgs",
+      "members": [
+        {
+          "name": "getDataLoadState",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/form-entry.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/events.test.ts",
+            "src/runtime/ts/form-runtime/test/form-entry.test.ts"
+          ],
+          "notes": "Load and data OnLoad arguments; `DataLoadEventContext.dataLoadState`."
+        },
+        {
+          "name": "disableAsyncTimeout (OnLoad)",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "symbol": "disableAsyncTimeout",
+          "tests": ["src/testing/ts/xrm-fake/test/events.test.ts"],
+          "notes": "Load arguments."
+        },
+        {
+          "name": "getTagValue",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "probe": "tagClickArgs",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/runtime/ts/form-runtime/test/wiring.test.ts"
+          ],
+          "notes": "OnLookupTagClick arguments (`triggerLookupTagClick`)."
+        },
+        {
+          "name": "getDirection",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "probe": "stageArgs",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"],
+          "notes": "Stage change arguments."
+        },
+        {
+          "name": "getStage",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "probe": "stageArgs",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"],
+          "notes": "Stage change, stage selected and process status arguments."
+        },
+        {
+          "name": "getStatus (process status)",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "symbol": "getStatus",
+          "probe": "statusArgs",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"],
+          "notes": "Process status change arguments."
+        }
+      ]
+    },
+    {
+      "id": "collections",
+      "title": "Collections",
+      "docs": "clientapi/reference/collections",
+      "probe": "collection",
+      "members": [
+        {
+          "name": "forEach",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/building-blocks.test.ts"]
+        },
+        {
+          "name": "get",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/building-blocks.test.ts",
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/testing/ts/xrm-fake/test/ui.test.ts",
+            "src/testing/ts/xrm-fake/test/xrm.test.ts"
+          ],
+          "notes": "By name, index, predicate or without argument, like the platform."
+        },
+        {
+          "name": "getLength",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/building-blocks.test.ts",
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/testing/ts/xrm-fake/test/xrm.test.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "form-context",
+      "title": "formContext",
+      "docs": "clientapi/clientapi-form-context",
+      "probe": "form",
+      "members": [
+        {
+          "name": "data",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/attribute.test.ts",
+            "src/testing/ts/xrm-fake/test/usage.test.ts",
+            "src/testing/ts/xrm-fake/test/building-blocks.test.ts",
+            "src/runtime/ts/form-runtime/test/features.test.ts",
+            "src/runtime/ts/form-runtime/test/form-entry.test.ts",
+            "src/runtime/ts/form-runtime/test/verify.test.ts",
+            "src/runtime/ts/form-runtime/test/wiring.test.ts",
+            "templates/dataverse-project/frontend/test/account-form.test.ts"
+          ]
+        },
+        {
+          "name": "ui",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/ui.test.ts",
+            "src/runtime/ts/form-runtime/test/features.test.ts",
+            "src/runtime/ts/form-runtime/test/form-entry.test.ts",
+            "src/runtime/ts/form-runtime/test/ordering.test.ts",
+            "templates/dataverse-project/frontend/test/account-form.test.ts"
+          ]
+        },
+        {
+          "name": "getAttribute",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "templates/dataverse-project/frontend/generated/earlybound/forms/AccountMainForm.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/testing/ts/xrm-fake/test/attribute.test.ts",
+            "src/testing/ts/xrm-fake/test/usage.test.ts"
+          ],
+          "notes": "Generated form types restrict the name and return the column type."
+        },
+        {
+          "name": "getControl",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "templates/dataverse-project/frontend/generated/earlybound/forms/AccountMainForm.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/testing/ts/xrm-fake/test/usage.test.ts",
+            "templates/dataverse-project/frontend/test/account-form.test.ts"
+          ],
+          "notes": "Generated form types restrict the name and return the control type."
+        }
+      ]
+    },
+    {
+      "id": "form-context-data",
+      "title": "formContext.data",
+      "docs": "clientapi/reference/formcontext-data",
+      "probe": "data",
+      "members": [
+        {
+          "name": "attributes",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/events.test.ts",
+            "src/testing/ts/xrm-fake/test/usage.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts",
+            "src/testing/ts/xrm-fake/test/attribute.test.ts",
+            "src/runtime/ts/form-runtime/test/features.test.ts",
+            "src/runtime/ts/form-runtime/test/verify.test.ts",
+            "src/runtime/ts/form-runtime/test/wiring.test.ts",
+            "templates/dataverse-project/frontend/test/account-form.test.ts"
+          ],
+          "notes": "Same collection as `data.entity.attributes`."
+        },
+        {
+          "name": "entity",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/events.test.ts",
+            "src/testing/ts/xrm-fake/test/usage.test.ts",
+            "src/testing/ts/xrm-fake/test/attribute.test.ts",
+            "src/runtime/ts/form-runtime/test/form-entry.test.ts",
+            "src/runtime/ts/form-runtime/test/verify.test.ts",
+            "templates/dataverse-project/frontend/test/account-form.test.ts"
+          ]
+        },
+        {
+          "name": "process",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "partial",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/events.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts",
+            "src/runtime/ts/form-runtime/test/wiring.test.ts"
+          ],
+          "notes": "See formContext.data.process."
+        },
+        {
+          "name": "addOnLoad",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/form-entry.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/events.test.ts",
+            "src/runtime/ts/form-runtime/test/form-entry.test.ts",
+            "src/runtime/ts/form-runtime/test/ordering.test.ts"
+          ],
+          "notes": "The runtime registers it for `onDataLoad`."
+        },
+        {
+          "name": "getIsDirty",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/events.test.ts",
+            "src/testing/ts/xrm-fake/test/attribute.test.ts"
+          ],
+          "notes": "Compares with the last loaded or saved value."
+        },
+        {
+          "name": "isValid",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/attribute.test.ts"],
+          "notes": "False when a column was marked invalid with `setIsValid(false)`."
+        },
+        {
+          "name": "refresh",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/events.test.ts",
+            "src/runtime/ts/form-runtime/test/features.test.ts",
+            "src/runtime/ts/form-runtime/test/form-entry.test.ts"
+          ],
+          "notes": "Optional save, then data OnLoad with state Refresh."
+        },
+        {
+          "name": "removeOnLoad",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/events.test.ts"]
+        },
+        {
+          "name": "save",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/events.test.ts"],
+          "notes": "Runs the fake save pipeline; rejects when the save is canceled."
+        }
+      ]
+    },
+    {
+      "id": "form-context-data-entity",
+      "title": "formContext.data.entity",
+      "docs": "clientapi/reference/formcontext-data-entity",
+      "probe": "entity",
+      "members": [
+        {
+          "name": "attributes",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/events.test.ts",
+            "src/testing/ts/xrm-fake/test/usage.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts",
+            "src/testing/ts/xrm-fake/test/attribute.test.ts",
+            "src/runtime/ts/form-runtime/test/features.test.ts",
+            "src/runtime/ts/form-runtime/test/verify.test.ts",
+            "src/runtime/ts/form-runtime/test/wiring.test.ts",
+            "templates/dataverse-project/frontend/test/account-form.test.ts"
+          ]
+        },
+        {
+          "name": "addOnPostSave",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/events.test.ts"],
+          "notes": "Runtime handler `onPostSave`."
+        },
+        {
+          "name": "addOnSave",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/form-entry.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/events.test.ts",
+            "src/testing/ts/xrm-fake/test/usage.test.ts"
+          ],
+          "notes": "Runtime handler `onSave` (one registration for all scripts)."
+        },
+        {
+          "name": "getDataXml",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": ["src/testing/ts/xrm-fake/test/events.test.ts"],
+          "notes": "Throws `XrmFakeError`."
+        },
+        {
+          "name": "getEntityName",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/events.test.ts",
+            "src/runtime/ts/form-runtime/test/verify.test.ts",
+            "src/runtime/ts/form-runtime/test/wiring.test.ts"
+          ]
+        },
+        {
+          "name": "getEntityReference",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/events.test.ts"]
+        },
+        {
+          "name": "getId",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/events.test.ts"],
+          "notes": "`{GUID}` in upper case; empty on a create form until saved."
+        },
+        {
+          "name": "getIsDirty",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/events.test.ts",
+            "src/testing/ts/xrm-fake/test/attribute.test.ts"
+          ]
+        },
+        {
+          "name": "getPrimaryAttributeValue",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/events.test.ts"]
+        },
+        {
+          "name": "isValid",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/attribute.test.ts"]
+        },
+        {
+          "name": "removeOnPostSave",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/events.test.ts"]
+        },
+        {
+          "name": "removeOnSave",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/events.test.ts"]
+        },
+        {
+          "name": "save",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "deprecated": true,
+          "tests": ["src/testing/ts/xrm-fake/test/events.test.ts"],
+          "notes": "Deprecated: use `formContext.data.save`."
+        }
+      ]
+    },
+    {
+      "id": "form-context-data-process",
+      "title": "formContext.data.process (business process flow)",
+      "docs": "clientapi/reference/formcontext-data-process",
+      "probe": "process",
+      "members": [
+        {
+          "name": "addOnPreProcessStatusChange",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"],
+          "notes": "Runtime handler `onPreProcessStatusChange`; trigger `triggerPreProcessStatusChange`."
+        },
+        {
+          "name": "addOnPreStageChange",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"],
+          "notes": "Runtime handler `onPreStageChange`."
+        },
+        {
+          "name": "addOnProcessStatusChange",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"],
+          "notes": "Runtime handler `onProcessStatusChange`."
+        },
+        {
+          "name": "addOnStageChange",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"],
+          "notes": "Runtime handler `onStageChange`."
+        },
+        {
+          "name": "addOnStageSelected",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"],
+          "notes": "Runtime handler `onStageSelected`."
+        },
+        {
+          "name": "removeOnPreProcessStatusChange",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"]
+        },
+        {
+          "name": "removeOnPreStageChange",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"]
+        },
+        {
+          "name": "removeOnProcessStatusChange",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"]
+        },
+        {
+          "name": "removeOnStageChange",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"]
+        },
+        {
+          "name": "removeOnStageSelected",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"]
+        },
+        {
+          "name": "getActiveProcess",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"],
+          "notes": "Throws when the form spec has no `process`."
+        },
+        {
+          "name": "setActiveProcess",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [],
+          "notes": "Throws `XrmFakeError`."
+        },
+        {
+          "name": "getEnabledProcesses",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getProcessInstances",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "setActiveProcessInstance",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getInstanceId",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getInstanceName",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getStatus",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [],
+          "notes": "Only the process object (`getActiveProcess().getStatus()`) has a status in the fake."
+        },
+        {
+          "name": "setStatus",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [],
+          "notes": "Use `triggerProcessStatusChange` in tests."
+        },
+        {
+          "name": "getActiveStage",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"]
+        },
+        {
+          "name": "setActiveStage",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"],
+          "notes": "Use `triggerStageChange({ stage })` in tests."
+        },
+        {
+          "name": "getActivePath",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getSelectedStage",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"]
+        },
+        {
+          "name": "moveNext",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "movePrevious",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        }
+      ]
+    },
+    {
+      "id": "process-object",
+      "title": "Process, stage and step objects",
+      "docs": "clientapi/reference/formcontext-data-process",
+      "probe": "processObject",
+      "members": [
+        {
+          "name": "Process.getId",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "symbol": "getId",
+          "fakeMember": "getId",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"]
+        },
+        {
+          "name": "Process.getName",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "symbol": "getName",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"]
+        },
+        {
+          "name": "Process.getStages",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "symbol": "getStages",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"]
+        },
+        {
+          "name": "Process.isRendered",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "partial",
+          "symbol": "isRendered",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"],
+          "notes": "Always true."
+        },
+        {
+          "name": "Stage.getCategory",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "symbol": "getCategory",
+          "probe": "stage",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"]
+        },
+        {
+          "name": "Stage.getEntityName",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "symbol": "getEntityName",
+          "probe": "stage",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"]
+        },
+        {
+          "name": "Stage.getId",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "symbol": "getId",
+          "probe": "stage",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"]
+        },
+        {
+          "name": "Stage.getName",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "symbol": "getName",
+          "probe": "stage",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"]
+        },
+        {
+          "name": "Stage.getNavigationBehavior",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "getNavigationBehavior",
+          "probe": "stage",
+          "tests": []
+        },
+        {
+          "name": "Stage.getStatus",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "symbol": "getStatus",
+          "probe": "stage",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"],
+          "notes": "Active or inactive, from the active stage."
+        },
+        {
+          "name": "Stage.getSteps",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "partial",
+          "symbol": "getSteps",
+          "probe": "stage",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"],
+          "notes": "Always an empty collection; steps cannot be declared."
+        },
+        {
+          "name": "Step.getAttribute",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "getAttribute",
+          "tests": [],
+          "notes": "No step objects."
+        },
+        {
+          "name": "Step.getName",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "getName",
+          "tests": []
+        },
+        {
+          "name": "Step.getProgress",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "getProgress",
+          "tests": []
+        },
+        {
+          "name": "Step.isRequired",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "isRequired",
+          "tests": []
+        },
+        {
+          "name": "Step.setProgress",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "setProgress",
+          "tests": []
+        }
+      ]
+    },
+    {
+      "id": "form-context-ui",
+      "title": "formContext.ui",
+      "docs": "clientapi/reference/formcontext-ui",
+      "probe": "ui",
+      "members": [
+        {
+          "name": "controls",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/ui.test.ts",
+            "src/testing/ts/xrm-fake/test/usage.test.ts",
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/runtime/ts/form-runtime/test/features.test.ts",
+            "src/runtime/ts/form-runtime/test/verify.test.ts",
+            "src/runtime/ts/form-runtime/test/wiring.test.ts"
+          ]
+        },
+        {
+          "name": "tabs",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/ui.test.ts",
+            "src/testing/ts/xrm-fake/test/usage.test.ts",
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/runtime/ts/form-runtime/test/features.test.ts",
+            "src/runtime/ts/form-runtime/test/verify.test.ts",
+            "src/runtime/ts/form-runtime/test/wiring.test.ts"
+          ],
+          "notes": "Generated forms export the tab names as constants."
+        },
+        {
+          "name": "quickForms",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "partial",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"],
+          "notes": "Always an empty collection."
+        },
+        {
+          "name": "navigation",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "partial",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"],
+          "notes": "`items` is always empty."
+        },
+        {
+          "name": "formSelector",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        },
+        {
+          "name": "headerSection",
+          "kind": "property",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        },
+        {
+          "name": "footerSection",
+          "kind": "property",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        },
+        {
+          "name": "process",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "partial",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/ui.test.ts",
+            "src/runtime/ts/form-runtime/test/wiring.test.ts"
+          ],
+          "notes": "See formContext.ui.process."
+        },
+        {
+          "name": "addOnLoad",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/ui.test.ts",
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/runtime/ts/form-runtime/test/form-entry.test.ts",
+            "src/runtime/ts/form-runtime/test/ordering.test.ts"
+          ],
+          "notes": "The runtime uses the OnLoad handler registered in the form editor instead."
+        },
+        {
+          "name": "addLoaded",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"],
+          "notes": "Runs after all OnLoad handlers in `triggerLoad`."
+        },
+        {
+          "name": "clearFormNotification",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/lifecycle.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"],
+          "notes": "The runtime clears its save error notification."
+        },
+        {
+          "name": "close",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"],
+          "notes": "Recorded (`isClosed()`)."
+        },
+        {
+          "name": "getFormType",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"],
+          "notes": "Create without id, Update with id or as configured; Update after the first save."
+        },
+        {
+          "name": "getViewPortHeight",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "partial",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"],
+          "notes": "Fixed 1080."
+        },
+        {
+          "name": "getViewPortWidth",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "partial",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"],
+          "notes": "Fixed 1920."
+        },
+        {
+          "name": "refreshRibbon",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/ui.test.ts",
+            "src/testing/ts/xrm-fake/test/control.test.ts"
+          ],
+          "notes": "Counted (`ribbonRefreshCount`)."
+        },
+        {
+          "name": "removeOnLoad",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/ui.test.ts",
+            "src/testing/ts/xrm-fake/test/control.test.ts"
+          ]
+        },
+        {
+          "name": "removeLoaded",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        },
+        {
+          "name": "setFormEntityName",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"],
+          "notes": "Recorded (`getFormEntityName()`)."
+        },
+        {
+          "name": "setFormNotification",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/lifecycle.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"],
+          "notes": "The runtime shows load and save errors as form notifications."
+        }
+      ]
+    },
+    {
+      "id": "form-selector",
+      "title": "formContext.ui.formSelector",
+      "docs": "clientapi/reference/formcontext-ui-formselector",
+      "probe": "formItem",
+      "members": [
+        {
+          "name": "getCurrentItem",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "probe": "formSelector",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"],
+          "notes": "Returns the first form of the spec."
+        },
+        {
+          "name": "items",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "probe": "formSelector",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"],
+          "notes": "From the `forms` option of the spec."
+        },
+        {
+          "name": "getId",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        },
+        {
+          "name": "getLabel",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        },
+        {
+          "name": "getVisible",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        },
+        {
+          "name": "navigate",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "partial",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"],
+          "notes": "Recorded (`formSelector.getNavigations()`); no form switch."
+        },
+        {
+          "name": "setVisible",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        }
+      ]
+    },
+    {
+      "id": "header-section",
+      "title": "formContext.ui.headerSection",
+      "docs": "clientapi/reference/formcontext-ui-headersection",
+      "probe": "headerSection",
+      "members": [
+        {
+          "name": "getBodyVisible",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        },
+        {
+          "name": "getCommandBarVisible",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        },
+        {
+          "name": "getTabNavigatorVisible",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        },
+        {
+          "name": "setBodyVisible",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        },
+        {
+          "name": "setCommandBarVisible",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        },
+        {
+          "name": "setTabNavigatorVisible",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        }
+      ]
+    },
+    {
+      "id": "ui-navigation",
+      "title": "formContext.ui.navigation (navigation items)",
+      "docs": "clientapi/reference/formcontext-ui-navigation",
+      "members": [
+        {
+          "name": "getId",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [],
+          "notes": "No navigation items can be declared; `navigation.items` is empty."
+        },
+        {
+          "name": "getLabel",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getVisible",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "setFocus",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "setLabel",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "setVisible",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        }
+      ]
+    },
+    {
+      "id": "ui-process",
+      "title": "formContext.ui.process (process control)",
+      "docs": "clientapi/reference/formcontext-ui-process",
+      "probe": "uiProcess",
+      "members": [
+        {
+          "name": "getDisplayState",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        },
+        {
+          "name": "getVisible",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        },
+        {
+          "name": "reflow",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"],
+          "notes": "Throws `XrmFakeError`."
+        },
+        {
+          "name": "setDisplayState",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        },
+        {
+          "name": "setVisible",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        }
+      ]
+    },
+    {
+      "id": "quick-forms",
+      "title": "formContext.ui.quickForms (quick view controls)",
+      "docs": "clientapi/reference/formcontext-ui-quickforms",
+      "members": [
+        {
+          "name": "getControl",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": [],
+          "notes": "Quick view controls cannot be declared in the fake; the collection is empty. Generated forms type them as `QuickFormControl`."
+        },
+        {
+          "name": "getControlType",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getDisabled",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getLabel",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getName",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getParent",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getVisible",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "isLoaded",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "refresh",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "setDisabled",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "setFocus",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "setLabel",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "setVisible",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": []
+        }
+      ]
+    },
+    {
+      "id": "tabs",
+      "title": "formContext.ui.tabs",
+      "docs": "clientapi/reference/formcontext-ui-tabs",
+      "probe": "tab",
+      "members": [
+        {
+          "name": "sections",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/ui.test.ts",
+            "src/testing/ts/xrm-fake/test/usage.test.ts"
+          ]
+        },
+        {
+          "name": "addTabStateChange",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"],
+          "notes": "Runtime handler list `onTabStateChange`."
+        },
+        {
+          "name": "getContentType",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getDisplayState",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/ui.test.ts",
+            "src/runtime/ts/form-runtime/test/wiring.test.ts"
+          ]
+        },
+        {
+          "name": "getLabel",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        },
+        {
+          "name": "getName",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/ui.test.ts",
+            "src/runtime/ts/form-runtime/test/wiring.test.ts"
+          ]
+        },
+        {
+          "name": "getParent",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        },
+        {
+          "name": "getVisible",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        },
+        {
+          "name": "removeTabStateChange",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        },
+        {
+          "name": "setContentType",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "setDisplayState",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "deprecated": true,
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"],
+          "notes": "Fires TabStateChange when the state changes, like the platform. Deprecation announced (use `setFocus`)."
+        },
+        {
+          "name": "setFocus",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"],
+          "notes": "Recorded (`hasFocus()`)."
+        },
+        {
+          "name": "setLabel",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        },
+        {
+          "name": "setVisible",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        }
+      ]
+    },
+    {
+      "id": "sections",
+      "title": "Tab sections",
+      "docs": "clientapi/reference/formcontext-ui-tab-sections",
+      "probe": "section",
+      "members": [
+        {
+          "name": "controls",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/ui.test.ts",
+            "src/testing/ts/xrm-fake/test/control.test.ts"
+          ]
+        },
+        {
+          "name": "getLabel",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/ui.test.ts",
+            "src/testing/ts/xrm-fake/test/control.test.ts"
+          ]
+        },
+        {
+          "name": "getName",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/ui.test.ts",
+            "src/testing/ts/xrm-fake/test/control.test.ts"
+          ]
+        },
+        {
+          "name": "getParent",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/ui.test.ts",
+            "src/testing/ts/xrm-fake/test/control.test.ts"
+          ]
+        },
+        {
+          "name": "getVisible",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/ui.test.ts",
+            "src/testing/ts/xrm-fake/test/control.test.ts"
+          ]
+        },
+        {
+          "name": "setLabel",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/ui.test.ts",
+            "src/testing/ts/xrm-fake/test/control.test.ts"
+          ]
+        },
+        {
+          "name": "setVisible",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/ui.test.ts",
+            "src/testing/ts/xrm-fake/test/control.test.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "attributes",
+      "title": "Columns (attributes)",
+      "docs": "clientapi/reference/attributes",
+      "probe": "attribute",
+      "members": [
+        {
+          "name": "controls",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/usage.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts",
+            "src/runtime/ts/form-runtime/test/features.test.ts",
+            "src/runtime/ts/form-runtime/test/verify.test.ts",
+            "src/runtime/ts/form-runtime/test/wiring.test.ts",
+            "src/runtime/ts/validation/test/form.test.ts"
+          ],
+          "notes": "Controls bound to the column."
+        },
+        {
+          "name": "addOnChange",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/attribute.test.ts",
+            "src/testing/ts/xrm-fake/test/usage.test.ts"
+          ],
+          "notes": "Runtime handler list `onChange` (`on([...], handler)`, `runOnLoad`)."
+        },
+        {
+          "name": "fireOnChange",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/field-writer.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/attribute.test.ts",
+            "src/runtime/ts/form-runtime/test/features.test.ts",
+            "src/runtime/ts/form-runtime/test/ordering.test.ts",
+            "src/runtime/ts/form-runtime/test/wiring.test.ts"
+          ],
+          "notes": "`IFieldWriter.setAndNotify` sets and fires."
+        },
+        {
+          "name": "getAttributeType",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/attribute.test.ts",
+            "src/testing/ts/xrm-fake/test/events.test.ts"
+          ]
+        },
+        {
+          "name": "getFormat",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/attribute.test.ts"],
+          "notes": "Null for columns without a format, as on the platform."
+        },
+        {
+          "name": "getInitialValue",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/attribute.test.ts"],
+          "notes": "Platform: boolean and option set columns only; the fake answers for every type."
+        },
+        {
+          "name": "getIsDirty",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/attribute.test.ts",
+            "src/testing/ts/xrm-fake/test/events.test.ts"
+          ]
+        },
+        {
+          "name": "getIsPartyList",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/attribute.test.ts"],
+          "notes": "Lookup columns."
+        },
+        {
+          "name": "getMax",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/attribute.test.ts"],
+          "notes": "Number columns."
+        },
+        {
+          "name": "getMaxLength",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/attribute.test.ts"],
+          "notes": "Text columns; default 100."
+        },
+        {
+          "name": "getMin",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/attribute.test.ts"],
+          "notes": "Number columns."
+        },
+        {
+          "name": "getName",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/attribute.test.ts",
+            "src/testing/ts/xrm-fake/test/events.test.ts",
+            "src/runtime/ts/form-runtime/test/wiring.test.ts"
+          ]
+        },
+        {
+          "name": "getOption",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/attribute.test.ts"],
+          "notes": "Option set columns, by value or label."
+        },
+        {
+          "name": "getOptions",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/attribute.test.ts"],
+          "notes": "Option set columns; all options of the column (control filtering does not change it, as on the platform)."
+        },
+        {
+          "name": "getParent",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/attribute.test.ts"]
+        },
+        {
+          "name": "getPrecision",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/attribute.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts"
+          ],
+          "notes": "Number columns."
+        },
+        {
+          "name": "getRequiredLevel",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/attribute.test.ts"]
+        },
+        {
+          "name": "getSelectedOption",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/attribute.test.ts"]
+        },
+        {
+          "name": "getSubmitMode",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/attribute.test.ts"]
+        },
+        {
+          "name": "getText",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/attribute.test.ts"]
+        },
+        {
+          "name": "getUserPrivilege",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "partial",
+          "tests": ["src/testing/ts/xrm-fake/test/attribute.test.ts"],
+          "notes": "Always full privileges (no field security)."
+        },
+        {
+          "name": "getValue",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/validation/src/form/snapshot.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/attribute.test.ts",
+            "src/testing/ts/xrm-fake/test/usage.test.ts",
+            "src/runtime/ts/form-runtime/test/features.test.ts",
+            "src/runtime/ts/form-runtime/test/wiring.test.ts",
+            "templates/dataverse-project/frontend/test/account-form.test.ts"
+          ],
+          "notes": "Validation runtime reads values into its snapshot."
+        },
+        {
+          "name": "isValid",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": [],
+          "notes": "Not declared by `@types/xrm` 9.0.97 for columns; the fake has no column `isValid`."
+        },
+        {
+          "name": "removeOnChange",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/attribute.test.ts"]
+        },
+        {
+          "name": "setIsValid",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "partial",
+          "fake": "partial",
+          "tests": ["src/testing/ts/xrm-fake/test/attribute.test.ts"],
+          "notes": "Stored; `data.isValid()` reflects it, but the fake save is not blocked."
+        },
+        {
+          "name": "setPrecision",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/attribute.test.ts"]
+        },
+        {
+          "name": "setRequiredLevel",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "partial",
+          "tests": ["src/testing/ts/xrm-fake/test/attribute.test.ts"],
+          "notes": "Stored only: the fake save does not enforce required columns."
+        },
+        {
+          "name": "setSubmitMode",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "partial",
+          "tests": ["src/testing/ts/xrm-fake/test/attribute.test.ts"],
+          "notes": "Stored only: the fake save does not use it."
+        },
+        {
+          "name": "setValue",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/field-writer.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/attribute.test.ts",
+            "src/testing/ts/xrm-fake/test/usage.test.ts",
+            "src/testing/ts/xrm-fake/test/events.test.ts",
+            "src/runtime/ts/validation/test/form.test.ts",
+            "templates/dataverse-project/frontend/test/account-form.test.ts"
+          ],
+          "notes": "Checked against column type and options; does not fire OnChange (platform behaviour). `setAndNotify` wraps it."
+        }
+      ]
+    },
+    {
+      "id": "controls-standard",
+      "title": "Controls: standard (all field controls)",
+      "docs": "clientapi/reference/controls",
+      "probe": "control",
+      "members": [
+        {
+          "name": "addNotification",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "Level and actions are recorded (`getNotifications()`)."
+        },
+        {
+          "name": "clearNotification",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/validation/src/form/validation-script.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/testing/ts/xrm-fake/test/usage.test.ts"
+          ],
+          "notes": "Validation runtime clears its messages."
+        },
+        {
+          "name": "getAttribute",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/testing/ts/xrm-fake/test/usage.test.ts",
+            "src/testing/ts/xrm-fake/test/attribute.test.ts"
+          ]
+        },
+        {
+          "name": "getControlType",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "standard, lookup, optionset or subgrid."
+        },
+        {
+          "name": "getDisabled",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"]
+        },
+        {
+          "name": "getLabel",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/testing/ts/xrm-fake/test/ui.test.ts"
+          ]
+        },
+        {
+          "name": "getName",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/testing/ts/xrm-fake/test/ui.test.ts",
+            "src/testing/ts/xrm-fake/test/attribute.test.ts",
+            "src/runtime/ts/form-runtime/test/wiring.test.ts"
+          ]
+        },
+        {
+          "name": "getOutputs",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "partial",
+          "fake": "partial",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "Always an empty dictionary."
+        },
+        {
+          "name": "addOnOutputChange",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "Runtime handler list `onOutputChange`; trigger `triggerOutputChange`."
+        },
+        {
+          "name": "removeOnOutputChange",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"]
+        },
+        {
+          "name": "getParent",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/testing/ts/xrm-fake/test/ui.test.ts",
+            "src/testing/ts/xrm-fake/test/attribute.test.ts"
+          ],
+          "notes": "Throws when the control is not placed in a section."
+        },
+        {
+          "name": "getValue",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [],
+          "notes": "Value as the user types; not in `@types/xrm` 9.0.97."
+        },
+        {
+          "name": "getVisible",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/testing/ts/xrm-fake/test/ui.test.ts"
+          ]
+        },
+        {
+          "name": "setDisabled",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"]
+        },
+        {
+          "name": "setFocus",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/testing/ts/xrm-fake/test/ui.test.ts"
+          ],
+          "notes": "Recorded (`hasFocus()`)."
+        },
+        {
+          "name": "setLabel",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/testing/ts/xrm-fake/test/ui.test.ts"
+          ]
+        },
+        {
+          "name": "setNotification",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/validation/src/form/validation-script.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/testing/ts/xrm-fake/test/usage.test.ts"
+          ],
+          "notes": "Validation runtime shows its messages on the controls of a column."
+        },
+        {
+          "name": "setVisible",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/testing/ts/xrm-fake/test/ui.test.ts"
+          ]
+        },
+        {
+          "name": "addEventHandler",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [],
+          "notes": "Custom events of code components."
+        }
+      ]
+    },
+    {
+      "id": "controls-lookup",
+      "title": "Controls: lookup",
+      "docs": "clientapi/reference/controls",
+      "probe": "lookupControl",
+      "members": [
+        {
+          "name": "addCustomFilter",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "partial",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/runtime/ts/form-runtime/test/wiring.test.ts"
+          ],
+          "notes": "Recorded and returned by `triggerPreSearch()`; not applied to any search result (the fake has no lookup search)."
+        },
+        {
+          "name": "addCustomView",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "partial",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "Recorded (`getCustomViews()`); no view is applied."
+        },
+        {
+          "name": "addOnLookupTagClick",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "Runtime handler list `onLookupTagClick`; trigger `triggerLookupTagClick`."
+        },
+        {
+          "name": "addPreSearch",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "Runtime handler list `onPreSearch`; `triggerPreSearch()` runs the handlers."
+        },
+        {
+          "name": "getDefaultView",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"]
+        },
+        {
+          "name": "getEntityTypes",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "Defaults to the column targets."
+        },
+        {
+          "name": "removeOnLookupTagClick",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"]
+        },
+        {
+          "name": "removePreSearch",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"]
+        },
+        {
+          "name": "setDefaultView",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "Stored only."
+        },
+        {
+          "name": "setEntityTypes",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"]
+        }
+      ]
+    },
+    {
+      "id": "controls-optionset",
+      "title": "Controls: choice / choices (option set)",
+      "docs": "clientapi/reference/controls",
+      "probe": "optionSetControl",
+      "members": [
+        {
+          "name": "addOption",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "Inserted at the index into the control's option list."
+        },
+        {
+          "name": "clearOptions",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"]
+        },
+        {
+          "name": "getOptions",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "partial",
+          "fake": "partial",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/testing/ts/xrm-fake/test/attribute.test.ts"
+          ],
+          "notes": "Faithful filtering (removed options disappear), but the platform's blank option is not included."
+        },
+        {
+          "name": "removeOption",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "Removes the option from the control's `getOptions()`; the column keeps all options."
+        }
+      ]
+    },
+    {
+      "id": "controls-date",
+      "title": "Controls: date",
+      "docs": "clientapi/reference/controls",
+      "probe": "dateControl",
+      "members": [
+        {
+          "name": "getShowTime",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "Date-time columns only."
+        },
+        {
+          "name": "setShowTime",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"]
+        }
+      ]
+    },
+    {
+      "id": "controls-iframe",
+      "title": "Controls: IFRAME and web resource",
+      "docs": "clientapi/reference/controls",
+      "members": [
+        {
+          "name": "getContentWindow",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": [],
+          "notes": "IFRAME/web resource controls cannot be declared in the fake."
+        },
+        {
+          "name": "getInitialUrl",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getObject",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getSrc",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "setSrc",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getData",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "deprecated": true,
+          "tests": [],
+          "notes": "Silverlight web resources; deprecated."
+        },
+        {
+          "name": "setData",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "deprecated": true,
+          "tests": [],
+          "notes": "Silverlight web resources; deprecated."
+        }
+      ]
+    },
+    {
+      "id": "controls-kbsearch",
+      "title": "Controls: knowledge base search",
+      "docs": "clientapi/reference/controls",
+      "members": [
+        {
+          "name": "addOnPostSearch",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [],
+          "notes": "Knowledge base search controls cannot be declared in the fake."
+        },
+        {
+          "name": "addOnResultOpened",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "addOnSelection",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getSearchQuery",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getSelectedResults",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getTotalResultCount",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "openSearchResult",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "removeOnPostSearch",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "removeOnResultOpened",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "removeOnSelection",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "setSearchQuery",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        }
+      ]
+    },
+    {
+      "id": "controls-timeline",
+      "title": "Controls: timeline and timer",
+      "docs": "clientapi/reference/controls",
+      "members": [
+        {
+          "name": "refresh",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [],
+          "notes": "Timeline wall and timer controls cannot be declared in the fake."
+        },
+        {
+          "name": "getState",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [],
+          "notes": "Timer control."
+        }
+      ]
+    },
+    {
+      "id": "grid-control",
+      "title": "Subgrid: GridControl",
+      "docs": "clientapi/reference/grids/gridcontrol",
+      "probe": "gridControl",
+      "members": [
+        {
+          "name": "addOnLoad",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/runtime/ts/form-runtime/test/form-entry.test.ts",
+            "src/runtime/ts/form-runtime/test/ordering.test.ts"
+          ],
+          "notes": "Runtime handler list `onSubgridLoad`; trigger `triggerLoad()`."
+        },
+        {
+          "name": "getEntityName",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/runtime/ts/form-runtime/test/verify.test.ts",
+            "src/runtime/ts/form-runtime/test/wiring.test.ts"
+          ]
+        },
+        {
+          "name": "getFetchXml",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "partial",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "Always an empty string."
+        },
+        {
+          "name": "getGrid",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "partial",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "Always an empty grid; rows cannot be declared."
+        },
+        {
+          "name": "getGridType",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getRelationship",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "Throws `XrmFakeError`."
+        },
+        {
+          "name": "getUrl",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "Throws `XrmFakeError`."
+        },
+        {
+          "name": "getViewSelector",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "Throws `XrmFakeError`: view switching cannot be tested."
+        },
+        {
+          "name": "openRelatedGrid",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "Throws `XrmFakeError`."
+        },
+        {
+          "name": "refresh",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "partial",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/runtime/ts/form-runtime/test/features.test.ts",
+            "src/runtime/ts/form-runtime/test/form-entry.test.ts"
+          ],
+          "notes": "Counted (`refreshCount`); does not raise subgrid OnLoad."
+        },
+        {
+          "name": "refreshRibbon",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "partial",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "Counted (`ribbonRefreshCount`)."
+        },
+        {
+          "name": "removeOnLoad",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"]
+        }
+      ]
+    },
+    {
+      "id": "grid",
+      "title": "Subgrid: Grid, rows and view selector",
+      "docs": "clientapi/reference/grids",
+      "probe": "grid",
+      "members": [
+        {
+          "name": "Grid.getRows",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "partial",
+          "symbol": "getRows",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "Always empty."
+        },
+        {
+          "name": "Grid.getSelectedRows",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "partial",
+          "symbol": "getSelectedRows",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "Always empty."
+        },
+        {
+          "name": "Grid.getTotalRecordCount",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "partial",
+          "symbol": "getTotalRecordCount",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "Always 0."
+        },
+        {
+          "name": "GridRow.data",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "symbol": "data",
+          "tests": [],
+          "notes": "No rows."
+        },
+        {
+          "name": "GridRow.getData",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "symbol": "getData",
+          "deprecated": true,
+          "tests": [],
+          "notes": "Deprecated: use `GridRow.data`."
+        },
+        {
+          "name": "GridRowData.entity",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "symbol": "entity",
+          "tests": []
+        },
+        {
+          "name": "GridRowData.getEntity",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "symbol": "getEntity",
+          "deprecated": true,
+          "tests": [],
+          "notes": "Deprecated: use `GridRowData.entity`."
+        },
+        {
+          "name": "GridEntity.attributes",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "symbol": "attributes",
+          "tests": [],
+          "notes": "Editable grids."
+        },
+        {
+          "name": "GridEntity.getEntityName",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "symbol": "getEntityName",
+          "tests": []
+        },
+        {
+          "name": "GridEntity.getEntityReference",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "symbol": "getEntityReference",
+          "tests": []
+        },
+        {
+          "name": "GridEntity.getId",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "symbol": "getId",
+          "tests": []
+        },
+        {
+          "name": "GridEntity.getPrimaryAttributeValue",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "symbol": "getPrimaryAttributeValue",
+          "tests": []
+        },
+        {
+          "name": "GridAttribute.getName / getValue / setValue / getRequiredLevel / setRequiredLevel",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "getValue",
+          "tests": [],
+          "notes": "Editable grid cells."
+        },
+        {
+          "name": "GridCell.getLabel / getDisabled / setDisabled / setNotification / clearNotification",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "setNotification",
+          "tests": [],
+          "notes": "Editable grid cells."
+        },
+        {
+          "name": "ViewSelector.getCurrentView",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "symbol": "getCurrentView",
+          "tests": [],
+          "notes": "`getViewSelector()` throws in the fake."
+        },
+        {
+          "name": "ViewSelector.isVisible",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "symbol": "isVisible",
+          "tests": []
+        },
+        {
+          "name": "ViewSelector.setCurrentView",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "partial",
+          "fake": "no",
+          "symbol": "setCurrentView",
+          "tests": []
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "title": "Events",
+      "docs": "clientapi/reference/events",
+      "probe": "form",
+      "members": [
+        {
+          "name": "Column OnChange",
+          "kind": "event",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "symbol": "addOnChange",
+          "probe": "attribute",
+          "fakeMember": "simulateUserInput",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/usage.test.ts",
+            "src/testing/ts/xrm-fake/test/attribute.test.ts"
+          ],
+          "notes": "`fireOnChange()` / `simulateUserInput(value)`."
+        },
+        {
+          "name": "Form OnLoad",
+          "kind": "event",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "symbol": "createFormEntry",
+          "fakeMember": "triggerLoad",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/form-entry.ts",
+          "tests": ["src/runtime/ts/form-runtime/test/form-entry.test.ts"],
+          "notes": "`triggerLoad({ handlers, dataLoadState })`; the runtime entry is the only editor-registered handler."
+        },
+        {
+          "name": "Form Loaded",
+          "kind": "event",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "yes",
+          "symbol": "addLoaded",
+          "fakeMember": "triggerLoad",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/events.test.ts",
+            "src/testing/ts/xrm-fake/test/ui.test.ts"
+          ],
+          "notes": "`ui.addLoaded` handlers run at the end of `triggerLoad`."
+        },
+        {
+          "name": "Form OnSave",
+          "kind": "event",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "symbol": "addOnSave",
+          "fakeMember": "triggerSave",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/form-entry.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/events.test.ts",
+            "src/testing/ts/xrm-fake/test/usage.test.ts"
+          ],
+          "notes": "`triggerSave({ saveMode })`, async handlers with the 10 s limit, `preventDefaultOnError`."
+        },
+        {
+          "name": "Form data OnLoad",
+          "kind": "event",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "symbol": "addOnLoad",
+          "fakeMember": "triggerLoad",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/form-entry.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/events.test.ts",
+            "src/testing/ts/xrm-fake/test/control.test.ts",
+            "src/testing/ts/xrm-fake/test/ui.test.ts",
+            "src/runtime/ts/form-runtime/test/form-entry.test.ts",
+            "src/runtime/ts/form-runtime/test/ordering.test.ts"
+          ],
+          "notes": "After save (state 2) and refresh (state 3)."
+        },
+        {
+          "name": "PostSave",
+          "kind": "event",
+          "onPrem91": "no",
+          "runtime": "yes",
+          "fake": "yes",
+          "symbol": "addOnPostSave",
+          "fakeMember": "failNextSave",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/events.test.ts"],
+          "notes": "Runs after every save attempt; `failNextSave()` simulates a server error."
+        },
+        {
+          "name": "PreSearch",
+          "kind": "event",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "symbol": "addPreSearch",
+          "probe": "lookupControl",
+          "fakeMember": "triggerPreSearch",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"],
+          "notes": "`triggerPreSearch()` returns the filters the handlers added."
+        },
+        {
+          "name": "PostSearch",
+          "kind": "event",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "addOnPostSearch",
+          "tests": [],
+          "notes": "Knowledge base search."
+        },
+        {
+          "name": "OnLookupTagClick",
+          "kind": "event",
+          "onPrem91": "no",
+          "runtime": "yes",
+          "fake": "yes",
+          "symbol": "addOnLookupTagClick",
+          "probe": "lookupControl",
+          "fakeMember": "triggerLookupTagClick",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"]
+        },
+        {
+          "name": "OnOutputChange",
+          "kind": "event",
+          "onPrem91": "no",
+          "runtime": "yes",
+          "fake": "yes",
+          "symbol": "addOnOutputChange",
+          "probe": "control",
+          "fakeMember": "triggerOutputChange",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/control.test.ts"]
+        },
+        {
+          "name": "TabStateChange",
+          "kind": "event",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "symbol": "addTabStateChange",
+          "probe": "tab",
+          "fakeMember": "triggerTabStateChange",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/ui.test.ts"]
+        },
+        {
+          "name": "Subgrid OnLoad",
+          "kind": "event",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "symbol": "onSubgridLoad",
+          "probe": "gridControl",
+          "fakeMember": "triggerLoad",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": ["src/runtime/ts/form-runtime/test/wiring.test.ts"],
+          "notes": "`refresh()` does not raise it; call `triggerLoad()`."
+        },
+        {
+          "name": "OnPreStageChange",
+          "kind": "event",
+          "onPrem91": "no",
+          "runtime": "yes",
+          "fake": "yes",
+          "symbol": "addOnPreStageChange",
+          "probe": "process",
+          "fakeMember": "triggerPreStageChange",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"]
+        },
+        {
+          "name": "OnStageChange",
+          "kind": "event",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "symbol": "addOnStageChange",
+          "probe": "process",
+          "fakeMember": "triggerStageChange",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"]
+        },
+        {
+          "name": "OnStageSelected",
+          "kind": "event",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "symbol": "addOnStageSelected",
+          "probe": "process",
+          "fakeMember": "triggerStageSelected",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"]
+        },
+        {
+          "name": "OnPreProcessStatusChange",
+          "kind": "event",
+          "onPrem91": "no",
+          "runtime": "yes",
+          "fake": "yes",
+          "symbol": "addOnPreProcessStatusChange",
+          "probe": "process",
+          "fakeMember": "triggerPreProcessStatusChange",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"]
+        },
+        {
+          "name": "OnProcessStatusChange",
+          "kind": "event",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "symbol": "addOnProcessStatusChange",
+          "probe": "process",
+          "fakeMember": "triggerProcessStatusChange",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/wiring.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/process.test.ts"]
+        },
+        {
+          "name": "Grid OnRecordSelect",
+          "kind": "event",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "OnRecordSelect",
+          "tests": [],
+          "notes": "Editable grids: no row model in the fake."
+        },
+        {
+          "name": "Grid OnChange",
+          "kind": "event",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "OnChange",
+          "tests": [],
+          "notes": "Editable grids."
+        },
+        {
+          "name": "Grid OnSave",
+          "kind": "event",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "OnSave",
+          "tests": [],
+          "notes": "Editable grids."
+        },
+        {
+          "name": "OnReadyStateComplete",
+          "kind": "event",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [],
+          "notes": "IFRAME controls."
+        },
+        {
+          "name": "OnResultOpened",
+          "kind": "event",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "addOnResultOpened",
+          "tests": [],
+          "notes": "Knowledge base search."
+        },
+        {
+          "name": "OnSelection",
+          "kind": "event",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "addOnSelection",
+          "tests": [],
+          "notes": "Knowledge base search."
+        }
+      ]
+    },
+    {
+      "id": "xrm-app",
+      "title": "Xrm.App",
+      "docs": "clientapi/reference/xrm-app",
+      "probe": "app",
+      "members": [
+        {
+          "name": "addGlobalNotification",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [],
+          "notes": "`Xrm.App` members throw `XrmFakeError`."
+        },
+        {
+          "name": "clearGlobalNotification",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/xrm.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts"
+          ]
+        },
+        {
+          "name": "sidePanes.createPane",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "createPane",
+          "tests": []
+        },
+        {
+          "name": "sidePanes.getAllPanes",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "getAllPanes",
+          "tests": []
+        },
+        {
+          "name": "sidePanes.getPane",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "getPane",
+          "tests": []
+        },
+        {
+          "name": "sidePanes.getSelectedPane",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "getSelectedPane",
+          "tests": []
+        },
+        {
+          "name": "AppSidePane.close / select / navigate",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "navigate",
+          "tests": [],
+          "notes": "Pane objects."
+        }
+      ]
+    },
+    {
+      "id": "xrm-copilot",
+      "title": "Xrm.Copilot",
+      "docs": "clientapi/reference/xrm-copilot",
+      "probe": "xrm",
+      "members": [
+        {
+          "name": "addActionHandler",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [],
+          "notes": "Online only; not present on the fake `Xrm` (throws)."
+        },
+        {
+          "name": "addDefaultActionHandlers",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "executeEvent",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "executePrompt",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getCurrentAgent",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "isM365CopilotEnabled",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "openM365CopilotPanel",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "removeActionHandler",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "removeDefaultActionHandlers",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "sendPromptToM365Copilot",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "updateContext",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        }
+      ]
+    },
+    {
+      "id": "xrm-device",
+      "title": "Xrm.Device",
+      "docs": "clientapi/reference/xrm-device",
+      "probe": "device",
+      "members": [
+        {
+          "name": "captureAudio",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [],
+          "notes": "Mobile capabilities; `Xrm.Device` members throw."
+        },
+        {
+          "name": "captureImage",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "captureVideo",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getBarcodeValue",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": ["src/testing/ts/xrm-fake/test/xrm.test.ts"]
+        },
+        {
+          "name": "getCurrentPosition",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "pickFile",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        }
+      ]
+    },
+    {
+      "id": "xrm-encoding",
+      "title": "Xrm.Encoding",
+      "docs": "clientapi/reference/xrm-encoding",
+      "probe": "encoding",
+      "members": [
+        {
+          "name": "htmlAttributeEncode",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [],
+          "notes": "`Xrm.Encoding` members throw; pure functions that a fake could implement cheaply."
+        },
+        {
+          "name": "htmlDecode",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "htmlEncode",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "xmlAttributeEncode",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "xmlEncode",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/xrm.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xrm-navigation",
+      "title": "Xrm.Navigation",
+      "docs": "clientapi/reference/xrm-navigation",
+      "probe": "navigation",
+      "members": [
+        {
+          "name": "navigateTo",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "partial",
+          "tests": ["src/testing/ts/xrm-fake/test/xrm.test.ts"],
+          "notes": "Recorded; resolves immediately without a result (dialog return values cannot be scripted). Not in the 9.1 on-premises reference: use `openForm`/`openWebResource` there."
+        },
+        {
+          "name": "openAlertDialog",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/xrm.test.ts"],
+          "notes": "Recorded; resolves immediately."
+        },
+        {
+          "name": "openConfirmDialog",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/xrm.test.ts",
+            "src/testing/ts/xrm-fake/test/usage.test.ts"
+          ],
+          "notes": "Answers queued with `answerConfirmDialogs`; rejects without an answer."
+        },
+        {
+          "name": "openErrorDialog",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/xrm.test.ts"],
+          "notes": "Recorded."
+        },
+        {
+          "name": "openFile",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/xrm.test.ts"],
+          "notes": "Recorded."
+        },
+        {
+          "name": "openForm",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "partial",
+          "tests": ["src/testing/ts/xrm-fake/test/xrm.test.ts"],
+          "notes": "Recorded; always resolves with an empty `savedEntityReference`."
+        },
+        {
+          "name": "openUrl",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/xrm.test.ts"],
+          "notes": "Recorded."
+        },
+        {
+          "name": "openWebResource",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/xrm.test.ts"],
+          "notes": "Recorded."
+        }
+      ]
+    },
+    {
+      "id": "xrm-panel",
+      "title": "Xrm.Panel",
+      "docs": "clientapi/reference/xrm-panel",
+      "probe": "panel",
+      "members": [
+        {
+          "name": "loadPanel",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/xrm.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts"
+          ],
+          "notes": "Throws `XrmFakeError`."
+        }
+      ]
+    },
+    {
+      "id": "xrm-utility",
+      "title": "Xrm.Utility",
+      "docs": "clientapi/reference/xrm-utility",
+      "probe": "utility",
+      "members": [
+        {
+          "name": "closeProgressIndicator",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/xrm.test.ts"],
+          "notes": "State in `progressIndicator`, history in `calls`."
+        },
+        {
+          "name": "getAllowedStatusTransitions",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [],
+          "notes": "Throws `XrmFakeError`."
+        },
+        {
+          "name": "getEntityMetadata",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [],
+          "notes": "Throws `XrmFakeError`; no metadata store."
+        },
+        {
+          "name": "getEntityMainFormDescriptor",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getGlobalContext",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/services.ts",
+          "tests": ["src/testing/ts/xrm-fake/test/xrm.test.ts"],
+          "notes": "Runtime reads it for the global context services."
+        },
+        {
+          "name": "getLearningPathAttributeName",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getPageContext",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getResourceString",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": ["src/testing/ts/xrm-fake/test/xrm.test.ts"],
+          "notes": "The toolkit's i18n catalog replaces RESX web resources."
+        },
+        {
+          "name": "invokeProcessAction",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "lookupObjects",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [],
+          "notes": "Lookup dialog results cannot be scripted."
+        },
+        {
+          "name": "refreshParentGrid",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "showProgressIndicator",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/xrm.test.ts"]
+        }
+      ]
+    },
+    {
+      "id": "global-context",
+      "title": "Global context (Xrm.Utility.getGlobalContext())",
+      "docs": "clientapi/reference/xrm-utility/getglobalcontext",
+      "probe": "globalContext",
+      "members": [
+        {
+          "name": "client",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "partial",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/xrm.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts"
+          ],
+          "notes": "See below."
+        },
+        {
+          "name": "organizationSettings",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "partial",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/xrm.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts"
+          ]
+        },
+        {
+          "name": "userSettings",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "partial",
+          "runtimeRef": "src/runtime/ts/form-runtime/src/form-entry.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/xrm.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts",
+            "src/runtime/ts/form-runtime/test/command.test.ts",
+            "src/runtime/ts/form-runtime/test/form-entry.test.ts",
+            "src/runtime/ts/form-runtime/test/ordering.test.ts",
+            "src/runtime/ts/i18n/test/units.test.ts"
+          ],
+          "notes": "`Tokens.UserSettings`; the translator reads `languageId`."
+        },
+        {
+          "name": "getAdvancedConfigSetting",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getClientUrl",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/xrm.test.ts"],
+          "notes": "Configurable (`clientUrl`)."
+        },
+        {
+          "name": "getCurrentAppName",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/xrm.test.ts"],
+          "notes": "Configurable (`appName`)."
+        },
+        {
+          "name": "getCurrentAppProperties",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getCurrentAppUrl",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "partial",
+          "tests": ["src/testing/ts/xrm-fake/test/xrm.test.ts"],
+          "notes": "Returns the client URL."
+        },
+        {
+          "name": "getVersion",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "partial",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/xrm.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts"
+          ],
+          "notes": "Fixed `9.2.0.0` (the lab runs 9.1)."
+        },
+        {
+          "name": "getWebResourceUrl",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "partial",
+          "tests": ["src/testing/ts/xrm-fake/test/xrm.test.ts"],
+          "notes": "No cache token."
+        },
+        {
+          "name": "isOnPremises",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [],
+          "notes": "`@types/xrm` 9.0.97 declares `isOnPremise` (no trailing s); the fake implements that name (always false), so the documented `isOnPremises` throws."
+        },
+        {
+          "name": "prependOrgName",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "partial",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/xrm.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts"
+          ],
+          "notes": "Returns the path unchanged."
+        },
+        {
+          "name": "GetGlobalContext (ClientGlobalContext.js.aspx)",
+          "kind": "function",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "GetGlobalContext",
+          "tests": [],
+          "notes": "HTML web resources; `Xrm.Utility.getGlobalContext` is preferred."
+        }
+      ]
+    },
+    {
+      "id": "client-context",
+      "title": "Global context: client",
+      "docs": "clientapi/reference/xrm-utility/getglobalcontext/client",
+      "probe": "client",
+      "members": [
+        {
+          "name": "getClient",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/xrm.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts"
+          ],
+          "notes": "Always `Web`."
+        },
+        {
+          "name": "getClientState",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/xrm.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts"
+          ],
+          "notes": "Always `Online`."
+        },
+        {
+          "name": "getFormFactor",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/xrm.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts"
+          ]
+        },
+        {
+          "name": "isNetworkAvailable",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/xrm.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts"
+          ],
+          "notes": "Always true."
+        },
+        {
+          "name": "isOffline",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/xrm.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts"
+          ],
+          "notes": "Always false."
+        }
+      ]
+    },
+    {
+      "id": "organization-settings",
+      "title": "Global context: organizationSettings",
+      "docs": "clientapi/reference/xrm-utility/getglobalcontext/organizationsettings",
+      "probe": "organizationSettings",
+      "members": [
+        {
+          "name": "attributes",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "baseCurrency",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "baseCurrencyId",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "deprecated": true,
+          "tests": [],
+          "notes": "Deprecated: use `baseCurrency`."
+        },
+        {
+          "name": "defaultCountryCode",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "fullNameConventionCode",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "isAutoSaveEnabled",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/xrm.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts"
+          ],
+          "notes": "Configurable."
+        },
+        {
+          "name": "isTrialOrganization",
+          "kind": "property",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "languageId",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/xrm.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts",
+            "src/runtime/ts/form-runtime/test/command.test.ts",
+            "src/runtime/ts/form-runtime/test/form-entry.test.ts",
+            "src/runtime/ts/form-runtime/test/ordering.test.ts"
+          ],
+          "notes": "Configurable (`organizationLanguageId`)."
+        },
+        {
+          "name": "organizationExpiryDate",
+          "kind": "property",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "organizationId",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "uniqueName",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/xrm.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts"
+          ],
+          "notes": "Fixed `org`."
+        },
+        {
+          "name": "useSkypeProtocol",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        }
+      ]
+    },
+    {
+      "id": "user-settings",
+      "title": "Global context: userSettings",
+      "docs": "clientapi/reference/xrm-utility/getglobalcontext/usersettings",
+      "probe": "userSettings",
+      "members": [
+        {
+          "name": "dateFormattingInfo",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "tests": [],
+          "notes": "Date formatting in tests cannot follow user settings."
+        },
+        {
+          "name": "defaultDashboardId",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/defaults.test.ts"]
+        },
+        {
+          "name": "isGuidedHelpEnabled",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/defaults.test.ts"]
+        },
+        {
+          "name": "isHighContrastEnabled",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/defaults.test.ts"]
+        },
+        {
+          "name": "isRTL",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/xrm.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts"
+          ]
+        },
+        {
+          "name": "languageId",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/i18n/src/language-provider.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/xrm.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts",
+            "src/runtime/ts/form-runtime/test/command.test.ts",
+            "src/runtime/ts/form-runtime/test/form-entry.test.ts",
+            "src/runtime/ts/form-runtime/test/ordering.test.ts",
+            "src/runtime/ts/i18n/test/units.test.ts"
+          ],
+          "notes": "The translator picks the user language."
+        },
+        {
+          "name": "roles",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/xrm.test.ts"],
+          "notes": "Configurable."
+        },
+        {
+          "name": "securityRolePrivileges",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "partial",
+          "tests": ["src/testing/ts/xrm-fake/test/defaults.test.ts"],
+          "notes": "Always empty."
+        },
+        {
+          "name": "securityRoles",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "deprecated": true,
+          "tests": [],
+          "notes": "Deprecated: use `roles`. Throws in the fake."
+        },
+        {
+          "name": "transactionCurrency",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/xrm.test.ts"]
+        },
+        {
+          "name": "transactionCurrencyId",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "deprecated": true,
+          "tests": [],
+          "notes": "Deprecated: use `transactionCurrency`."
+        },
+        {
+          "name": "userId",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/xrm.test.ts"]
+        },
+        {
+          "name": "userName",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/xrm.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts",
+            "src/runtime/ts/form-runtime/test/form-entry.test.ts"
+          ]
+        },
+        {
+          "name": "getSecurityRolePrivilegesInfo",
+          "kind": "method",
+          "onPrem91": "no",
+          "runtime": "no",
+          "fake": "no",
+          "tests": []
+        },
+        {
+          "name": "getTimeZoneOffsetMinutes",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/xrm.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts"
+          ],
+          "notes": "Configurable."
+        }
+      ]
+    },
+    {
+      "id": "xrm-webapi",
+      "title": "Xrm.WebApi",
+      "docs": "clientapi/reference/xrm-webapi",
+      "probe": "webApi",
+      "members": [
+        {
+          "name": "createRecord",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/webapi/src/xrm-transport.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/web-api.test.ts",
+            "src/runtime/ts/webapi/test/client.test.ts",
+            "src/runtime/ts/webapi/test/register.test.ts"
+          ],
+          "notes": "`IWebApiClient.create`."
+        },
+        {
+          "name": "deleteRecord",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/webapi/src/xrm-transport.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/web-api.test.ts",
+            "src/runtime/ts/webapi/test/client.test.ts",
+            "src/runtime/ts/webapi/test/errors.test.ts",
+            "src/runtime/ts/webapi/test/register.test.ts"
+          ],
+          "notes": "`IWebApiClient.delete`."
+        },
+        {
+          "name": "retrieveRecord",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/webapi/src/xrm-transport.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/web-api.test.ts",
+            "src/testing/ts/xrm-fake/test/usage.test.ts",
+            "src/runtime/ts/webapi/test/client.test.ts",
+            "src/runtime/ts/webapi/test/errors.test.ts",
+            "src/runtime/ts/webapi/test/register.test.ts"
+          ],
+          "notes": "`$select` only."
+        },
+        {
+          "name": "retrieveMultipleRecords",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "partial",
+          "runtimeRef": "src/runtime/ts/webapi/src/xrm-transport.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/web-api.test.ts",
+            "src/runtime/ts/webapi/test/client.test.ts",
+            "src/runtime/ts/webapi/test/details.test.ts",
+            "src/runtime/ts/webapi/test/register.test.ts"
+          ],
+          "notes": "Fake: `$select`, `$filter` with `eq`/`and`, `$top`; no `$expand`, `$orderby`, FetchXML or paging. The client builds richer queries than the fake answers."
+        },
+        {
+          "name": "updateRecord",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "yes",
+          "fake": "yes",
+          "runtimeRef": "src/runtime/ts/webapi/src/xrm-transport.ts",
+          "tests": [
+            "src/testing/ts/xrm-fake/test/web-api.test.ts",
+            "src/runtime/ts/webapi/test/client.test.ts",
+            "src/runtime/ts/webapi/test/details.test.ts",
+            "src/runtime/ts/webapi/test/register.test.ts"
+          ]
+        },
+        {
+          "name": "isAvailableOffline",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "partial",
+          "tests": ["src/testing/ts/xrm-fake/test/web-api.test.ts"],
+          "notes": "Always false."
+        },
+        {
+          "name": "online",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "tests": ["src/testing/ts/xrm-fake/test/web-api.test.ts"],
+          "notes": "Same object as `Xrm.WebApi`."
+        },
+        {
+          "name": "offline",
+          "kind": "property",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "partial",
+          "tests": ["src/testing/ts/xrm-fake/test/web-api.test.ts"],
+          "notes": "Same in-memory store as online."
+        },
+        {
+          "name": "online.execute",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "execute",
+          "tests": ["src/testing/ts/xrm-fake/test/web-api.test.ts"],
+          "notes": "Rejects as unsupported: custom actions, functions and `$batch` cannot be tested with the fake."
+        },
+        {
+          "name": "online.executeMultiple",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "executeMultiple",
+          "tests": ["src/testing/ts/xrm-fake/test/web-api.test.ts"],
+          "notes": "Rejects as unsupported."
+        }
+      ]
+    },
+    {
+      "id": "deprecated",
+      "title": "Deprecated members (no longer in the reference)",
+      "docs": "https://learn.microsoft.com/power-platform/important-changes-coming#some-client-apis-are-deprecated",
+      "probe": "xrm",
+      "members": [
+        {
+          "name": "Xrm.Page",
+          "kind": "object",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "Page",
+          "deprecated": true,
+          "tests": [],
+          "notes": "Use `executionContext.getFormContext()`. Left out of the fake on purpose (throws)."
+        },
+        {
+          "name": "Xrm.Mobile.offline",
+          "kind": "object",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "Mobile",
+          "deprecated": true,
+          "tests": [],
+          "notes": "Use `Xrm.WebApi.offline`."
+        },
+        {
+          "name": "Xrm.Utility.alertDialog",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "alertDialog",
+          "probe": "utility",
+          "deprecated": true,
+          "tests": [],
+          "notes": "Use `Xrm.Navigation.openAlertDialog`."
+        },
+        {
+          "name": "Xrm.Utility.confirmDialog",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "confirmDialog",
+          "probe": "utility",
+          "deprecated": true,
+          "tests": [],
+          "notes": "Use `Xrm.Navigation.openConfirmDialog`."
+        },
+        {
+          "name": "Xrm.Utility.openEntityForm",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "openEntityForm",
+          "probe": "utility",
+          "deprecated": true,
+          "tests": [],
+          "notes": "Use `Xrm.Navigation.openForm`."
+        },
+        {
+          "name": "Xrm.Utility.openQuickCreate",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "openQuickCreate",
+          "probe": "utility",
+          "deprecated": true,
+          "tests": [],
+          "notes": "Use `Xrm.Navigation.openForm`."
+        },
+        {
+          "name": "Xrm.Utility.openWebResource",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "openWebResource",
+          "probe": "utility",
+          "deprecated": true,
+          "tests": [],
+          "notes": "Use `Xrm.Navigation.openWebResource`."
+        },
+        {
+          "name": "Xrm.Utility.isActivityType",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "isActivityType",
+          "probe": "utility",
+          "deprecated": true,
+          "tests": [],
+          "notes": "Use `Xrm.Utility.getEntityMetadata`."
+        },
+        {
+          "name": "context.getUserId / getUserName / getUserLcid / getUserRoles",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "getUserId",
+          "probe": "globalContext",
+          "deprecated": true,
+          "tests": [],
+          "notes": "Use `userSettings`. Throws in the fake."
+        },
+        {
+          "name": "context.getOrgLcid / getOrgUniqueName / getIsAutoSaveEnabled",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "getOrgLcid",
+          "probe": "globalContext",
+          "deprecated": true,
+          "tests": [],
+          "notes": "Use `organizationSettings`."
+        },
+        {
+          "name": "context.getQueryStringParameters",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "getQueryStringParameters",
+          "probe": "globalContext",
+          "deprecated": true,
+          "tests": [],
+          "notes": "Use `Xrm.Utility.getPageContext` or the form parameters."
+        },
+        {
+          "name": "context.getTimeZoneOffsetMinutes",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "yes",
+          "symbol": "getTimeZoneOffsetMinutes",
+          "probe": "globalContext",
+          "deprecated": true,
+          "tests": [
+            "src/testing/ts/xrm-fake/test/xrm.test.ts",
+            "src/testing/ts/xrm-fake/test/defaults.test.ts"
+          ],
+          "notes": "Use `userSettings.getTimeZoneOffsetMinutes`."
+        },
+        {
+          "name": "control.addOnKeyPress / removeOnKeyPress / fireOnKeyPress",
+          "kind": "method",
+          "onPrem91": "yes",
+          "runtime": "no",
+          "fake": "no",
+          "symbol": "addOnKeyPress",
+          "probe": "control",
+          "deprecated": true,
+          "tests": [],
+          "notes": "No replacement."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "title": "Option set filtering per control",
+      "member": "controls-optionset/getOptions",
+      "why": "Dependent choices are among the most common form scripts. The fake filters faithfully but omits the platform's blank option, and the toolkit offers no typed helper or generated option values for filtering."
+    },
+    {
+      "title": "Lookup custom filters applied to a search",
+      "member": "controls-lookup/addCustomFilter",
+      "why": "Filters are only recorded; the fake cannot show which records a filtered lookup offers, so wrong FetchXML filter fragments pass the tests. No typed builder for filter XML."
+    },
+    {
+      "title": "Lookup custom views and default view",
+      "member": "controls-lookup/addCustomView",
+      "why": "Views are only recorded; the FetchXML and layout XML are not validated."
+    },
+    {
+      "title": "Subgrid view switching (view selector)",
+      "member": "grid/ViewSelector.setCurrentView",
+      "why": "`getViewSelector()` throws in the fake and the runtime has no helper, so subgrid view switching cannot be unit tested."
+    },
+    {
+      "title": "Subgrid rows and selection",
+      "member": "grid/Grid.getRows",
+      "why": "The fake grid is always empty; scripts that count or read rows (`getRows`, `getSelectedRows`, `getTotalRecordCount`) cannot be tested."
+    },
+    {
+      "title": "Subgrid refresh raising OnLoad",
+      "member": "grid-control/refresh",
+      "why": "`refresh()` is only counted; it does not raise the subgrid OnLoad as the platform does."
+    },
+    {
+      "title": "Quick view controls",
+      "member": "quick-forms/getControl",
+      "why": "Quick view controls cannot be declared in the fake (`ui.quickForms` is empty); `isLoaded`/`refresh`/`getControl` cannot be tested."
+    },
+    {
+      "title": "Required level enforced on save",
+      "member": "attributes/setRequiredLevel",
+      "why": "The fake save ignores required columns, `setIsValid(false)` and control notifications, so a test cannot show that the platform would block a save."
+    },
+    {
+      "title": "Business process flow navigation",
+      "member": "form-context-data-process/moveNext",
+      "why": "`moveNext`, `movePrevious`, `setActiveStage`, `setActiveProcess`, `getActivePath` and steps throw; only the events and active/selected stage are faked."
+    },
+    {
+      "title": "BPF process instances and status",
+      "member": "form-context-data-process/setStatus",
+      "why": "`getProcessInstances`, `setActiveProcessInstance`, `getStatus`/`setStatus` on the process manager are missing."
+    },
+    {
+      "title": "Tab content type and navigation items",
+      "member": "tabs/setContentType",
+      "why": "`getContentType`/`setContentType` and the form navigation items (`ui.navigation.items`) are not supported."
+    },
+    {
+      "title": "Global notifications",
+      "member": "xrm-app/addGlobalNotification",
+      "why": "`Xrm.App.addGlobalNotification` is the supported app-level banner; it throws in the fake and has no runtime wrapper (online only, not on 9.1)."
+    },
+    {
+      "title": "Custom API / action calls",
+      "member": "xrm-webapi/online.execute",
+      "why": "`Xrm.WebApi.online.execute`/`executeMultiple` reject in the fake and the typed Web API client has no execute; custom actions are common in real projects."
+    },
+    {
+      "title": "Web API query subset",
+      "member": "xrm-webapi/retrieveMultipleRecords",
+      "why": "The typed client emits `ne`, `gt`, `contains`, `$orderby`, `$expand` and paging, but the fake answers only `eq`/`and`, `$select` and `$top`, so client queries cannot be exercised end to end against the fake."
+    },
+    {
+      "title": "Lookup dialog",
+      "member": "xrm-utility/lookupObjects",
+      "why": "`Xrm.Utility.lookupObjects` throws; selection results cannot be scripted."
+    },
+    {
+      "title": "Entity metadata",
+      "member": "xrm-utility/getEntityMetadata",
+      "why": "`getEntityMetadata` throws; scripts that read option labels or attribute metadata at runtime cannot be tested."
+    },
+    {
+      "title": "navigateTo / openForm results",
+      "member": "xrm-navigation/navigateTo",
+      "why": "Calls are recorded but dialog and form results (`savedEntityReference`, dialog return values) cannot be scripted."
+    },
+    {
+      "title": "Documented isOnPremises",
+      "member": "global-context/isOnPremises",
+      "why": "The fake follows the `@types/xrm` name `isOnPremise`; code using the documented `isOnPremises` fails in tests although it works on the platform."
+    },
+    {
+      "title": "IFRAME and web resource controls",
+      "member": "controls-iframe/getContentWindow",
+      "why": "IFRAME/web resource controls cannot be declared; `getContentWindow`, `setSrc` and `getObject` cannot be tested."
+    },
+    {
+      "title": "Editable grid events",
+      "member": "events/Grid OnChange",
+      "why": "OnRecordSelect, grid OnChange and grid OnSave have neither runtime handler lists nor fake triggers."
+    }
+  ]
+}

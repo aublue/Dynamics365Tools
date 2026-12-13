@@ -30,3 +30,5 @@ tests/fixtures/solutions
 **/configdata/data.xml
 tests/tools/D365Tools.ConfigData.Tests/Golden
 artifacts
+# Generated from docs/client-api-coverage.json and compared byte for byte.
+docs/client-api-coverage.md

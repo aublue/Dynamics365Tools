@@ -187,6 +187,7 @@ describe("pipelines", () => {
         "license check",
         "spdx check",
         "ts boundary check",
+        "client api coverage",
       ]);
       expect(full).toEqual([
         "format:check",
@@ -198,6 +199,7 @@ describe("pipelines", () => {
         "license check",
         "spdx check",
         "ts boundary check",
+        "client api coverage",
         "coverage cleanup",
         "dotnet coverage A.Tests",
         "dotnet coverage gate",

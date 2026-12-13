@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { mkdir, readdir, rm } from "node:fs/promises";
 import { basename, join, sep } from "node:path";
+import { clientApiCoverageStep } from "./client-api-coverage.ts";
 import { complianceSteps } from "./compliance.ts";
 import { assertDotnetCoverage } from "./coverage-gate.ts";
 import { commandStep, type Step } from "./runner.ts";
@@ -103,7 +104,7 @@ function dotnetCoverageSteps(repoRoot: string, projects: readonly TestProject[])
 /** `fast`: formatting, lint, types, tests, build. `full` adds coverage gates and mutation. */
 export async function buildPipeline(kind: "fast" | "full", repoRoot: string): Promise<Step[]> {
   if (kind === "fast") {
-    return [...fastSteps(), ...complianceSteps(repoRoot)];
+    return [...fastSteps(), ...complianceSteps(repoRoot), clientApiCoverageStep(repoRoot)];
   }
   const projects = await findTestProjects(repoRoot);
   const steps = fastSteps().filter((step) => step.name !== "dotnet test");
@@ -112,6 +113,7 @@ export async function buildPipeline(kind: "fast" | "full", repoRoot: string): Pr
   return [
     ...steps,
     ...complianceSteps(repoRoot),
+    clientApiCoverageStep(repoRoot),
     ...dotnetCoverageSteps(repoRoot, projects),
     npm("mutate:changed", "mutate:changed"),
   ];
