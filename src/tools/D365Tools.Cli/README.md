@@ -24,6 +24,7 @@ dvt solution mapping <out-file> --solution-folder <dir> [--plugin-assembly name=
 dvt solution normalize-zip <zip> [--check]
 dvt solution ribbon <folder> --table <name> [--set <RibbonDiffXml file> [--check]]
 dvt solution view <folder> --table <name> [--view <id or name>]
+dvt solution form <folder> --table <name> [--form <id or name>]
 dvt plugin manifest <assembly> [--out <file>] [--check]
 dvt solution export <solution> --out <folder> [--plugin-assembly name=path]... [--webresources <dir>]
                     [--source <dir>]... [--profile dev] [--allow-non-dev]

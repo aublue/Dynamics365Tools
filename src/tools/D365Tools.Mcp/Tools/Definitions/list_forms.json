@@ -1,0 +1,40 @@
+{
+  "name": "list_forms",
+  "title": "List the forms of a Dataverse table",
+  "description": "Lists the system forms (systemform) of a table: id, name, type (main, quickCreate, quickView, card ...), default flag, state, and whether a form is managed and customizable. Use describe_form for the layout of one form.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "type": "string",
+        "description": "Logical name of the table."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "dashboard",
+          "appointmentBook",
+          "main",
+          "miniCampaignBO",
+          "preview",
+          "mobileExpress",
+          "quickView",
+          "quickCreate",
+          "dialog",
+          "taskFlow",
+          "interactionCentricDashboard",
+          "card",
+          "mainInteractionCentric",
+          "contextualDashboard",
+          "other",
+          "mainBackup",
+          "appointmentBookBackup",
+          "powerBIDashboard"
+        ],
+        "description": "Only forms of this type."
+      }
+    },
+    "required": ["table"],
+    "additionalProperties": false
+  }
+}

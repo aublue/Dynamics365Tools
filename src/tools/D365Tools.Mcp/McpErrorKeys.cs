@@ -177,6 +177,15 @@ public static class McpErrorKeys
     /// <summary>The view belongs to another table. Placeholders: <c>{view}</c>, <c>{table}</c>.</summary>
     public static readonly TranslationKey ViewOtherTable = new("mcp.customizing.view.otherTable");
 
+    /// <summary>The form cannot be customized. Placeholder: <c>{form}</c>.</summary>
+    public static readonly TranslationKey FormNotCustomizable = new("mcp.customizing.form.notCustomizable");
+
+    /// <summary>The form tools do not change forms of this type. Placeholders: <c>{form}</c>, <c>{type}</c>.</summary>
+    public static readonly TranslationKey FormTypeNotEditable = new("mcp.customizing.form.typeNotEditable");
+
+    /// <summary>A subgrid view belongs to another table. Placeholders: <c>{view}</c>, <c>{table}</c>, <c>{subgrid}</c>.</summary>
+    public static readonly TranslationKey FormViewOtherTable = new("mcp.customizing.form.viewOtherTable");
+
     /// <summary>An unexpected error inside the server.</summary>
     public static readonly TranslationKey Unexpected = new("mcp.server.unexpected");
 }

@@ -1,0 +1,35 @@
+Header: header_dtm5_count | header_ownerid*
+Tab "TabA" (TabA) [100%]
+  Column 1 (100%)
+    Section "S1" (S1), columns layout, 2 columns
+    +------------------------+------------------------+
+    | dtm5_notes             | dtm5_code*             |
+    | dtm5_rate              | dtm5_score             |
+    +------------------------+------------------------+
+    Section "S2" (S2), columns layout, 1 column
+    +------------------------+
+    | dtm5_name              |
+    | dtm5_due               |
+    +------------------------+
+    Section "S3" (S3), columns layout, 2 columns
+    +------------------------+------------------------+
+    | dtm5_color             | dtm5_website           |
+    | dtm5_tags              |                        |
+    +------------------------+------------------------+
+    Section "S4" (S4), columns layout, 2 columns
+    +------------------------+------------------------+
+    | modifiedon             | createdby              |
+    | statuscode             | modifiedby             |
+    |                        | statecode              |
+    +------------------------+------------------------+
+    Section "S5" (S5), columns layout, 2 columns
+    +------------------------+------------------------+
+    | ownerid*               | createdonbehalfby      |
+    | spacer_c               | dtm5_count             |
+    | dtm5_amount            | dtm5_size              |
+    +------------------------+------------------------+
+    Section "S6" (S6), columns layout, 2 columns
+    +------------------------+------------------------+
+    | modifiedonbehalfby     | dtm5_flag              |
+    +------------------------+------------------------+
+    Not shown: createdon (dropped)

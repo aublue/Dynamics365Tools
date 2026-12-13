@@ -16,8 +16,8 @@ namespace D365Tools.Mcp.Tests.Customizing;
 [TestClass]
 public sealed class CustomizingReadToolsTests
 {
-    private static readonly string[] ReadTools = ["describe_labels", "describe_view", "list_views", "ribbon_export"];
-    private static readonly string[] WriteTools = ["create_view", "delete_view", "ribbon_import", "set_default_view", "set_external_values", "set_labels", "update_view"];
+    private static readonly string[] ReadTools = ["describe_form", "describe_labels", "describe_view", "list_forms", "list_views", "ribbon_export"];
+    private static readonly string[] WriteTools = ["create_view", "delete_view", "ribbon_import", "set_default_view", "set_external_values", "set_labels", "update_form", "update_view"];
 
     [TestMethod]
     public void Toolset_OffersAllToolsForDev_AndOnlyReadToolsElsewhereOrWithoutWrite()

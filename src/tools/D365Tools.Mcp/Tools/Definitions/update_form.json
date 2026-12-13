@@ -1,0 +1,210 @@
+{
+  "name": "update_form",
+  "title": "Change the layout of a Dataverse form in Dev",
+  "description": "Changes a main, quick create or quick view form in the Dev environment with a list of operations applied in order: addField, addSubgrid, addSpacer, moveControl, removeControl, setControl (label, visibility, read-only, spans), addSection, updateSection (label, flags, column count with reflow in reading order), moveSection, removeSection, addTab, updateTab, moveTab, removeTab. Controls are placed before or after another control (directly above or below it in the same rendered column) or at a section position (at.section with optional at.column and at.row as describe_form reports them; without row at the end of that column, without column at the end of the section). Every placement is checked against the layout the Unified Interface renders. Cell ids and unique ids are generated, the control class follows the column type, columns must exist and be valid for forms, the last control of a required column is only removed with allowRequired, events and libraries stay untouched. The preview shows each changed section before and after as an ASCII grid, the new positions, and controls that moved (shifted). Get the layout with describe_form first. Two steps like the other write tools (elicitation or preview plus confirmationToken). Adds the form to the developer solution and publishes the table. Dev profiles only. Afterwards export the developer solution to the repository (dvt solution export).",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "form": {
+        "type": "string",
+        "description": "Id of the system form (systemform), from list_forms.",
+        "format": "uuid"
+      },
+      "solution": {
+        "type": "string",
+        "description": "Unique name of the unmanaged developer solution the form is added to."
+      },
+      "operations": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "$ref": "#/$defs/operation"
+        },
+        "description": "The changes, applied in order; later operations see the result of earlier ones."
+      },
+      "confirmationToken": {
+        "type": "string",
+        "description": "Token from the preview; only after the user approved the change."
+      }
+    },
+    "required": ["form", "solution", "operations"],
+    "additionalProperties": false,
+    "$defs": {
+      "label": {
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "pattern": "^[0-9]+$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "description": "One text (in the language of the form's labels), or texts by language code; other languages keep theirs."
+      },
+      "at": {
+        "type": "object",
+        "properties": {
+          "section": {
+            "type": "string",
+            "description": "Section name or id; header and footer for the header and footer."
+          },
+          "column": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Rendered column of the section, 1-based."
+          },
+          "row": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Rendered row of that column, 1-based; the controls from there move down."
+          }
+        },
+        "required": ["section"],
+        "additionalProperties": false
+      },
+      "operation": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": [
+              "addField",
+              "addSubgrid",
+              "addSpacer",
+              "moveControl",
+              "removeControl",
+              "setControl",
+              "addSection",
+              "updateSection",
+              "moveSection",
+              "removeSection",
+              "addTab",
+              "updateTab",
+              "moveTab",
+              "removeTab"
+            ]
+          },
+          "column": {
+            "type": "string",
+            "description": "addField: logical name of the column to show."
+          },
+          "control": {
+            "type": "string",
+            "description": "moveControl, removeControl, setControl: control id, or the bound column when only one control shows it."
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+            "description": "addSubgrid: control id."
+          },
+          "table": {
+            "type": "string",
+            "description": "addSubgrid: logical name of the related table."
+          },
+          "view": {
+            "type": "string",
+            "format": "uuid",
+            "description": "addSubgrid: id of a view of that table."
+          },
+          "relationship": {
+            "type": "string",
+            "description": "addSubgrid: schema name of the relationship; without it the subgrid shows all records of the view."
+          },
+          "recordsPerPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 250,
+            "description": "addSubgrid: rows per page, default 4."
+          },
+          "before": {
+            "type": "string",
+            "description": "Controls: the control the new place is right above. Sections and tabs: the section or tab it goes before."
+          },
+          "after": {
+            "type": "string",
+            "description": "Controls: the control the new place is right below. Sections and tabs: the section or tab it goes after."
+          },
+          "at": {
+            "$ref": "#/$defs/at"
+          },
+          "label": {
+            "$ref": "#/$defs/label"
+          },
+          "showLabel": {
+            "type": "boolean"
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "readOnly": {
+            "type": "boolean",
+            "description": "setControl: the control is read-only on the form."
+          },
+          "colSpan": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "setControl: columns the cell spans; more than one renders the section as a table."
+          },
+          "rowSpan": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "setControl: rows the cell spans."
+          },
+          "allowRequired": {
+            "type": "boolean",
+            "description": "removeControl, removeSection, removeTab: allow removing the last control of a required column."
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+            "description": "addSection, addTab: the new name."
+          },
+          "section": {
+            "type": "string",
+            "description": "updateSection, moveSection, removeSection: section name or id."
+          },
+          "tab": {
+            "type": "string",
+            "description": "addSection: tab of the new section; moveSection: target tab; updateTab, moveTab, removeTab: the tab (name or id)."
+          },
+          "tabColumn": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "addSection, moveSection: column of the tab, 1-based, default 1 (ignored with before or after)."
+          },
+          "columns": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4,
+            "description": "addSection, updateSection: number of section columns; a change reflows the controls in reading order."
+          },
+          "widths": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "addTab: widths of the tab columns in percent, summing to 100; default [100]. Each column gets an empty section."
+          },
+          "expanded": {
+            "type": "boolean",
+            "description": "updateTab: whether the tab starts expanded."
+          }
+        },
+        "required": ["op"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

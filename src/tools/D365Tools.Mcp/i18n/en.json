@@ -11,6 +11,11 @@
     },
     "customizing": {
       "devOnly": "Customizing tools change Dev environments only; this profile is of type {type}.",
+      "form": {
+        "notCustomizable": "The form {form} is not customizable.",
+        "typeNotEditable": "The form {form} is a {type} form; update_form changes main, quick create and quick view forms only.",
+        "viewOtherTable": "The view {view} belongs to the table {table}, not to {subgrid}, the table of the subgrid."
+      },
       "languageNotProvisioned": "The language {language} is not provisioned in the environment (provisioned: {languages}).",
       "nextStep": "The change exists in Dev only: export the developer solution to the repository (dvt solution export) so that it is not lost.",
       "responseTooLarge": "The response would have {length} characters, more than the response budget of {budget}; raise --response-budget.",

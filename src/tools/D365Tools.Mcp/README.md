@@ -252,6 +252,35 @@ System views (ADR 0055) are in the same toolset:
 - `dvt solution view <folder> --table <name> [--view <id or name>]` lists and checks the views of a table in an
   unpacked solution offline (structure only, no metadata), or shows one view.
 
+Forms (ADR 0056) are in the same toolset:
+
+| Tool            | Input                            | Roundtrips                               |
+| --------------- | -------------------------------- | ---------------------------------------- |
+| `list_forms`    | `table`, `type`                  | 2                                        |
+| `describe_form` | `form`, `tab`, `formXml`         | 2                                        |
+| `update_form`   | `form`, `solution`, `operations` | preview 2-3, plus 1 per subgrid; write 3 |
+
+- `describe_form` returns the header, the tabs with their column widths, and per section the layout the Unified
+  Interface renders (`columns`: each section column lists its controls from the top; `table`: rows stay aligned,
+  used as soon as a cell spans columns), the rendered column count and every control with kind, bound column,
+  label and its rendered `column` and `row` (1-based), or `state` `hidden`/`dropped`. An ASCII map of the form and
+  problems (duplicate ids, cells the client never renders, unknown columns) come with it. Tabs and sections without
+  a name are named by their id.
+- `update_form` applies `operations` in order: `addField`, `addSubgrid`, `addSpacer`, `moveControl`,
+  `removeControl`, `setControl`, `addSection`, `updateSection`, `moveSection`, `removeSection`, `addTab`,
+  `updateTab`, `moveTab`, `removeTab`. A control goes `before` or `after` another one (directly above or below it,
+  in the same rendered column) or `at` a section position (`{"section": "main", "column": 2, "row": 1}`, the
+  coordinates of `describe_form`; without `row` at the end of the column, without `column` at the end of the
+  section). Every placement is checked against the rendered layout. The preview shows each changed section before
+  and after as an ASCII grid, the final positions of added and moved controls (`placed`) and the controls that moved
+  because of the change (`shifted`).
+- Cell ids and unique ids are generated; the control class follows the column type and format; columns must exist
+  and be valid for forms; the last control of a required column is only removed with `allowRequired`; events and
+  libraries are not touched. Main, quick create and quick view forms can be changed.
+- The form is added to the developer solution (component type 60) and the table is published.
+- `dvt solution form <folder> --table <name> [--form <id or name>]` lists and checks the forms of a table in an
+  unpacked solution offline, or prints the map of one form.
+
 ## Metadata
 
 Metadata comes from the environment (live) or from a snapshot folder (`--metadata-snapshot`, the format of the

@@ -1,9 +1,32 @@
 {
   "customizing": {
+    "form": {
+      "cellDropped": "The cell {control} of section {section} lands right of the last column (pushed there by row spans) and is not rendered; move or remove it first.",
+      "columnNotForForm": "The column {column} (type {type}) cannot be placed on a form.",
+      "columnUnknown": "The table {table} has no column {column}.",
+      "columnsInvalid": "A section has 1 to 4 columns, not {value}.",
+      "controlUnknown": "The form has no control with the id {control}, and no single control bound to a column of that name.",
+      "duplicateId": "The form uses the {kind} {id} more than once.",
+      "lastElement": "{name} is the last tab of the form or the last section of its tab column and cannot be removed or moved away.",
+      "nameInvalid": "The name {name} is invalid: use a letter followed by letters, digits or underscores.",
+      "placementFailed": "The control {control} would not render at the requested position; the form was not changed.",
+      "placementMissing": "The operation {operation} needs a position: before or after a control, or a section (with column and row, or the end).",
+      "positionInvalid": "The section {section} has {columns} columns; column {column}, row {row} is outside it.",
+      "requiredRemoved": "The column {column} is required and this would remove its last control from the form; set allowRequired to remove it anyway.",
+      "rootInvalid": "The XML has no form element (root element {element}).",
+      "sectionUnknown": "The form has no section with the name or id {section}.",
+      "slotOccupied": "The control {control} cannot span {colspan} columns and {rowspan} rows: other cells are in the way or the section is too narrow.",
+      "tabColumnInvalid": "The tab {tab} has no column {column}.",
+      "tabUnknown": "The form has no tab with the name or id {tab}.",
+      "widthsInvalid": "Tab column widths must be whole percentages that add up to 100, not {widths}.",
+      "xmlInvalid": "The form XML is not well-formed: {reason}"
+    },
     "option": {
       "unknown": "The choice {choice} has no option with the value {value}."
     },
     "repository": {
+      "formNotFound": "The table has no form with the id or name {form} in the solution folder.",
+      "formsNotFound": "The solution folder {path} has no form folder Entities/<table>/FormXml for the table {table}.",
       "tableNotFound": "The solution folder {path} has no ribbon file Entities/<table>/RibbonDiff.xml for the table {table}.",
       "viewNotFound": "The table has no view with the id or name {view} in the solution folder.",
       "viewsNotFound": "The solution folder {path} has no view folder Entities/<table>/SavedQueries for the table {table}."

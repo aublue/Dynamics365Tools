@@ -1,0 +1,25 @@
+{
+  "name": "describe_form",
+  "title": "Describe the layout of a Dataverse form",
+  "description": "Returns one form as the Unified Interface lays it out on a wide screen: header and footer controls, tabs with their column widths, and per section (tabs and sections without a name are named by their id) its layout (columns: each section column lists its controls from the top, hidden and empty cells take no space; table: rows stay aligned, used when a cell spans columns), the rendered column count and every control with kind, bound column, label and its rendered column and row (1-based), or hidden/dropped when it is not shown. Includes an ASCII map of the form (* required column, (ro) read-only) and problems (duplicate ids, cells the client never renders, unknown columns). The positions are the ones update_form takes in at.column and at.row.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "form": {
+        "type": "string",
+        "description": "Id of the system form (systemform), from list_forms.",
+        "format": "uuid"
+      },
+      "tab": {
+        "type": "string",
+        "description": "Only this tab (name or id), for large forms; header and footer are left out."
+      },
+      "formXml": {
+        "type": "boolean",
+        "description": "Also return the raw FormXml."
+      }
+    },
+    "required": ["form"],
+    "additionalProperties": false
+  }
+}

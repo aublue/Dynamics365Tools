@@ -69,6 +69,7 @@ Status values: Proposed (depends on a spike or review), Accepted, Superseded.
 | 0053   | [On-premises Dynamics 365 with Windows authentication over the Web API](0053-on-premises-windows-authentication-over-web-api.md)          | Accepted           |
 | 0054   | [MCP customizing tools: ribbon, labels and external values](0054-mcp-customizing-tools.md)                                                | Accepted           |
 | 0055   | [MCP tools for system views](0055-mcp-view-tools.md)                                                                                      | Accepted           |
+| 0056   | [MCP tools for forms, placed where the client renders them](0056-mcp-form-tools.md)                                                       | Accepted           |
 | 0057   | [Dev containers for the repository and the project template](0057-dev-containers.md)                                                      | Accepted           |
 | 0058   | [Instructions for AI coding agents in the project template](0058-agent-instructions-in-the-project-template.md)                           | Accepted           |
 | 0059   | [Kubernetes handlers triggered from Dataverse](0059-kubernetes-handlers.md)                                                               | Proposed           |

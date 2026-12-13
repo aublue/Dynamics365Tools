@@ -4,7 +4,8 @@
     Live smoke tests against a Dynamics 365 on-premises Dev organization with Windows authentication (ADR 0053).
     Not part of the solution, check:fast or check:full: run with `npm run test:live`. Every test is inconclusive
     (skipped) unless D365T_LIVE_URL, D365T_LIVE_USER and D365T_LIVE_PASSWORD are set. The tests create and delete
-    their own rows; point them only at a Dev organization.
+    their own rows; point them only at a Dev organization. The form layout test also opens the forms in Firefox
+    (Playwright) when D365T_LIVE_BROWSER is set.
   -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
@@ -19,6 +20,7 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="MSTest.TestFramework" />
     <PackageReference Include="MSTest.TestAdapter" />
+    <PackageReference Include="Microsoft.Playwright" />
   </ItemGroup>
 
   <ItemGroup>

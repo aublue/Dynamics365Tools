@@ -387,4 +387,89 @@ public sealed class SolutionCommandTests
         Assert.AreEqual(1, await harness.RunAsync(view is null ? args : [.. args, "--view", view]));
         StringAssert.Contains(harness.Error.ToString(), error, StringComparison.Ordinal);
     }
+
+    private const string MainForm =
+        """
+        <?xml version="1.0" encoding="utf-8"?>
+        <forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+          <systemform>
+            <formid>{4f439e9b-4a28-4588-bcbf-4c6a853db90f}</formid>
+            <IsCustomizable>1</IsCustomizable>
+            <form>
+              <tabs>
+                <tab name="general" id="{0842433e-4048-4c77-ac3a-7e1230128c40}">
+                  <labels><label description="General" languagecode="1033" /></labels>
+                  <columns><column width="100%"><sections>
+                    <section name="main" id="{f1e0405d-98d4-4e22-8468-e27f18b43116}" columns="2">
+                      <labels><label description="Main" languagecode="1033" /></labels>
+                      <rows>
+                        <row><cell id="{a}"><control id="acme_name" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="acme_name" /></cell><cell id="{b}"><control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" /></cell></row>
+                      </rows>
+                    </section>
+                  </sections></column></columns>
+                </tab>
+              </tabs>
+            </form>
+            <LocalizedNames><LocalizedName description="Information" languagecode="1033" /></LocalizedNames>
+          </systemform>
+        </forms>
+        """;
+
+    [TestMethod]
+    public async Task Form_ListsAndChecksTheForms_AndShowsOneAsAMap()
+    {
+        using var harness = new CliHarness();
+        var path = Write(harness, "sol/Entities/acme_Thing/FormXml/main/{4f439e9b-4a28-4588-bcbf-4c6a853db90f}.xml", MainForm);
+        var folder = Path.Combine(harness.Directory, "sol");
+
+        Assert.AreEqual(0, await harness.RunAsync("solution", "form", folder, "--table", "acme_thing"));
+        Assert.AreEqual("4f439e9b-4a28-4588-bcbf-4c6a853db90f main Information\n", Lines(harness.Out));
+        harness.Out.GetStringBuilder().Clear();
+
+        Assert.AreEqual(0, await harness.RunAsync("solution", "form", folder, "--table", "acme_thing", "--form", "information"));
+        Assert.AreEqual(
+            "Tab \"General\" (general) [100%]\n  Column 1 (100%)\n    Section \"Main\" (main), columns layout, 2 columns\n"
+            + "    +------------------------+------------------------+\n    | acme_name              | ownerid                |\n    +------------------------+------------------------+\n",
+            Lines(harness.Out));
+        harness.Out.GetStringBuilder().Clear();
+
+        Assert.AreEqual(0, await harness.RunAsync("solution", "form", folder, "--table", "acme_thing", "--form", "4f439e9b-4a28-4588-bcbf-4c6a853db90f", "--json"));
+        var json = System.Text.Json.JsonElement.Parse(harness.Out.ToString());
+        Assert.AreEqual(path, json.GetProperty("path").GetString());
+        Assert.AreEqual("main", json.GetProperty("form").GetProperty("type").GetString());
+        Assert.AreEqual(0, json.GetProperty("form").GetProperty("problems").GetArrayLength());
+        StringAssert.StartsWith(json.GetProperty("map").GetString(), "Tab \"General\"", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    public async Task Form_Problems_FailTheCheck()
+    {
+        using var harness = new CliHarness();
+        Write(harness, "sol/Entities/acme_thing/FormXml/main/a.xml", MainForm.Replace("id=\"ownerid\"", "id=\"acme_name\"", StringComparison.Ordinal));
+        var folder = Path.Combine(harness.Directory, "sol");
+
+        Write(harness, "sol/Entities/acme_thing/FormXml/main/b.xml", MainForm.Replace("4f439e9b", "5f439e9b", StringComparison.Ordinal)
+            .Replace("<LocalizedNames><LocalizedName description=\"Information\" languagecode=\"1033\" /></LocalizedNames>", string.Empty, StringComparison.Ordinal));
+
+        Assert.AreEqual(1, await harness.RunAsync("solution", "form", folder, "--table", "acme_thing"));
+        StringAssert.Contains(Lines(harness.Out), "4f439e9b-4a28-4588-bcbf-4c6a853db90f main Information - The form uses the control id acme_name more than once.\n", StringComparison.Ordinal);
+        StringAssert.Contains(Lines(harness.Out), "5f439e9b-4a28-4588-bcbf-4c6a853db90f main \n", StringComparison.Ordinal);
+        harness.Out.GetStringBuilder().Clear();
+
+        Assert.AreEqual(1, await harness.RunAsync("solution", "form", folder, "--table", "acme_thing", "--form", "Information"));
+        StringAssert.EndsWith(Lines(harness.Out), "\nProblem: The form uses the control id acme_name more than once.\n", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    [DataRow("acme_thing", "nope", "error customizing.repository.formNotFound")]
+    [DataRow("acme_other", null, "error customizing.repository.formsNotFound")]
+    public async Task Form_Failures_AreReported(string table, string? form, string error)
+    {
+        using var harness = new CliHarness();
+        Write(harness, "sol/Entities/acme_thing/FormXml/main/a.xml", MainForm);
+        string[] args = ["solution", "form", Path.Combine(harness.Directory, "sol"), "--table", table];
+
+        Assert.AreEqual(1, await harness.RunAsync(form is null ? args : [.. args, "--form", form]));
+        StringAssert.Contains(harness.Error.ToString(), error, StringComparison.Ordinal);
+    }
 }

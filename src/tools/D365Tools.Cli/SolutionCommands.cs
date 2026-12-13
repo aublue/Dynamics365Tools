@@ -31,6 +31,7 @@ internal sealed class SolutionCommands
     private readonly Option<string> _table = new("--table") { Description = "The table logical name.", Required = true };
     private readonly Option<string?> _ribbonFile = new("--set") { Description = "A RibbonDiffXml file to check and write into the folder." };
     private readonly Option<string?> _view = new("--view") { Description = "The id or name of one view to show." };
+    private readonly Option<string?> _form = new("--form") { Description = "The id or name of one form to show." };
 
     /// <summary>Creates the commands.</summary>
     /// <param name="runner">Binds the handlers.</param>
@@ -51,6 +52,7 @@ internal sealed class SolutionCommands
             Build("normalize-zip", "Make a solution zip byte-reproducible.", NormalizeZip, [_zip], [_check]),
             Build("ribbon", "Show the ribbon of a table in an unpacked solution, or check a RibbonDiffXml file and write it there.", Ribbon, [_folder], [_table, _ribbonFile, _check]),
             Build("view", "List and check the system views of a table in an unpacked solution, or show one view.", View, [_folder], [_table, _view]),
+            Build("form", "List and check the forms of a table in an unpacked solution, or show the layout of one form as a map.", Form, [_folder], [_table, _form]),
         };
 
     private Command Build(string name, string description, Func<CommandContext, Task<int>> handler, Argument[] arguments, Option[] options)
@@ -165,6 +167,30 @@ internal sealed class SolutionCommands
         return Task.FromResult(entries.Any(entry => entry.Problem is not null) ? ExitCodes.Failure : ExitCodes.Success);
     }
 
+    // Offline there is no metadata: the checks cover duplicate ids and names and cells the client never renders.
+    private Task<int> Form(CommandContext context)
+    {
+        var table = context.Result.GetValue(_table)!;
+        var forms = RepositoryForms.Read(context.Result.GetValue(_folder)!, table);
+        var selected = context.Result.GetValue(_form) is { } name ? [RepositoryForms.Find(forms, name)] : forms;
+        var entries = selected.Select(form => FormEntryOf(context, form, table)).ToList();
+        if (context.Result.GetValue(_form) is not null)
+        {
+            var entry = entries[0];
+            var map = FormMap.Render(selected[0].Form, new HashSet<string>(), selected[0].Form.FirstLanguage);
+            context.Output.Result(new FormDocumentResult(selected[0].Path, entry, map), writer => writer.WriteLine(map + string.Concat(entry.Problems.Select(problem => Environment.NewLine + "Problem: " + problem))));
+        }
+        else
+        {
+            context.Output.Result(new FormListDocument(entries), writer => entries.ForEach(entry => writer.WriteLine(entry.Id + " " + entry.Type + " " + entry.Name + string.Concat(entry.Problems.Select(problem => " - " + problem)))));
+        }
+
+        return Task.FromResult(entries.Any(entry => entry.Problems.Count > 0) ? ExitCodes.Failure : ExitCodes.Success);
+    }
+
+    private static FormEntry FormEntryOf(CommandContext context, RepositoryForm form, string table) =>
+        new(form.Id, form.Names.Values.FirstOrDefault() ?? string.Empty, form.Type, form.Names, [.. FormChecks.Check(form.Form, table, null).Select(context.Output.Text)]);
+
     private static ViewEntry Entry(RepositoryView view, string? problem) =>
         new(view.Id, view.Names.Values.FirstOrDefault() ?? string.Empty, ViewQueryTypes.Name(view.QueryType), view.IsDefault, view.Names, problem);
 
@@ -183,6 +209,24 @@ internal sealed class SolutionCommands
 
     private static D365Exception Usage(string reason) => new(CliKeys.UsageInvalid, new TranslationArgument("reason", reason));
 }
+
+/// <summary>A form in the result of <c>solution form --json</c>.</summary>
+/// <param name="Id">The form id.</param>
+/// <param name="Name">The name in the first language.</param>
+/// <param name="Type">The form type (folder name).</param>
+/// <param name="Names">The names by language code.</param>
+/// <param name="Problems">The problems found offline.</param>
+internal sealed record FormEntry(Guid Id, string Name, string Type, IReadOnlyDictionary<int, string> Names, IReadOnlyList<string> Problems);
+
+/// <summary>Result of <c>solution form --json</c> without <c>--form</c>.</summary>
+/// <param name="Forms">The forms.</param>
+internal sealed record FormListDocument(IReadOnlyList<FormEntry> Forms);
+
+/// <summary>Result of <c>solution form --form … --json</c>.</summary>
+/// <param name="Path">The form file.</param>
+/// <param name="Form">The summary.</param>
+/// <param name="Map">The layout as text, as the Unified Interface renders it on a wide screen.</param>
+internal sealed record FormDocumentResult(string Path, FormEntry Form, string Map);
 
 /// <summary>A view in the result of <c>solution view --json</c>.</summary>
 /// <param name="Id">The view id.</param>

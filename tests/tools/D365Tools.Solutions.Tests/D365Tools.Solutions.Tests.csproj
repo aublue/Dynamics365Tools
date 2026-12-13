@@ -23,6 +23,7 @@
   <!-- Solution fixtures are copied next to the test assembly; tests copy them again before changing anything. -->
   <ItemGroup>
     <None Include="..\..\fixtures\solutions\**" Link="Fixtures\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\fixtures\forms\**" Link="FormFixtures\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

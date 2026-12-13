@@ -111,4 +111,67 @@ public static class CustomizingErrorKeys
 
     /// <summary>No view has the id or name. Placeholder: <c>{view}</c>.</summary>
     public static readonly TranslationKey RepositoryViewNotFound = new("customizing.repository.viewNotFound");
+
+    /// <summary>The form XML is not well-formed. Placeholder: <c>{reason}</c>.</summary>
+    public static readonly TranslationKey FormXmlInvalid = new("customizing.form.xmlInvalid");
+
+    /// <summary>The XML has no <c>form</c> element. Placeholder: <c>{element}</c>.</summary>
+    public static readonly TranslationKey FormRootInvalid = new("customizing.form.rootInvalid");
+
+    /// <summary>No control has the id (or exactly one control the bound column). Placeholder: <c>{control}</c>.</summary>
+    public static readonly TranslationKey FormControlUnknown = new("customizing.form.controlUnknown");
+
+    /// <summary>No section has the name or id. Placeholder: <c>{section}</c>.</summary>
+    public static readonly TranslationKey FormSectionUnknown = new("customizing.form.sectionUnknown");
+
+    /// <summary>No tab has the name or id. Placeholder: <c>{tab}</c>.</summary>
+    public static readonly TranslationKey FormTabUnknown = new("customizing.form.tabUnknown");
+
+    /// <summary>An id or name is used twice. Placeholders: <c>{kind}</c>, <c>{id}</c>.</summary>
+    public static readonly TranslationKey FormDuplicateId = new("customizing.form.duplicateId");
+
+    /// <summary>A cell lands right of the last column and is not rendered. Placeholders: <c>{control}</c>, <c>{section}</c>.</summary>
+    public static readonly TranslationKey FormCellDropped = new("customizing.form.cellDropped");
+
+    /// <summary>A position is outside the section. Placeholders: <c>{section}</c>, <c>{column}</c>, <c>{row}</c>, <c>{columns}</c>.</summary>
+    public static readonly TranslationKey FormPositionInvalid = new("customizing.form.positionInvalid");
+
+    /// <summary>A placement needs either an anchor control or a section. Placeholder: <c>{operation}</c>.</summary>
+    public static readonly TranslationKey FormPlacementMissing = new("customizing.form.placementMissing");
+
+    /// <summary>A span would cover other cells. Placeholders: <c>{control}</c>, <c>{colspan}</c>, <c>{rowspan}</c>.</summary>
+    public static readonly TranslationKey FormSlotOccupied = new("customizing.form.slotOccupied");
+
+    /// <summary>The last control of a required column would be removed. Placeholder: <c>{column}</c>.</summary>
+    public static readonly TranslationKey FormRequiredRemoved = new("customizing.form.requiredRemoved");
+
+    /// <summary>The computed position of a placed control differs from the requested one. Placeholder: <c>{control}</c>.</summary>
+    public static readonly TranslationKey FormPlacementFailed = new("customizing.form.placementFailed");
+
+    /// <summary>A section column count is outside 1 to 4. Placeholder: <c>{value}</c>.</summary>
+    public static readonly TranslationKey FormColumnsInvalid = new("customizing.form.columnsInvalid");
+
+    /// <summary>Tab column widths are not percentages that add up to 100. Placeholder: <c>{widths}</c>.</summary>
+    public static readonly TranslationKey FormWidthsInvalid = new("customizing.form.widthsInvalid");
+
+    /// <summary>A name for a new tab, section or control is invalid. Placeholder: <c>{name}</c>.</summary>
+    public static readonly TranslationKey FormNameInvalid = new("customizing.form.nameInvalid");
+
+    /// <summary>The last tab, or the last section of a tab, cannot be removed. Placeholder: <c>{name}</c>.</summary>
+    public static readonly TranslationKey FormLastElement = new("customizing.form.lastElement");
+
+    /// <summary>A tab column does not exist. Placeholders: <c>{tab}</c>, <c>{column}</c>.</summary>
+    public static readonly TranslationKey FormTabColumnInvalid = new("customizing.form.tabColumnInvalid");
+
+    /// <summary>A column of the form does not exist. Placeholders: <c>{table}</c>, <c>{column}</c>.</summary>
+    public static readonly TranslationKey FormColumnUnknown = new("customizing.form.columnUnknown");
+
+    /// <summary>A column cannot be placed on a form. Placeholders: <c>{column}</c>, <c>{type}</c>.</summary>
+    public static readonly TranslationKey FormColumnNotForForm = new("customizing.form.columnNotForForm");
+
+    /// <summary>The unpacked solution has no forms for the table. Placeholders: <c>{table}</c>, <c>{path}</c>.</summary>
+    public static readonly TranslationKey RepositoryFormsNotFound = new("customizing.repository.formsNotFound");
+
+    /// <summary>No form has the id or name. Placeholder: <c>{form}</c>.</summary>
+    public static readonly TranslationKey RepositoryFormNotFound = new("customizing.repository.formNotFound");
 }

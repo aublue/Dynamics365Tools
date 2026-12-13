@@ -1,0 +1,207 @@
+<form>
+  <tabs>
+    <tab name="TabA" verticallayout="true" id="{7e196517-a8ab-4dd8-b11e-3ab1181536f4}" IsUserDefined="1">
+      <labels>
+        <label description="TabA" languagecode="1033"/>
+      </labels>
+      <columns>
+        <column width="100%">
+          <sections>
+            <section name="S1" showlabel="true" showbar="false" id="{3b602637-2b3f-43b1-bea8-6e4b321ae7a0}" IsUserDefined="0" columns="2">
+              <labels>
+                <label description="S1" languagecode="1033"/>
+              </labels>
+              <rows>
+                <row>
+                  <cell id="{cc90ec67-bf0a-4237-9247-999e13943e13}" colspan="2" visible="false">
+                    <labels>
+                      <label description="dtm5_notes" languagecode="1033"/>
+                    </labels>
+                    <control id="dtm5_notes" classid="{E0DECE4B-6FC8-4A8F-A065-082708572369}" datafieldname="dtm5_notes"/>
+                  </cell>
+                </row>
+                <row>
+                  <cell id="{de6d6e8b-2157-4a54-9f6d-89bf593bf5cd}" visible="false">
+                    <labels>
+                      <label description="dtm5_code" languagecode="1033"/>
+                    </labels>
+                    <control id="dtm5_code" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="dtm5_code"/>
+                  </cell>
+                  <cell id="{41cbe936-9bf1-4beb-9f05-6e2e010d41f9}">
+                    <labels>
+                      <label description="dtm5_rate" languagecode="1033"/>
+                    </labels>
+                    <control id="dtm5_rate" classid="{C3EFE0C3-0EC6-42BE-8349-CBD9079DFD8E}" datafieldname="dtm5_rate"/>
+                  </cell>
+                </row>
+                <row>
+                  <cell id="{9faa9d18-2073-4197-9551-f1098b0976ca}">
+                    <labels>
+                      <label description="dtm5_score" languagecode="1033"/>
+                    </labels>
+                    <control id="dtm5_score" classid="{0D2C745A-E5A8-4C8F-BA63-C6D3BB604660}" datafieldname="dtm5_score"/>
+                  </cell>
+                  <cell id="{92d113ce-ee16-4234-9fc2-8a64fdc17daf}">
+                    <labels>
+                      <label description="dtm5_count" languagecode="1033"/>
+                    </labels>
+                    <control id="dtm5_count" classid="{C6D124CA-7EDA-4A60-AEA9-7FB8D318B68F}" datafieldname="dtm5_count"/>
+                  </cell>
+                </row>
+              </rows>
+            </section>
+            <section name="S2" showlabel="true" showbar="false" id="{871b7432-78f6-461b-a938-a34321a89531}" IsUserDefined="0" columns="2">
+              <labels>
+                <label description="S2" languagecode="1033"/>
+              </labels>
+              <rows>
+                <row>
+                  <cell id="{caf7cd0c-6188-4e74-a2ad-fd932c9f7e13}" rowspan="2">
+                    <labels>
+                      <label description="dtm5_name" languagecode="1033"/>
+                    </labels>
+                    <control id="dtm5_name" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="dtm5_name"/>
+                  </cell>
+                  <cell id="{5582c9f8-c030-4697-8fc7-e6ccf519892a}">
+                    <labels>
+                      <label description="dtm5_due" languagecode="1033"/>
+                    </labels>
+                    <control id="dtm5_due" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="dtm5_due"/>
+                  </cell>
+                </row>
+                <row>
+                  <cell id="{77f07a80-9a01-4a84-9787-39d2b24e6548}">
+                    <labels>
+                      <label description="dtm5_amount" languagecode="1033"/>
+                    </labels>
+                    <control id="dtm5_amount" classid="{533B9E00-756B-4312-95A0-DC888637AC78}" datafieldname="dtm5_amount"/>
+                  </cell>
+                </row>
+              </rows>
+            </section>
+            <section name="S3" showlabel="true" showbar="false" id="{90dd2267-42d0-4268-98ec-70f7a43e51b9}" IsUserDefined="0" columns="3">
+              <labels>
+                <label description="S3" languagecode="1033"/>
+              </labels>
+              <rows>
+                <row>
+                  <cell id="{337c3b2a-14b2-4301-abf9-2831621fac5b}" colspan="2">
+                    <labels>
+                      <label description="dtm5_color" languagecode="1033"/>
+                    </labels>
+                    <control id="dtm5_color" classid="{3EF39988-22BB-4F0B-BBBE-64B5A3748AEE}" datafieldname="dtm5_color"/>
+                  </cell>
+                </row>
+                <row>
+                  <cell id="{86994b65-3d06-42e2-800c-c8fd8329a2dd}">
+                    <labels>
+                      <label description="dtm5_website" languagecode="1033"/>
+                    </labels>
+                    <control id="dtm5_website" classid="{71716B6C-711E-476C-8AB8-5D11542BFB47}" datafieldname="dtm5_website"/>
+                  </cell>
+                  <cell id="{88250c60-55d0-49af-9d1f-e01a8a6907c5}">
+                    <labels>
+                      <label description="dtm5_tags" languagecode="1033"/>
+                    </labels>
+                    <control id="dtm5_tags" classid="{4AA28AB7-9C13-4F57-A73D-AD894D048B5F}" datafieldname="dtm5_tags"/>
+                  </cell>
+                </row>
+              </rows>
+            </section>
+            <section name="S4" showlabel="true" showbar="false" id="{452f6331-d207-497f-903e-fb21c37485ff}" IsUserDefined="0" columns="2">
+              <labels>
+                <label description="S4" languagecode="1033"/>
+              </labels>
+              <rows>
+                <row>
+                  <cell id="{a0407fda-b682-4dc1-bc48-5ae77b13d4ef}">
+                    <labels>
+                      <label description="modifiedon" languagecode="1033"/>
+                    </labels>
+                    <control id="modifiedon" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="modifiedon"/>
+                  </cell>
+                  <cell id="{f0131cd3-9e1c-4d4f-bd9c-bcec5b157c25}">
+                    <labels>
+                      <label description="createdby" languagecode="1033"/>
+                    </labels>
+                    <control id="createdby" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="createdby"/>
+                  </cell>
+                  <cell id="{cb374c1c-81b7-49b3-adbc-6f8b632872df}">
+                    <labels>
+                      <label description="modifiedby" languagecode="1033"/>
+                    </labels>
+                    <control id="modifiedby" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="modifiedby"/>
+                  </cell>
+                </row>
+                <row>
+                  <cell id="{02fb3475-abcb-4cb5-a011-d28b5ac1f64f}">
+                    <labels>
+                      <label description="statuscode" languagecode="1033"/>
+                    </labels>
+                    <control id="statuscode" classid="{3EF39988-22BB-4F0B-BBBE-64B5A3748AEE}" datafieldname="statuscode"/>
+                  </cell>
+                  <cell id="{cd0ec1c6-39cd-41bf-8dd3-aa5bdbc31bf2}">
+                    <labels>
+                      <label description="statecode" languagecode="1033"/>
+                    </labels>
+                    <control id="statecode" classid="{3EF39988-22BB-4F0B-BBBE-64B5A3748AEE}" datafieldname="statecode"/>
+                  </cell>
+                </row>
+              </rows>
+            </section>
+            <section name="S5" showlabel="true" showbar="false" id="{16e36787-86aa-4667-be20-2d550b666d15}" IsUserDefined="0" columns="12">
+              <labels>
+                <label description="S5" languagecode="1033"/>
+              </labels>
+              <rows>
+                <row>
+                  <cell id="{cc6164fb-913c-4df4-9f8b-42a175e62e3f}">
+                    <labels>
+                      <label description="ownerid" languagecode="1033"/>
+                    </labels>
+                    <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid"/>
+                  </cell>
+                  <cell id="{87d33d56-e04f-4a0a-911d-ffac59b8ff29}">
+                    <labels>
+                      <label description="createdonbehalfby" languagecode="1033"/>
+                    </labels>
+                    <control id="createdonbehalfby" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="createdonbehalfby"/>
+                  </cell>
+                </row>
+              </rows>
+            </section>
+            <section name="S6" showlabel="true" showbar="false" id="{e735dc3f-5893-4af9-bf99-ed7cbf4bd7fb}" IsUserDefined="0" columns="21">
+              <labels>
+                <label description="S6" languagecode="1033"/>
+              </labels>
+              <rows>
+                <row>
+                  <cell id="{5a35b25b-cb30-4229-abad-19dc3158e652}" colspan="2">
+                    <labels>
+                      <label description="modifiedonbehalfby" languagecode="1033"/>
+                    </labels>
+                    <control id="modifiedonbehalfby" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="modifiedonbehalfby"/>
+                  </cell>
+                </row>
+                <row>
+                  <cell id="{9c3666b9-f534-4f01-a299-5bc3656c1313}">
+                    <labels>
+                      <label description="createdon" languagecode="1033"/>
+                    </labels>
+                    <control id="createdon" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="createdon"/>
+                  </cell>
+                  <cell id="{2d5c74c2-ee3d-47b3-a344-36b82dee51ca}">
+                    <labels>
+                      <label description="dtm5_flag" languagecode="1033"/>
+                    </labels>
+                    <control id="dtm5_flag" classid="{67FAC785-CD58-4F9F-ABB3-4B7DDC6ED5ED}" datafieldname="dtm5_flag"/>
+                  </cell>
+                </row>
+              </rows>
+            </section>
+          </sections>
+        </column>
+      </columns>
+    </tab>
+  </tabs>
+</form>

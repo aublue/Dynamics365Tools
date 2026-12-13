@@ -1,0 +1,30 @@
+Tab "TabA" (TabA) [100%]
+  Column 1 (100%)
+    Section "S1" (S1), table layout, 3 columns
+    +------------------------+------------------------+------------------------+
+    | dtm5_name              | dtm5_code*             | dtm5_website           |
+    | dtm5_rate              | dtm5_score             |                        |
+    | ^                      | dtm5_due               | dtm5_amount            |
+    | dtm5_count                                                               |
+    | dtm5_tags              |                        |                        |
+    | dtm5_size              |                        |                        |
+    +------------------------+------------------------+------------------------+
+    Not shown: dtm5_flag (hidden)
+Tab "TabB" (TabB) [25% | 50% | 25%]
+  Column 1 (25%)
+    Section "S2" (S2), columns layout, 2 columns
+    +------------------------+------------------------+
+    | ownerid*               | dtm5_notes             |
+    | dtm5_color             | createdon              |
+    +------------------------+------------------------+
+  Column 2 (50%)
+    Section "S3" (S3), table layout, 4 columns
+    +------------------------+------------------------+------------------------+------------------------+
+    | modifiedon             | createdby              | modifiedby             | statuscode             |
+    | statecode                                                                | spacer_b               |
+    +------------------------+------------------------+------------------------+------------------------+
+  Column 3 (25%)
+    Section "S4" (S4), columns layout, 1 column (hidden)
+    +------------------------+
+    | createdonbehalfby      |
+    +------------------------+

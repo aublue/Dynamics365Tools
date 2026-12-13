@@ -1,0 +1,17 @@
+Description:
+  List and check the forms of a table in an unpacked solution, or show the layout of one form as a map.
+
+Usage:
+  dvt solution form <folder> [options]
+
+Arguments:
+  <folder>  The unpacked solution folder.
+
+Options:
+  --table <table> (REQUIRED)  The table logical name.
+  --form <form>               The id or name of one form to show.
+  -?, -h, --help              Show help and usage information
+  --json                      Write machine-readable JSON instead of text.
+  --verbose                   Write diagnostics to standard error.
+  --no-color                  Do not use colors.
+
