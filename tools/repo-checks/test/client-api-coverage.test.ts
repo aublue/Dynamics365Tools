@@ -138,10 +138,16 @@ async function loadArgs(form: unknown): Promise<unknown> {
   return captured;
 }
 
+/**
+ * The fake is loaded with the test file, not inside a test: StrykerJS then counts the module set-up of
+ * the fake (constants, lookup tables) as static code instead of tying its mutants to this one test,
+ * which only checks member names and cannot kill them.
+ */
+const fakeUrl = new URL("../../../src/testing/ts/xrm-fake/src/index.ts", import.meta.url).href;
+const fake = (await import(fakeUrl)) as Record<string, (...args: unknown[]) => unknown>;
+
 /** Fake objects the inventory refers to by probe key. */
 async function buildProbes(): Promise<Record<string, unknown>> {
-  const fakeUrl = new URL("../../../src/testing/ts/xrm-fake/src/index.ts", import.meta.url).href;
-  const fake = (await import(fakeUrl)) as Record<string, (...args: unknown[]) => unknown>;
   const form = fake["createFormContext"]?.({
     entityName: "account",
     id: "11111111-1111-1111-1111-111111111111",
