@@ -17,6 +17,7 @@
     "**/generated/**",
     "!templates/*/frontend/generated/**",
     "!templates/*/pcf/*/generated/**",
+    "!templates/*/backend/*/Generated/**",
     "**/coverage/**",
     "**/dist/**",
     "reports",

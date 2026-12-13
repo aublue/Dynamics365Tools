@@ -12,6 +12,7 @@ A toolkit for professional development with **Dynamics 365 / Microsoft Dataverse
 - [ALM workflow](#alm-workflow)
 - [On-premises (Windows authentication)](#on-premises-windows-authentication)
 - [Using the packages](#using-the-packages)
+- [AI agents in derived projects](#ai-agents-in-derived-projects)
 - [Prerequisites](#prerequisites)
 - [Repository layout](#repository-layout)
 - [Roadmap](#roadmap)
@@ -237,6 +238,25 @@ for `D365Tools.*`) and install the `@d365tools/*` tarballs from there. `npm run 
 temporary folder and builds and tests the new project. The plug-in project references `D365Tools.Runtime.Plugins`,
 which compiles the plug-in, error and translation runtime into the signed `net462` assembly, so Dataverse loads a
 single assembly; the `net11.0` test flavour uses `D365Tools.Runtime.Errors` as a package.
+
+## AI agents in derived projects
+
+Every project made from the template ships instructions for AI coding agents (ADR 0058), so Claude Code, GitHub
+Copilot, Cursor, Codex and other agents work to the same quality bar as the people on the team:
+
+- `AGENTS.md` at the project root is the single source: project map, golden rules (repository first, Dev-only
+  changes, managed downstream, no secrets or personal data), the definition of done with exact commands, short
+  playbooks for the common tasks and a "never do" list. One `AGENTS.md` per area (`backend`, `frontend`, `pcf`,
+  `solutions`, `configdata`, `infra`) holds the details.
+- Thin adapters only point to it: `CLAUDE.md` (imports `@AGENTS.md`), `.github/copilot-instructions.md` and
+  `.cursor/rules/agents.mdc`. Four Claude Code skills in `.claude/skills/` order the steps of the most common
+  playbooks.
+- `.mcp.json`, `.vscode/mcp.json` and `.cursor/mcp.json` start the MCP server (`d365tools-mcp`, a local tool of the
+  project) against the connection profile `dev`, read-only. Writes need `--allow-write` and the user's confirmation.
+
+A drift check in `tools/repo-checks` (unit test, part of `check:fast` and `check:full`) verifies every `dvt` command
+and option, npm script, MCP option and tool, analyzer id, package and path the agent docs name, and that the
+adapters only point to `AGENTS.md`.
 
 ## Prerequisites
 

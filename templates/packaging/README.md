@@ -19,7 +19,7 @@ GitHub Actions pipelines `ci.yml` and `release.yml`. It references the runtime a
 - NuGet: `D365Tools.Runtime.Plugins` (source package, compiled into the plug-in assembly), `D365Tools.Analyzers`,
   `D365Tools.Testing`, `D365Tools.Testing.Data`; versions in `Directory.Packages.props`.
 - npm: `@d365tools/*` runtime and testing packages in `frontend/package.json` and `pcf/package.json`.
-- .NET tools: `dvt` (`d365tools.cli`) and `pac` in `.config/dotnet-tools.json`.
+- .NET tools: `dvt` (`d365tools.cli`), `d365tools-mcp` (`d365tools.mcp.host`) and `pac` in `.config/dotnet-tools.json`.
 
 After the first restore, commit the generated `packages.lock.json` files and `package-lock.json`. Replace the public
 template key `backend/Plugins/template.snk` with your own (see `backend/README.md`). The sample names (`Acme`,

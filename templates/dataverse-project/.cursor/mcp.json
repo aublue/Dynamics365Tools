@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "dataverse-dev": {
+      "command": "dotnet",
+      "args": [
+        "tool",
+        "run",
+        "d365tools-mcp",
+        "--",
+        "--profile",
+        "dev",
+        "--toolsets",
+        "data,metadata,dev,customizing"
+      ]
+    }
+  }
+}

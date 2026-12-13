@@ -19,3 +19,5 @@ export * from "./workflows.ts";
 export * from "./packaging.ts";
 export * from "./pack.ts";
 export * from "./pack-smoke.ts";
+export * from "./agent-docs.ts";
+export * from "./agent-docs-context.ts";

@@ -358,11 +358,12 @@ describe("names", () => {
 });
 
 describe("toolManifest", () => {
-  it("pins the dvt tool and keeps the others", () => {
+  it("pins the own tools and keeps the others", () => {
     const manifest = {
       version: 1,
       tools: {
         "d365tools.cli": { version: "0.0.1", commands: ["dvt"] },
+        "d365tools.mcp.host": { version: "0.0.1", commands: ["d365tools-mcp"] },
         "microsoft.powerapps.cli.tool": { version: "2.16.1", commands: ["pac"] },
       },
     };
@@ -371,8 +372,17 @@ describe("toolManifest", () => {
       version: 1,
       tools: {
         "d365tools.cli": { version: "0.3.0", commands: ["dvt"] },
+        "d365tools.mcp.host": { version: "0.3.0", commands: ["d365tools-mcp"] },
         "microsoft.powerapps.cli.tool": { version: "2.16.1", commands: ["pac"] },
       },
+    });
+  });
+
+  it("matches the own prefix at the start of the name only", () => {
+    const tools = { "d365tools.cli": { version: "0.0.1" }, "x.d365tools.y": { version: "1.0.0" } };
+
+    expect(toolManifest({ tools }, "0.3.0")).toEqual({
+      tools: { "d365tools.cli": { version: "0.3.0" }, "x.d365tools.y": { version: "1.0.0" } },
     });
   });
 

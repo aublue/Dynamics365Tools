@@ -154,7 +154,8 @@ function transformTemplateText(
   return rewritten;
 }
 
-async function listFiles(dir: string): Promise<string[]> {
+/** Files below `dir`, relative to it. */
+export async function listFiles(dir: string): Promise<string[]> {
   const entries = await readdir(dir, { withFileTypes: true, recursive: true });
   return entries
     .filter((entry) => entry.isFile())

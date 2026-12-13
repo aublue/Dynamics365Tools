@@ -1,0 +1,18 @@
+{
+  "servers": {
+    "dataverse-dev": {
+      "type": "stdio",
+      "command": "dotnet",
+      "args": [
+        "tool",
+        "run",
+        "d365tools-mcp",
+        "--",
+        "--profile",
+        "dev",
+        "--toolsets",
+        "data,metadata,dev,customizing"
+      ]
+    }
+  }
+}

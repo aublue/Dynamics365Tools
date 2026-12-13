@@ -7,6 +7,11 @@
       "commands": ["dvt"],
       "rollForward": false
     },
+    "d365tools.mcp.host": {
+      "version": "0.1.0",
+      "commands": ["d365tools-mcp"],
+      "rollForward": false
+    },
     "microsoft.powerapps.cli.tool": {
       "version": "2.16.1",
       "commands": ["pac"],

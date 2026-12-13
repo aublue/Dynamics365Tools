@@ -2,7 +2,9 @@
 
 # Dataverse project template
 
-See `backend/README.md` and `pcf/README.md` for the code areas. This file describes what is shared.
+See `backend/README.md` and `pcf/README.md` for the code areas. This file describes what is shared. Instructions for AI
+coding agents (Claude Code, GitHub Copilot, Cursor, Codex) are in `AGENTS.md`; the MCP server is configured in
+`.mcp.json`, `.vscode/mcp.json` and `.cursor/mcp.json` for the connection profile `dev`.
 
 ## Pipelines
 
@@ -42,7 +44,8 @@ Rules the pipelines enforce:
 
 ### Expected tools and scripts
 
-- `.config/dotnet-tools.json` pins `dvt` (`d365tools.cli`) and `pac` (`microsoft.powerapps.cli.tool`).
+- `.config/dotnet-tools.json` pins `dvt` (`d365tools.cli`), the MCP server `d365tools-mcp` (`d365tools.mcp.host`) and `pac`
+  (`microsoft.powerapps.cli.tool`).
 - Root `package.json` scripts used: `gen:check`, `lint` (optional), optional `license:check`; workspaces `frontend`
   with `build` and `test` (coverage gate in its vitest config). The .NET coverage minimum is `DOTNET_COVERAGE_MINIMUM`.
 - `dvt solution deploy` (with `--stage-and-upgrade`, `--federated-token-file`, `--environment-url`, `--tenant`,

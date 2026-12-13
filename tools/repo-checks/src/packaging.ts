@@ -11,6 +11,7 @@ export type Manifest = Readonly<Record<string, unknown>>;
 
 export const OWN_SCOPE = "@d365tools/";
 export const CLI_TOOL = "d365tools.cli";
+const OWN_TOOL_PREFIX = "d365tools.";
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const DEPENDENCY_FIELDS = ["dependencies", "peerDependencies", "optionalDependencies"];
 const TEMPLATE_DEPENDENCY_FIELDS = [...DEPENDENCY_FIELDS, "devDependencies"];
@@ -248,12 +249,17 @@ export function tarballName(name: string, version: string): string {
   return `${fileStem(name)}-${version}.tgz`;
 }
 
-/** Pins the `dvt` tool (`d365tools.cli`) of a `.config/dotnet-tools.json` to `version`. */
+/**
+ * Pins the own tools of a `.config/dotnet-tools.json` (`d365tools.cli` for `dvt`, which must be present, and any other
+ * `d365tools.*` tool such as the MCP server) to `version`; other tools keep their version.
+ */
 export function toolManifest(manifest: Manifest, version: string): Manifest {
   const tools = manifest["tools"] as Record<string, Record<string, unknown>>;
-  const cli = tools[CLI_TOOL];
-  if (cli === undefined) {
+  if (tools[CLI_TOOL] === undefined) {
     throw new Error(`.config/dotnet-tools.json: tool ${CLI_TOOL} is missing`);
   }
-  return { ...manifest, tools: { ...tools, [CLI_TOOL]: { ...cli, version } } };
+  const pinned = Object.entries(tools).map(([name, tool]) =>
+    name.startsWith(OWN_TOOL_PREFIX) ? [name, { ...tool, version }] : [name, tool],
+  );
+  return { ...manifest, tools: Object.fromEntries(pinned) };
 }
