@@ -19,4 +19,10 @@ public enum Toolset
     /// of options, system views and forms. The writing tools need write access and are only offered for Dev profiles.
     /// </summary>
     Customizing,
+
+    /// <summary>
+    /// Screenshots of pages of the environment in a headless browser, for documentation. Read-only; needs the browser
+    /// (<c>d365tools-mcp browser install</c>) and, for now, a profile with Windows authentication.
+    /// </summary>
+    Screenshots,
 }

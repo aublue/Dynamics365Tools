@@ -205,7 +205,7 @@ public sealed class McpFormSmokeTests
     private async Task CheckRenderingAsync(JsonObject form)
     {
         var url = _environment.Read("D365T_LIVE_URL")!.TrimEnd('/') + "/main.aspx?forceUCI=1&pagetype=entityrecord&etn=" + Table;
-        await using var browser = await FormBrowser.OpenAsync(_environment.Read("D365T_LIVE_USER")!, _environment.Read("D365T_LIVE_PASSWORD")!, _environment.Read("D365T_LIVE_HOST_ADDRESS"));
+        await using var browser = await FormBrowser.OpenAsync(_environment.Read("D365T_LIVE_URL")!, _environment.Read("D365T_LIVE_USER")!, _environment.Read("D365T_LIVE_HOST_ADDRESS"));
         var tabs = form["tabs"]!.AsArray();
         await browser.GoAsync(url, "[data-id='tablist-" + (string)tabs[0]!["name"]! + "']");
         var report = new List<string>();

@@ -51,23 +51,30 @@ Every option can also be set as an environment variable `DVT_MCP_<NAME>` (upper 
 example `DVT_MCP_ROW_LIMIT`). Command-line arguments win. Lists are comma-separated. Flags accept
 `true`/`false`, `1`/`0`, `yes`/`no`.
 
-| Option                      | Default        | Meaning                                                                                                    |
-| --------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------- |
-| `--profile <name>`          | (required)     | Connection profile.                                                                                        |
-| `--toolsets <list>`         | `data`         | Enabled toolsets: `data`, `metadata`, `dev`, `customizing`.                                                |
-| `--allow-write`             | off            | Registers the write tools and opens a write-capable session.                                               |
-| `--allow-production-write`  | off            | Required in addition for profiles with `environmentType: prod`; otherwise the connection guard refuses.    |
-| `--row-limit <n>`           | `50`           | Maximum rows per call, 1 to 5000.                                                                          |
-| `--response-budget <n>`     | `20000`        | Maximum response size in characters, 1000 to 1000000.                                                      |
-| `--allow-tables <list>`     | (all)          | When set, only these tables may be used.                                                                   |
-| `--deny-tables <list>`      | defaults below | Tables that may never be used. Deny wins over allow.                                                       |
-| `--deny-columns <list>`     | defaults below | Column patterns with `*` wildcards, optionally qualified with a table: `*password*`, `systemuser.*phone*`. |
-| `--no-default-deny`         | off            | Drops the default deny lists; explicitly listed denials stay.                                              |
-| `--metadata-snapshot <dir>` | (live)         | Reads metadata from a snapshot folder in the generator format instead of the environment.                  |
-| `--metadata-ttl <seconds>`  | `900`          | How long cached metadata is used before it is refreshed, 0 to 86400.                                       |
-| `--metadata-disk-cache`     | off            | Also keeps the live metadata index in `$XDG_CACHE_HOME/d365tools/mcp-metadata/` (user-readable only).      |
-| `--no-query-validation`     | off            | Skips the metadata check of `retrieve` and `retrieve_multiple` (writes are always checked).                |
-| `--write-rate-limit <n>`    | `30`           | Executed writes per session within any minute, 1 to 600. Previews do not count.                            |
+| Option                             | Default        | Meaning                                                                                                    |
+| ---------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------- |
+| `--profile <name>`                 | (required)     | Connection profile.                                                                                        |
+| `--toolsets <list>`                | `data`         | Enabled toolsets: `data`, `metadata`, `dev`, `customizing`, `screenshots`.                                 |
+| `--allow-write`                    | off            | Registers the write tools and opens a write-capable session.                                               |
+| `--allow-production-write`         | off            | Required in addition for profiles with `environmentType: prod`; otherwise the connection guard refuses.    |
+| `--row-limit <n>`                  | `50`           | Maximum rows per call, 1 to 5000.                                                                          |
+| `--response-budget <n>`            | `20000`        | Maximum response size in characters, 1000 to 1000000.                                                      |
+| `--allow-tables <list>`            | (all)          | When set, only these tables may be used.                                                                   |
+| `--deny-tables <list>`             | defaults below | Tables that may never be used. Deny wins over allow.                                                       |
+| `--deny-columns <list>`            | defaults below | Column patterns with `*` wildcards, optionally qualified with a table: `*password*`, `systemuser.*phone*`. |
+| `--no-default-deny`                | off            | Drops the default deny lists; explicitly listed denials stay.                                              |
+| `--metadata-snapshot <dir>`        | (live)         | Reads metadata from a snapshot folder in the generator format instead of the environment.                  |
+| `--metadata-ttl <seconds>`         | `900`          | How long cached metadata is used before it is refreshed, 0 to 86400.                                       |
+| `--metadata-disk-cache`            | off            | Also keeps the live metadata index in `$XDG_CACHE_HOME/d365tools/mcp-metadata/` (user-readable only).      |
+| `--no-query-validation`            | off            | Skips the metadata check of `retrieve` and `retrieve_multiple` (writes are always checked).                |
+| `--write-rate-limit <n>`           | `30`           | Executed writes per session within any minute, 1 to 600. Previews do not count.                            |
+| `--project-root <dir>`             | (none)         | Project folder that `capture_screenshot` saves to (`docs/screenshots/`); without it nothing is saved.      |
+| `--screenshot-budget <n>`          | `800000`       | Largest PNG in a tool response in bytes, 50000 to 5000000; larger screenshots are scaled down.             |
+| `--screenshot-rate-limit <n>`      | `10`           | Screenshots per session within any minute, 1 to 120.                                                       |
+| `--allow-production-screenshots`   | off            | Allows screenshots of profiles with `environmentType: prod`.                                               |
+| `--browser-host-address <ip>`      | (DNS)          | Address the screenshot browser connects to instead of resolving the environment host (labs without DNS).   |
+| `--browser-idle-timeout <seconds>` | `300`          | The screenshot browser closes after this time without a capture, 30 to 3600.                               |
+| `--browser-memory-limit <mb>`      | `1536`         | The screenshot browser restarts after a capture when its processes use more, 256 to 16384 (Linux).         |
 
 Default denied tables (free text that often carries prompt injection): `annotation`, `email`,
 `activitymimeattachment`, `post`, `postcomment`. Default denied columns: `*password*`, `*secret*`, `*token*`,
@@ -75,6 +82,8 @@ Default denied tables (free text that often carries prompt injection): `annotati
 
 Exit codes: `0` when the client closes the connection, `1` when settings, profile or connection fail (the
 message, with its error key, is written to standard error).
+
+`d365tools-mcp browser install` installs the Firefox build of the screenshot tool (see below) and ends.
 
 ## Tools
 
@@ -281,6 +290,55 @@ Forms (ADR 0056) are in the same toolset:
 - `dvt solution form <folder> --table <name> [--form <id or name>]` lists and checks the forms of a table in an
   unpacked solution offline, or prints the map of one form.
 
+### Screenshot tool
+
+The `screenshots` toolset (ADR 0060) has one read-only tool, `capture_screenshot`, offered only by the stdio server
+(`d365tools-mcp`); the hosted HTTP server never offers it.
+
+| Input               | Meaning                                                                                                                      |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `target`            | `form`, `view`, `dashboard`, `webResource`, `customPage` or `page` (required)                                                |
+| `table`             | Table of a form or view (checked against the access policy and the metadata)                                                 |
+| `id`, `formId`      | Record (without: the new form) and form of a `form` target                                                                   |
+| `viewId`            | System view of a `view` target (without: the default view)                                                                   |
+| `dashboardId`       | Dashboard (without: the default dashboard)                                                                                   |
+| `webResource`       | Name of a web resource (a PCF control is captured on the form that hosts it, with `control`)                                 |
+| `pageName`          | Name of a custom page                                                                                                        |
+| `parameters`        | Query parameters of a `page` target on `main.aspx` (never another URL; `forceUCI` and `appid` are reserved)                  |
+| `appId`             | Model-driven app to open the page in                                                                                         |
+| `tab`, `section`    | Tab to select (and crop to) and section to crop to, by name                                                                  |
+| `control`           | Control to crop to: a field, a subgrid or another control by name                                                            |
+| `commandBar`        | Crop to the command bar of the page                                                                                          |
+| `scope`             | `element` (default: the cropped part, or the viewport), `viewport` or `fullPage`                                             |
+| `width`, `height`   | Viewport, default 1600 x 1000                                                                                                |
+| `language`          | Interface language (LCID, must be provisioned); switches the user setting for the capture and restores it; Dev profiles only |
+| `timeoutSeconds`    | Time for loading and settling, 5 to 300, default 60                                                                          |
+| `mask`              | Columns painted black (fields on forms, header fields, grid columns)                                                         |
+| `showNotifications` | Keep the notification banner (hidden by default)                                                                             |
+| `save`, `name`      | Save to `docs/screenshots/<name>.png` and `.json` below `--project-root`; the default name is derived from the target        |
+| `solutions`         | Solutions whose versions go into the metadata file when saving                                                               |
+
+- The response is a short JSON text (relative URL, image size, `stable`, masked columns, saved paths) followed by the
+  PNG as MCP image content, scaled down to `--screenshot-budget`. The saved file keeps the full resolution.
+- Waiting: the page's ready element, then no running request and no visible progress indicator for half a second; a
+  page that does not settle in time is captured anyway with `"stable": false`.
+- Columns the access policy denies are always masked; when the primary name column is masked, the record title is too.
+  Screenshots can still show personal data in places the mask does not know (timeline, images, web resources); use
+  test data in the environment, mask the rest and review an image before committing it.
+- The metadata file names the profile, environment type, host and organization (never credentials), the target, the
+  solution versions, the commit of the project and the UTC time.
+- Guards: production profiles need `--allow-production-screenshots`; at most `--screenshot-rate-limit` captures per
+  minute; every call is audited like other tools. Saving checks that `docs` and `docs/screenshots` and the files are
+  not links and stay inside the project root.
+- Browser: one headless Firefox per server process, started on the first capture, closed after
+  `--browser-idle-timeout` and restarted above `--browser-memory-limit`. It is driven by Playwright through the Node.js
+  on the machine (`DVT_BROWSER_NODE`, `PLAYWRIGHT_NODEJS_PATH` or `node` on `PATH`) and installed once with
+  `d365tools-mcp browser install` (download of the pinned Firefox build into the Playwright cache). Every request of
+  the page goes through the server's authenticated client; only icon fonts from the Microsoft CDN load directly, all
+  other hosts are blocked.
+- Authentication: on-premises profiles with Windows authentication (NTLM, ADR 0053). Online profiles are not supported
+  yet and get a clear error.
+
 ## Metadata
 
 Metadata comes from the environment (live) or from a snapshot folder (`--metadata-snapshot`, the format of the
@@ -355,6 +413,7 @@ Each is a small component with its own tests:
 | `WriteTool` / `ElicitationChannel`        | Two-step confirmation: elicitation dialog when the client supports forms, otherwise preview plus confirmation token. Nothing is written before approval.                                                                                                         |
 | `ConfirmationTokens`                      | HMAC-SHA256 signed, single use, 5 minutes, bound to tool, argument hash and session; random key per session in memory only; never logged.                                                                                                                        |
 | `WriteRateLimiter`                        | At most `--write-rate-limit` executed writes per session within any minute; the error carries `retryAfterSeconds`.                                                                                                                                               |
+| `CaptureScreenshotTool`                   | Screenshots only with a browser (stdio server), never of production without `--allow-production-screenshots`, language switches on Dev only, at most `--screenshot-rate-limit` per minute, denied columns masked, saving only below `--project-root`.            |
 | One record per call                       | No multi-row write tool; `associate`/`disassociate` link exactly one related record.                                                                                                                                                                             |
 | `AccessPolicy`                            | Table allow/deny lists and column deny patterns; checked before any roundtrip, also for FetchXML joins, conditions and orders.                                                                                                                                   |
 | `FetchQuery`                              | Rejects `all-attributes` and queries without root columns; applies the row limit to `count`/`top`; safe XML parsing (no DTD).                                                                                                                                    |
@@ -371,6 +430,7 @@ toolset in ADR 0044, the hosted HTTP server in ADR 0048.
 
 ## Dependencies
 
-| Package                     | License    |
-| --------------------------- | ---------- |
-| `ModelContextProtocol.Core` | Apache-2.0 |
+| Package                                              | License                                      |
+| ---------------------------------------------------- | -------------------------------------------- |
+| `ModelContextProtocol.Core`                          | Apache-2.0                                   |
+| `Microsoft.Playwright` (through `D365Tools.Browser`) | MIT; its driver `playwright-core` Apache-2.0 |

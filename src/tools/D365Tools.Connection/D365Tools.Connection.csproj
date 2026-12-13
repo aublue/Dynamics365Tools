@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="D365Tools.Connection.Tests" />
+    <InternalsVisibleTo Include="D365Tools.Browser" />
     <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
   </ItemGroup>
 

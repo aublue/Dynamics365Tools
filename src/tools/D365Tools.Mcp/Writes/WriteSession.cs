@@ -21,18 +21,26 @@ internal sealed class WriteRateLimiter
 
     private readonly int _limit;
     private readonly TimeProvider _time;
+    private readonly TranslationKey _error;
     private readonly Queue<DateTimeOffset> _writes = new();
     private readonly Lock _gate = new();
 
     public WriteRateLimiter(int limit, TimeProvider time)
+        : this(limit, time, McpErrorKeys.WriteRateLimited)
+    {
+    }
+
+    /// <summary>Creates a limiter that reports with another error key (the screenshot limit).</summary>
+    public WriteRateLimiter(int limit, TimeProvider time, TranslationKey error)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(limit);
         _limit = limit;
         _time = time ?? throw new ArgumentNullException(nameof(time));
+        _error = error;
     }
 
     /// <summary>Takes one write from the budget.</summary>
-    /// <exception cref="D365Exception"><see cref="McpErrorKeys.WriteRateLimited"/> with the seconds to wait.</exception>
+    /// <exception cref="D365Exception">The limiter's error key (<see cref="McpErrorKeys.WriteRateLimited"/> by default) with the seconds to wait.</exception>
     public void Acquire()
     {
         lock (_gate)
@@ -46,7 +54,7 @@ internal sealed class WriteRateLimiter
             if (_writes.Count >= _limit)
             {
                 var wait = _writes.Peek() + Window - now;
-                throw new D365Exception(McpErrorKeys.WriteRateLimited, new TranslationArgument("seconds", (int)Math.Ceiling(wait.TotalSeconds)));
+                throw new D365Exception(_error, new TranslationArgument("seconds", (int)Math.Ceiling(wait.TotalSeconds)));
             }
 
             _writes.Enqueue(now);

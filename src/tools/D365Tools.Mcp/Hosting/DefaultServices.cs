@@ -2,6 +2,7 @@
 
 using System;
 using System.IO;
+using D365Tools.Browser.Hosting;
 using D365Tools.Connection.Authentication;
 using D365Tools.Connection.Dataverse;
 using D365Tools.Connection.Logging;
@@ -10,6 +11,7 @@ using D365Tools.Connection.Platform;
 using D365Tools.Connection.Profiles;
 using D365Tools.Connection.Secrets;
 using D365Tools.Connection.TokenCache;
+using D365Tools.Mcp.Configuration;
 using D365Tools.Mcp.Safeguards;
 using Microsoft.Extensions.Logging;
 
@@ -47,6 +49,13 @@ public static class DefaultServices
             loggers,
             new JsonLineAuditSink(error),
             error,
-            paths.CacheDirectory());
+            paths.CacheDirectory(),
+            (profile, settings) => SharedBrowser.Create(profile, secrets, settings.BrowserHostAddress, Limits(settings), environment));
     }
+
+    /// <summary>The lifecycle limits of the screenshot browser from the settings.</summary>
+    /// <param name="settings">The settings.</param>
+    /// <returns>The limits.</returns>
+    internal static BrowserLimits Limits(McpSettings settings) =>
+        new(TimeSpan.FromSeconds(settings.BrowserIdleTimeout), settings.BrowserMemoryLimit * 1024L * 1024L);
 }

@@ -186,6 +186,21 @@ public static class McpErrorKeys
     /// <summary>A subgrid view belongs to another table. Placeholders: <c>{view}</c>, <c>{table}</c>, <c>{subgrid}</c>.</summary>
     public static readonly TranslationKey FormViewOtherTable = new("mcp.customizing.form.viewOtherTable");
 
+    /// <summary>Screenshots of production environments need an explicit option. Placeholders: <c>{profile}</c>, <c>{option}</c>.</summary>
+    public static readonly TranslationKey ScreenshotProductionBlocked = new("mcp.screenshot.productionBlocked");
+
+    /// <summary>Too many screenshots within a minute. Placeholder: <c>{seconds}</c>.</summary>
+    public static readonly TranslationKey ScreenshotRateLimited = new("mcp.screenshot.rateLimited");
+
+    /// <summary>Another language switches a user setting for the capture and is allowed on Dev only. Placeholder: <c>{profile}</c>.</summary>
+    public static readonly TranslationKey ScreenshotLanguageDevOnly = new("mcp.screenshot.languageDevOnly");
+
+    /// <summary>Saving needs a project root. Placeholder: <c>{option}</c>.</summary>
+    public static readonly TranslationKey ScreenshotProjectRootMissing = new("mcp.screenshot.projectRootMissing");
+
+    /// <summary>The screenshot folder leaves the project root or is not a plain folder. Placeholder: <c>{path}</c>.</summary>
+    public static readonly TranslationKey ScreenshotPathInvalid = new("mcp.screenshot.pathInvalid");
+
     /// <summary>An unexpected error inside the server.</summary>
     public static readonly TranslationKey Unexpected = new("mcp.server.unexpected");
 }

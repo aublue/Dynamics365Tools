@@ -41,4 +41,14 @@
            Text="$(MSBuildProjectName): PackageLicenseExpression must be $(_D365ToolsExpectedLicense) for this folder (is '$(PackageLicenseExpression)')." />
   </Target>
 
+  <!--
+    Playwright (docs/adr/0060): its PowerShell helper (Windows browser install) is not shipped; the browser is installed
+    with `d365tools-mcp browser install`. NuGet also refuses .ps1 files in a tool package (NU5111).
+  -->
+  <Target Name="D365ToolsRemovePlaywrightScript" AfterTargets="CopyPlaywrightFilesToOutput">
+    <ItemGroup>
+      <Content Remove="@(Content)" Condition="'%(Content.NuGetPackageId)' == 'Microsoft.Playwright' and '%(Content.Extension)' == '.ps1'" />
+    </ItemGroup>
+  </Target>
+
 </Project>

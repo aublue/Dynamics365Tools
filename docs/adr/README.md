@@ -73,3 +73,4 @@ Status values: Proposed (depends on a spike or review), Accepted, Superseded.
 | 0057   | [Dev containers for the repository and the project template](0057-dev-containers.md)                                                      | Accepted           |
 | 0058   | [Instructions for AI coding agents in the project template](0058-agent-instructions-in-the-project-template.md)                           | Accepted           |
 | 0059   | [Kubernetes handlers triggered from Dataverse](0059-kubernetes-handlers.md)                                                               | Proposed           |
+| 0060   | [MCP screenshot tool with a headless browser](0060-mcp-screenshot-tool.md)                                                                | Accepted           |

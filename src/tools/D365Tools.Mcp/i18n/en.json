@@ -68,6 +68,13 @@
     "resource": {
       "unknown": "The resource {uri} does not exist or is blocked by the server's access policy."
     },
+    "screenshot": {
+      "languageDevOnly": "Screenshots in another language switch the user's interface language for the capture, which is allowed for Dev profiles only (profile {profile}).",
+      "pathInvalid": "The screenshot folder {path} is outside the project root or is a link.",
+      "productionBlocked": "Screenshots of the production profile {profile} need {option}.",
+      "projectRootMissing": "Saving screenshots needs the project folder; start the server with {option}.",
+      "rateLimited": "Too many screenshots; try again in {seconds} seconds."
+    },
     "server": {
       "unexpected": "An unexpected error occurred in the MCP server."
     },

@@ -1,0 +1,101 @@
+{
+  "name": "capture_screenshot",
+  "title": "Take a screenshot of a page of the environment",
+  "description": "Opens a page of the connected environment in a headless browser and returns a PNG image, for documenting work: a record or new-record form, one of its tabs, sections or controls (fields, subgrids, PCF and web resource controls), a view, a dashboard, a web resource, a custom page or a main.aspx page, or the command bar of any of them. Waits until the page is stable. Mask columns that show personal data (or use test data). With save, the image and a metadata file are written to docs/screenshots in the project. Reads only; a language other than the user's switches the user's interface language for the capture and back (Dev only).",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "target": {
+        "type": "string",
+        "enum": ["form", "view", "dashboard", "webResource", "customPage", "page"],
+        "description": "The kind of page."
+      },
+      "table": { "type": "string", "description": "Logical name of the table (form, view)." },
+      "id": {
+        "type": "string",
+        "description": "Record id of a form; without it the new-record form opens."
+      },
+      "formId": { "type": "string", "description": "Form to use instead of the default form." },
+      "viewId": { "type": "string", "description": "View to show instead of the default view." },
+      "dashboardId": {
+        "type": "string",
+        "description": "System dashboard to show instead of the default one."
+      },
+      "appId": { "type": "string", "description": "Model-driven app to open the page in." },
+      "webResource": {
+        "type": "string",
+        "description": "Name of the web resource (target webResource)."
+      },
+      "pageName": {
+        "type": "string",
+        "description": "Logical name of the custom page (target customPage)."
+      },
+      "parameters": {
+        "type": "object",
+        "additionalProperties": { "type": "string" },
+        "description": "Query parameters of main.aspx (target page), for example {\"pagetype\": \"entityrecord\", \"etn\": \"...\"}."
+      },
+      "tab": { "type": "string", "description": "Form tab (name) to select and capture." },
+      "section": {
+        "type": "string",
+        "description": "Form section (name) to capture; give tab when it is not on the first tab."
+      },
+      "control": {
+        "type": "string",
+        "description": "Form control (name) to capture: field, subgrid, PCF or web resource control."
+      },
+      "commandBar": { "type": "boolean", "description": "Capture the command bar of the page." },
+      "scope": {
+        "type": "string",
+        "enum": ["element", "viewport", "fullPage"],
+        "description": "Image area. Default: the named element (tab, section, control, command bar), else the viewport."
+      },
+      "language": {
+        "type": "integer",
+        "description": "Language code (LCID) to show the page in; must be provisioned. Default: the user's language."
+      },
+      "width": {
+        "type": "integer",
+        "minimum": 640,
+        "maximum": 3840,
+        "description": "Viewport width in pixels. Default 1600."
+      },
+      "height": {
+        "type": "integer",
+        "minimum": 480,
+        "maximum": 2160,
+        "description": "Viewport height in pixels. Default 1000."
+      },
+      "timeoutSeconds": {
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 300,
+        "description": "How long to wait for a stable page. Default 60."
+      },
+      "mask": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Logical names of columns whose values are painted black (form fields and grid columns)."
+      },
+      "showNotifications": {
+        "type": "boolean",
+        "description": "Keep the notification banner below the top bar. Default: hidden."
+      },
+      "save": {
+        "type": "boolean",
+        "description": "Also write docs/screenshots/<name>.png and <name>.json to the project."
+      },
+      "name": {
+        "type": "string",
+        "description": "File name without extension (lowercase letters, digits, - and _). Default: derived from the target."
+      },
+      "solutions": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Unique names of solutions whose versions go into the metadata file."
+      }
+    },
+    "required": ["target"],
+    "additionalProperties": false
+  }
+}

@@ -207,6 +207,13 @@
           "System.Drawing.Common": "6.0.0"
         }
       },
+      "d365tools.browser": {
+        "type": "Project",
+        "dependencies": {
+          "D365Tools.Connection": "[0.1.0, )",
+          "Microsoft.Playwright": "[1.66.0, )"
+        }
+      },
       "d365tools.connection": {
         "type": "Project",
         "dependencies": {
@@ -222,6 +229,7 @@
       "d365tools.mcp": {
         "type": "Project",
         "dependencies": {
+          "D365Tools.Browser": "[0.1.0, )",
           "D365Tools.Connection": "[0.1.0, )",
           "D365Tools.Generators": "[0.1.0, )",
           "D365Tools.Solutions": "[0.1.0, )",

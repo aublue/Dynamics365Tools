@@ -1,0 +1,32 @@
+{
+  "browser": {
+    "authentication": {
+      "unsupported": "Screenshots do not support the authentication kind {kind} yet; use a profile with Windows authentication (on-premises)."
+    },
+    "driver": {
+      "nodeMissing": "Node.js was not found for the browser driver; install Node.js or set {variable} to its executable."
+    },
+    "firefox": {
+      "installFailed": "Installing Firefox for screenshots failed (exit code {code}).",
+      "notInstalled": "Firefox for screenshots is not installed; run {command} once.",
+      "startFailed": "The browser for screenshots could not be started."
+    },
+    "image": {
+      "invalid": "The screenshot is not a PNG image.",
+      "tooLarge": "The screenshot cannot be made smaller than the image budget of {bytes} bytes."
+    },
+    "language": {
+      "failed": "The user's language could not be read or switched (HTTP {status}).",
+      "notProvisioned": "The language {language} is not provisioned in the environment."
+    },
+    "page": {
+      "elementNotFound": "The element {element} is not on the page.",
+      "navigationFailed": "The page {page} could not be opened in the environment.",
+      "timeout": "The page did not become ready within {seconds} seconds."
+    },
+    "target": {
+      "invalid": "The {part} of the screenshot target is not valid: {value}.",
+      "partUnsupported": "The option {part} cannot be used with the target {kind}."
+    }
+  }
+}

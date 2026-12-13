@@ -12,7 +12,7 @@ namespace D365Tools.Mcp.Errors;
 
 /// <summary>
 /// Turns error keys into the English messages of the server (the server speaks English only). Texts come from the
-/// embedded <c>i18n/en.json</c> files of this assembly, of the connection component and of the customizing helpers.
+/// embedded <c>i18n/en.json</c> files of this assembly, of the connection component, of the customizing helpers and of the screenshot browser.
 /// </summary>
 public sealed class EnglishMessages
 {
@@ -32,6 +32,7 @@ public sealed class EnglishMessages
         .. Load(typeof(EnglishMessages).Assembly, "D365Tools.Mcp.i18n.en.json"),
         .. Load(typeof(ConnectionErrorKeys).Assembly, "D365Tools.Connection.i18n.en.json"),
         .. Load(typeof(Solutions.Customizing.CustomizingErrorKeys).Assembly, "D365Tools.Solutions.i18n.en.json"),
+        .. Load(typeof(Browser.BrowserErrorKeys).Assembly, "D365Tools.Browser.i18n.en.json"),
     ]);
 
     /// <summary>Formats an error as <c>text (key)</c>.</summary>

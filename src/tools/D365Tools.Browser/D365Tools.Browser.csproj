@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Headless Firefox (Playwright) on the Unified Interface of an environment, for screenshots (ADR 0060). The Playwright
+    driver runs on the Node.js of the machine: the NuGet package's Node binaries are not copied (PlaywrightPlatform is
+    "none"), only its JavaScript package, which every project that references this one gets in .playwright/package.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>D365Tools.Browser</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="D365Tools.Browser.Tests" />
+    <InternalsVisibleTo Include="D365Tools.Mcp.Tests" />
+    <InternalsVisibleTo Include="D365Tools.OnPremises.Smoke" />
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Playwright" GeneratePathProperty="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\D365Tools.Connection\D365Tools.Connection.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="i18n\en.json" LogicalName="D365Tools.Browser.i18n.en.json" />
+  </ItemGroup>
+
+  <!-- The driver's JavaScript package (Apache-2.0, with its license and third-party notices), without Node binaries and
+       without the Windows-only PowerShell scripts (NuGet refuses them in a tool package, NU5111). -->
+  <ItemGroup>
+    <Content Include="$(PkgMicrosoft_Playwright)/.playwright/package/**" Exclude="$(PkgMicrosoft_Playwright)/.playwright/package/**/*.ps1" Link=".playwright/package/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Pack="false" Visible="false" />
+  </ItemGroup>
+
+</Project>

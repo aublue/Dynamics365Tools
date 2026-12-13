@@ -106,7 +106,9 @@ describe("the repository", () => {
     expect(context.mcpTools).toContain("retrieve_multiple");
     expect(context.mcpTools).not.toContain("retrieve_multiple.json");
     expect(context.mcpOptions).toContain("--allow-write");
-    expect(context.mcpToolsets).toEqual(new Set(["data", "metadata", "dev", "customizing"]));
+    expect(context.mcpToolsets).toEqual(
+      new Set(["data", "metadata", "dev", "customizing", "screenshots"]),
+    );
     expect(context.toolCommands).toEqual(new Set(["dvt", "d365tools-mcp", "pac"]));
     expect(context.packages).toContain("@d365tools/validation");
     expect(context.corpus.some((text) => text.includes("acme_setting"))).toBe(true);

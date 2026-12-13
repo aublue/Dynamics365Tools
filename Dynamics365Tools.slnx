@@ -20,6 +20,7 @@
     <Project Path="src/testing/dotnet/D365Tools.Testing.Data/D365Tools.Testing.Data.csproj" />
   </Folder>
   <Folder Name="/src/tools/">
+    <Project Path="src/tools/D365Tools.Browser/D365Tools.Browser.csproj" />
     <Project Path="src/tools/D365Tools.Cli/D365Tools.Cli.csproj" />
     <Project Path="src/tools/D365Tools.Generators/D365Tools.Generators.csproj" />
     <Project Path="src/tools/D365Tools.Connection/D365Tools.Connection.csproj" />
@@ -57,6 +58,7 @@
     <Project Path="tests/tools/D365Tools.Generators.Contract.Tests/D365Tools.Generators.Contract.Tests.csproj" />
     <Project Path="tests/tools/D365Tools.Generators.EarlyBound.Contract.Tests/D365Tools.Generators.EarlyBound.Contract.Tests.csproj" />
     <Project Path="tests/tools/D365Tools.Generators.Tests/D365Tools.Generators.Tests.csproj" />
+    <Project Path="tests/tools/D365Tools.Browser.Tests/D365Tools.Browser.Tests.csproj" />
     <Project Path="tests/tools/D365Tools.Cli.Tests/D365Tools.Cli.Tests.csproj" />
     <Project Path="tests/tools/D365Tools.Connection.Tests/D365Tools.Connection.Tests.csproj" />
     <Project Path="tests/tools/D365Tools.Solutions.Tests/D365Tools.Solutions.Tests.csproj" />

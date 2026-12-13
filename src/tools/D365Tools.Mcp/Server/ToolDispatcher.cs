@@ -14,6 +14,7 @@ using D365Tools.Mcp.Errors;
 using D365Tools.Mcp.Formatting;
 using D365Tools.Mcp.Metadata;
 using D365Tools.Mcp.Safeguards;
+using D365Tools.Mcp.Screenshots;
 using D365Tools.Mcp.Tools;
 using D365Tools.Mcp.Writes;
 using D365Tools.Runtime.Errors;
@@ -37,6 +38,7 @@ internal sealed partial class ToolDispatcher
     private readonly RecordFormatter _formatter;
     private readonly MetadataCache _metadata;
     private readonly WriteSession _writes;
+    private readonly ScreenshotAccess? _screenshots;
 
     public ToolDispatcher(
         IEnumerable<IMcpTool> tools,
@@ -46,8 +48,10 @@ internal sealed partial class ToolDispatcher
         IAuditSink audit,
         ILogger logger,
         TimeProvider time,
-        WriteSession writes)
+        WriteSession writes,
+        ScreenshotAccess? screenshots = null)
     {
+        _screenshots = screenshots;
         _writes = writes ?? throw new ArgumentNullException(nameof(writes));
         _metadata = metadata ?? throw new ArgumentNullException(nameof(metadata));
         _connection = connection ?? throw new ArgumentNullException(nameof(connection));
@@ -87,10 +91,13 @@ internal sealed partial class ToolDispatcher
             var tool = _tools.GetValueOrDefault(name)
                 ?? throw new D365Exception(McpErrorKeys.ToolUnknown, new Runtime.I18n.TranslationArgument("tool", name));
             var write = tool.Descriptor.IsWrite ? new WriteAccess(reader, _writes, confirmation, writeAudit) : null;
-            var context = new ToolContext(reader, _settings, _connection.ProfileName, _connection.Capabilities, _formatter, _metadata, write);
+            var context = new ToolContext(reader, _settings, _connection.ProfileName, _connection.Capabilities, _formatter, _metadata, write)
+            {
+                Screenshots = _screenshots,
+            };
             var result = await tool.ExecuteAsync(new ToolArguments(arguments), context, cancellationToken);
             Audit(name, "ok", null, result, writeAudit, reader, started);
-            return Success(result.Payload);
+            return Success(result);
         }
         catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
@@ -126,13 +133,16 @@ internal sealed partial class ToolDispatcher
             write.Stage,
             write.Confirmation));
 
-    private static readonly HashSet<Runtime.I18n.TranslationKey> RetryKeys = [McpErrorKeys.Throttled, McpErrorKeys.WriteRateLimited];
+    private static readonly HashSet<Runtime.I18n.TranslationKey> RetryKeys = [McpErrorKeys.Throttled, McpErrorKeys.WriteRateLimited, McpErrorKeys.ScreenshotRateLimited];
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Tool {Tool} failed with {Error}: {Details}")]
     private static partial void LogToolFailed(ILogger logger, string tool, string error, string details);
 
-    private static CallToolResult Success(JsonObject payload) =>
-        new() { Content = [new TextContentBlock { Text = McpJson.Text(payload) }] };
+    private static CallToolResult Success(ToolResult result)
+    {
+        var text = new TextContentBlock { Text = McpJson.Text(result.Payload) };
+        return new() { Content = result.Image is { } image ? [text, ImageContentBlock.FromBytes(image, "image/png")] : [text] };
+    }
 
     private static CallToolResult Failure(D365Error error)
     {

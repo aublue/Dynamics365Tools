@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using D365Tools.Browser.Capture;
+using D365Tools.Browser.Hosting;
 using D365Tools.Connection.Dataverse;
 using D365Tools.Connection.Platform;
 using D365Tools.Connection.Profiles;
@@ -12,6 +14,7 @@ using D365Tools.Mcp.Configuration;
 using D365Tools.Mcp.Errors;
 using D365Tools.Mcp.Metadata;
 using D365Tools.Mcp.Safeguards;
+using D365Tools.Mcp.Screenshots;
 using D365Tools.Mcp.Server;
 using D365Tools.Runtime.Errors;
 using Microsoft.Extensions.Logging;
@@ -38,6 +41,7 @@ public sealed class McpHost
     private readonly IAuditSink _audit;
     private readonly TextWriter _error;
     private readonly string? _cacheDirectory;
+    private readonly Func<ConnectionProfile, McpSettings, IScreenshotBrowser>? _browsers;
 
     /// <summary>Creates the host.</summary>
     /// <param name="profiles">The profile store.</param>
@@ -46,15 +50,18 @@ public sealed class McpHost
     /// <param name="audit">Receives the audit entries.</param>
     /// <param name="error">Receives startup errors.</param>
     /// <param name="cacheDirectory">The cache directory for the optional metadata disk cache; null disables it.</param>
+    /// <param name="browsers">Creates the screenshot browser of a profile; null leaves the screenshot tool out.</param>
     public McpHost(
         IConnectionProfileStore profiles,
         IDataverseConnectionFactory connections,
         ILoggerFactory loggers,
         IAuditSink audit,
         TextWriter error,
-        string? cacheDirectory = null)
+        string? cacheDirectory = null,
+        Func<ConnectionProfile, McpSettings, IScreenshotBrowser>? browsers = null)
     {
         _cacheDirectory = cacheDirectory;
+        _browsers = browsers;
         _profiles = profiles ?? throw new ArgumentNullException(nameof(profiles));
         _connections = connections ?? throw new ArgumentNullException(nameof(connections));
         _loggers = loggers ?? throw new ArgumentNullException(nameof(loggers));
@@ -62,7 +69,10 @@ public sealed class McpHost
         _error = error ?? throw new ArgumentNullException(nameof(error));
     }
 
-    /// <summary>Runs the server with the default services over the given streams.</summary>
+    /// <summary>
+    /// Runs the server with the default services over the given streams, or the command <c>browser install</c>, which
+    /// installs the Firefox build of the screenshot tool and ends.
+    /// </summary>
     /// <param name="args">The command-line arguments.</param>
     /// <param name="environment">The environment variables.</param>
     /// <param name="error">Standard error.</param>
@@ -78,6 +88,11 @@ public sealed class McpHost
         Stream output,
         CancellationToken cancellationToken)
     {
+        if (BrowserCommand.Matches(args))
+        {
+            return BrowserCommand.Install(new DriverSetup(environment), error);
+        }
+
         using var loggers = new TextWriterLoggerFactory(error, LogLevel.Warning);
         var host = DefaultServices.CreateHost(environment, error, loggers);
         return await host.RunAsync(args, environment, input, output, cancellationToken);
@@ -116,8 +131,10 @@ public sealed class McpHost
         using (connection)
         using (var metadata = MetadataSetup.Create(settings, profile, _cacheDirectory, TimeProvider.System))
         {
+            await using var browser = settings.Toolsets.Contains(Toolset.Screenshots) ? _browsers?.Invoke(profile, settings) : null;
+            var screenshots = browser is null ? null : new ScreenshotAccess(browser, profile, settings, TimeProvider.System);
             var logger = _loggers.CreateLogger(DataverseMcpServer.Name);
-            var options = DataverseMcpServer.CreateOptions(settings, connection, metadata, _audit, logger, profile.EnvironmentUrl.Host);
+            var options = DataverseMcpServer.CreateOptions(settings, connection, metadata, _audit, logger, profile.EnvironmentUrl.Host, screenshots);
             var transport = new StreamServerTransport(input, output, DataverseMcpServer.Name, _loggers);
             await using var server = McpServer.Create(transport, options, _loggers);
             await server.RunAsync(cancellationToken);

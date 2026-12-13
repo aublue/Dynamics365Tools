@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net;
-using System.Net.Http;
-using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
+using D365Tools.Browser.Hosting;
+using D365Tools.Browser.Routing;
+using D365Tools.Connection.Platform;
+using D365Tools.Connection.Profiles;
+using D365Tools.Connection.Secrets;
 using Microsoft.Playwright;
 
 namespace D365Tools.OnPremises.Smoke;
@@ -27,27 +28,18 @@ internal sealed record ElementBox(double X, double Y, double Width, double Heigh
 }
 
 /// <summary>
-/// Firefox (Playwright) on the Unified Interface of an on-premises organization with Windows authentication. Firefox
-/// cannot answer the NTLM challenge of the server itself, so every request of the page goes through an
-/// <see cref="HttpClient"/> with the user's credentials (managed NTLM). <c>D365T_LIVE_HOST_ADDRESS</c> optionally
-/// names the address the host of the URL resolves to, for labs without DNS.
+/// Firefox (Playwright) on the Unified Interface of an on-premises organization with Windows authentication, built on
+/// the browser component of the screenshot tool (ADR 0060): every request of the page to the organization goes through
+/// an authenticated client with managed NTLM, other hosts are blocked. <c>D365T_LIVE_HOST_ADDRESS</c> optionally names
+/// the address the host of the URL resolves to, for labs without DNS.
 /// </summary>
 internal sealed class FormBrowser : IAsyncDisposable
 {
-    private static readonly HashSet<string> SkippedHeaders = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "host", "connection", "content-length", "transfer-encoding", "keep-alive", "accept-encoding", "www-authenticate",
-    };
+    private readonly BrowserSession _session;
 
-    private readonly IPlaywright _playwright;
-    private readonly IBrowser _browser;
-    private readonly HttpClient _http;
-
-    private FormBrowser(IPlaywright playwright, IBrowser browser, HttpClient http, IPage page)
+    private FormBrowser(BrowserSession session, IPage page)
     {
-        _playwright = playwright;
-        _browser = browser;
-        _http = http;
+        _session = session;
         Page = page;
     }
 
@@ -55,32 +47,27 @@ internal sealed class FormBrowser : IAsyncDisposable
     public IPage Page { get; }
 
     /// <summary>Installs Firefox when needed and opens a page.</summary>
-    /// <param name="user">The user as DOMAIN\name.</param>
-    /// <param name="password">The password.</param>
+    /// <param name="url">The organization URL.</param>
+    /// <param name="user">The user as DOMAIN\name; the password comes from <c>D365T_LIVE_PASSWORD</c>.</param>
     /// <param name="hostAddress">The address to connect to instead of resolving the host, or null.</param>
     /// <returns>The browser.</returns>
-    public static async Task<FormBrowser> OpenAsync(string user, string password, string? hostAddress)
+    public static async Task<FormBrowser> OpenAsync(string url, string user, string? hostAddress)
     {
-        AppContext.SetSwitch("System.Net.Security.UseManagedNtlm", true);
-        if (Microsoft.Playwright.Program.Main(["install", "firefox"]) != 0)
+        var environment = new ProcessEnvironmentVariables();
+        new DriverSetup(environment).InstallFirefox();
+        var profile = new ConnectionProfile
         {
-            throw new InvalidOperationException("Firefox could not be installed for Playwright.");
-        }
-
-        var parts = user.Split('\\', 2);
-        var credential = parts.Length == 2 ? new NetworkCredential(parts[1], password, parts[0]) : new NetworkCredential(user, password);
-        var handler = new SocketsHttpHandler { Credentials = credential, AllowAutoRedirect = false, UseCookies = false };
-        if (hostAddress is not null)
-        {
-            handler.ConnectCallback = (context, token) => ConnectAsync(IPAddress.Parse(hostAddress), context.DnsEndPoint.Port, token);
-        }
-
-        var http = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(3) };
-        var playwright = await Playwright.CreateAsync();
-        var browser = await playwright.Firefox.LaunchAsync();
-        var context = await browser.NewContextAsync(new() { ViewportSize = new() { Width = 1600, Height = 1000 }, ServiceWorkers = ServiceWorkerPolicy.Block });
-        await context.RouteAsync("**/*", route => ForwardAsync(http, route, hostAddress));
-        return new FormBrowser(playwright, browser, http, await context.NewPageAsync());
+            Name = "live",
+            EnvironmentUrl = SharedBrowser.Normalize(new Uri(url)),
+            EnvironmentType = EnvironmentType.Dev,
+            Authentication = new AuthenticationSettings { Kind = AuthenticationKind.Windows, Username = user, SecretReference = "env:D365T_LIVE_PASSWORD" },
+        };
+        var secrets = new SecretResolver([new EnvironmentSecretSource(environment)]);
+        var client = await EnvironmentClient.CreateAsync(profile, secrets, hostAddress is null ? null : IPAddress.Parse(hostAddress), CancellationToken.None);
+        var session = await BrowserSession.StartAsync(await Playwright.CreateAsync(), profile.EnvironmentUrl, client);
+        var page = await session.Context.NewPageAsync();
+        await page.SetViewportSizeAsync(1600, 1000);
+        return new FormBrowser(session, page);
     }
 
     /// <summary>Opens a URL and waits until the form has rendered.</summary>
@@ -132,50 +119,5 @@ internal sealed class FormBrowser : IAsyncDisposable
     /// <returns>A task.</returns>
     public async Task SaveAsync(string path) => await System.IO.File.WriteAllTextAsync(path, await Page.ContentAsync());
 
-    public async ValueTask DisposeAsync()
-    {
-        await _browser.CloseAsync();
-        _playwright.Dispose();
-        _http.Dispose();
-    }
-
-    private static async ValueTask<System.IO.Stream> ConnectAsync(IPAddress address, int port, CancellationToken token)
-    {
-        var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
-        await socket.ConnectAsync(address, port, token);
-        return new NetworkStream(socket, ownsSocket: true);
-    }
-
-    // The NTLM handshake looks up the service name of the host, so a lab without DNS sends to the address with the host header.
-    private static async Task ForwardAsync(HttpClient http, IRoute route, string? hostAddress)
-    {
-        var request = route.Request;
-        var target = new UriBuilder(request.Url);
-        var host = target.Host;
-        if (hostAddress is not null)
-        {
-            target.Host = hostAddress;
-        }
-
-        using var message = new HttpRequestMessage(new HttpMethod(request.Method), target.Uri);
-        message.Headers.Host = host;
-        if (request.PostDataBuffer is { } body)
-        {
-            message.Content = new ByteArrayContent(body);
-        }
-
-        foreach (var (name, value) in (await request.AllHeadersAsync()).Where(header => !SkippedHeaders.Contains(header.Key)))
-        {
-            if (!message.Headers.TryAddWithoutValidation(name, value))
-            {
-                message.Content?.Headers.TryAddWithoutValidation(name, value);
-            }
-        }
-
-        using var response = await http.SendAsync(message);
-        var headers = response.Headers.Concat(response.Content.Headers)
-            .Where(header => !SkippedHeaders.Contains(header.Key))
-            .ToDictionary(header => header.Key, header => string.Join(header.Key.Equals("set-cookie", StringComparison.OrdinalIgnoreCase) ? "\n" : ", ", header.Value));
-        await route.FulfillAsync(new() { Status = (int)response.StatusCode, Headers = headers, BodyBytes = await response.Content.ReadAsByteArrayAsync() });
-    }
+    public ValueTask DisposeAsync() => _session.DisposeAsync();
 }

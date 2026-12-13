@@ -9,6 +9,7 @@ using D365Tools.Mcp.Configuration;
 using D365Tools.Mcp.Customizing;
 using D365Tools.Mcp.Metadata;
 using D365Tools.Mcp.Safeguards;
+using D365Tools.Mcp.Screenshots;
 using D365Tools.Mcp.Tools;
 using D365Tools.Mcp.Writes;
 using Microsoft.Extensions.Logging;
@@ -39,6 +40,7 @@ public static class DataverseMcpServer
     /// <param name="audit">Receives one audit entry per tool call.</param>
     /// <param name="logger">Receives redacted diagnostics.</param>
     /// <param name="environment">The environment label shown in write previews (host name of the environment URL).</param>
+    /// <param name="screenshots">The screenshot browser and limits; null leaves the screenshot tool out.</param>
     /// <returns>The options for <see cref="McpServer.Create"/>.</returns>
     internal static McpServerOptions CreateOptions(
         McpSettings settings,
@@ -46,10 +48,12 @@ public static class DataverseMcpServer
         MetadataCache metadata,
         IAuditSink audit,
         ILogger logger,
-        string environment)
+        string environment,
+        ScreenshotAccess? screenshots = null)
     {
         var writes = new WriteSession(settings, environment, TimeProvider.System);
-        var dispatcher = new ToolDispatcher(AllTools(), connection, settings, metadata, audit, logger, TimeProvider.System, writes);
+        var dispatcher = new ToolDispatcher(
+            AllTools(screenshots is not null), connection, settings, metadata, audit, logger, TimeProvider.System, writes, screenshots);
         var options = new McpServerOptions();
         Apply(options, settings, connection, metadata, dispatcher, server => ElicitationChannel.For(server, logger));
         return options;
@@ -89,7 +93,10 @@ public static class DataverseMcpServer
         options.Handlers = handlers;
     }
 
-    internal static IEnumerable<IMcpTool> AllTools() =>
+    /// <summary>All tools; the screenshot tool only when a browser is configured (the stdio server).</summary>
+    /// <param name="screenshots">Include the screenshot tool.</param>
+    /// <returns>The tools.</returns>
+    internal static IEnumerable<IMcpTool> AllTools(bool screenshots = false) =>
     [
         new RetrieveTool(), new RetrieveMultipleTool(), new WhoAmITool(), new DescribeTableTool(), new SearchMetadataTool(), new ListChoicesTool(),
         new CreateTool(), new UpdateTool(), new DeleteTool(), RelationshipTool.Associate(), RelationshipTool.Disassociate(),
@@ -97,6 +104,7 @@ public static class DataverseMcpServer
         new DescribeLabelsTool(), new RibbonExportTool(), new RibbonImportTool(), new SetLabelsTool(), new SetExternalValuesTool(),
         new ListViewsTool(), new DescribeViewTool(), new CreateViewTool(), new UpdateViewTool(), new DeleteViewTool(), new SetDefaultViewTool(),
         new ListFormsTool(), new DescribeFormTool(), new UpdateFormTool(),
+        .. screenshots ? [new CaptureScreenshotTool()] : Array.Empty<IMcpTool>(),
     ];
 
     private static string Version() =>

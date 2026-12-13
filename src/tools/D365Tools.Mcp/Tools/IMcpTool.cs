@@ -64,7 +64,11 @@ internal sealed record ToolDescriptor(Toolset Toolset, bool IsWrite, Tool Defini
 /// <param name="Table">The table that was read, if any.</param>
 /// <param name="Rows">The number of records returned, if any.</param>
 /// <param name="Truncated">The response budget or the text limit shortened the response.</param>
-internal sealed record ToolResult(JsonObject Payload, string? Table = null, int? Rows = null, bool Truncated = false);
+internal sealed record ToolResult(JsonObject Payload, string? Table = null, int? Rows = null, bool Truncated = false)
+{
+    /// <summary>Gets a PNG image sent after the JSON payload, if any.</summary>
+    public byte[]? Image { get; init; }
+}
 
 /// <summary>Everything a tool call may use.</summary>
 /// <param name="Reader">The Dataverse read operations.</param>
@@ -81,7 +85,11 @@ internal sealed record ToolContext(
     ConnectionCapabilities Capabilities,
     RecordFormatter Formatter,
     MetadataCache Metadata,
-    WriteAccess? Write = null);
+    WriteAccess? Write = null)
+{
+    /// <summary>Gets the browser and limits of the screenshot tool (null when no browser is configured); only that tool uses them.</summary>
+    public Screenshots.ScreenshotAccess? Screenshots { get; init; }
+}
 
 /// <summary>A tool. It reads its arguments, calls Dataverse through the context and shapes the response.</summary>
 internal interface IMcpTool

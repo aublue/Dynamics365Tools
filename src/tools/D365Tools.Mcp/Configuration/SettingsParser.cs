@@ -32,13 +32,21 @@ public static class SettingsParser
     private const string MetadataDiskCache = "metadata-disk-cache";
     private const string NoQueryValidation = "no-query-validation";
     private const string WriteRateLimit = "write-rate-limit";
+    private const string ProjectRoot = "project-root";
+    private const string ScreenshotBudget = "screenshot-budget";
+    private const string ScreenshotRateLimit = "screenshot-rate-limit";
+    private const string AllowProductionScreenshots = "allow-production-screenshots";
+    private const string BrowserHostAddress = "browser-host-address";
+    private const string BrowserIdleTimeout = "browser-idle-timeout";
+    private const string BrowserMemoryLimit = "browser-memory-limit";
 
-    private static readonly string[] Flags = [AllowWrite, AllowProductionWrite, NoDefaultDeny, MetadataDiskCache, NoQueryValidation];
+    private static readonly string[] Flags = [AllowWrite, AllowProductionWrite, NoDefaultDeny, MetadataDiskCache, NoQueryValidation, AllowProductionScreenshots];
 
     private static readonly string[] Names =
     [
         Profile, Toolsets, AllowWrite, AllowProductionWrite, RowLimit, ResponseBudget, AllowTables, DenyTables, DenyColumns, NoDefaultDeny,
-        MetadataSnapshot, MetadataTtl, MetadataDiskCache, NoQueryValidation, WriteRateLimit,
+        MetadataSnapshot, MetadataTtl, MetadataDiskCache, NoQueryValidation, WriteRateLimit, ProjectRoot, ScreenshotBudget, ScreenshotRateLimit,
+        AllowProductionScreenshots, BrowserHostAddress, BrowserIdleTimeout, BrowserMemoryLimit,
     ];
 
     /// <summary>Gets the environment variable that backs an option, for example <c>DVT_MCP_ROW_LIMIT</c>.</summary>
@@ -136,7 +144,25 @@ public static class SettingsParser
             MetadataTtl = ParseNumber(values, MetadataTtl, McpSettings.DefaultMetadataTtl, 0, McpSettings.MaxMetadataTtl),
             MetadataDiskCache = ParseFlag(values, MetadataDiskCache),
             ValidateQueries = !ParseFlag(values, NoQueryValidation),
+            ProjectRoot = ParsePath(values, ProjectRoot),
+            ScreenshotBudget = ParseNumber(
+                values, ScreenshotBudget, McpSettings.DefaultScreenshotBudget, McpSettings.MinScreenshotBudget, McpSettings.MaxScreenshotBudget),
+            ScreenshotRateLimit = ParseNumber(values, ScreenshotRateLimit, McpSettings.DefaultScreenshotRateLimit, 1, McpSettings.MaxScreenshotRateLimit),
+            AllowProductionScreenshots = ParseFlag(values, AllowProductionScreenshots),
+            BrowserHostAddress = ParseAddress(values),
+            BrowserIdleTimeout = ParseNumber(values, BrowserIdleTimeout, McpSettings.DefaultBrowserIdleTimeout, 30, 3600),
+            BrowserMemoryLimit = ParseNumber(values, BrowserMemoryLimit, McpSettings.DefaultBrowserMemoryLimit, 256, 16_384),
         };
+    }
+
+    private static System.Net.IPAddress? ParseAddress(Dictionary<string, string> values)
+    {
+        if (!values.TryGetValue(BrowserHostAddress, out var text))
+        {
+            return null;
+        }
+
+        return System.Net.IPAddress.TryParse(text.Trim(), out var address) ? address : throw Invalid(BrowserHostAddress, text);
     }
 
     private static HashSet<Toolset> ParseToolsets(Dictionary<string, string> values)
