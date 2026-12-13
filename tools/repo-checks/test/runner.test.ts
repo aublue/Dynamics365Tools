@@ -177,6 +177,14 @@ describe("main", () => {
     expect(lines[0]).toMatch(/^OK check:fast/);
   });
 
+  it("accepts options before the command", async () => {
+    const { lines, io } = collect();
+    expect(await main(["--json", "fast"], ".", io, () => Promise.resolve([ok("a")]))).toBe(0);
+    expect(JSON.parse(lines[0] ?? "")).toEqual({
+      steps: [{ name: "a", ok: true, durationMs: expect.any(Number) as number }],
+    });
+  });
+
   it("returns 1 and JSON on failure with --json", async () => {
     const { lines, io } = collect();
     const code = await main(["full", "--json"], ".", io, () => Promise.resolve([fail("a", "x")]));

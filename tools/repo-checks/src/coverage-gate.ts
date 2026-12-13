@@ -47,6 +47,7 @@ export async function loadReports(
         `${project}: no coverage.cobertura.xml found (is coverlet.collector referenced?)`,
       );
     }
+    // Stryker disable next-line StringLiteral: without an encoding readFile returns a Buffer, which the regular expressions of parseCobertura read as the same UTF-8 text
     reports.push({ project, summary: parseCobertura(await readFile(file, "utf8")) });
   }
   return reports;

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { cp, mkdtemp, mkdir, rm } from "node:fs/promises";
+import { cp, mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -62,6 +62,12 @@ describe("assertDotnetCoverage", () => {
     await rm(root, { recursive: true, force: true });
   });
 
+  async function mkdirIn(...parts: string[]): Promise<string> {
+    const dir = join(...parts);
+    await mkdir(dir, { recursive: true });
+    return dir;
+  }
+
   async function place(project: string, name: string): Promise<void> {
     const dir = join(root, project, "guid");
     await mkdir(dir, { recursive: true });
@@ -76,6 +82,30 @@ describe("assertDotnetCoverage", () => {
 
   it("fails with the violations of a project below the minimum", async () => {
     await place("A", "low-branch.cobertura.xml");
+    await expect(assertDotnetCoverage(root, ["A"], 90)).rejects.toThrow(
+      "A: branch coverage 50.0 %",
+    );
+  });
+
+  it("lists every violation on its own line", async () => {
+    const dir = join(root, "A", "guid");
+    await mkdir(dir, { recursive: true });
+    await writeFile(
+      join(dir, "coverage.cobertura.xml"),
+      '<coverage lines-covered="1" lines-valid="2" branches-covered="1" branches-valid="4">',
+    );
+    await expect(assertDotnetCoverage(root, ["A"], 90)).rejects.toThrow(
+      "A: line coverage 50.0 % is below 90 %\nA: branch coverage 25.0 % is below 90 %",
+    );
+  });
+
+  it("reads the report file, not other files or a folder of the same name", async () => {
+    await writeFile(join(await mkdirIn(root, "A"), "readme.txt"), "not a report");
+    const folder = await mkdirIn(root, "A", "coverage.cobertura.xml");
+    await cp(
+      new URL("./fixtures/low-branch.cobertura.xml", import.meta.url),
+      join(folder, "coverage.cobertura.xml"),
+    );
     await expect(assertDotnetCoverage(root, ["A"], 90)).rejects.toThrow(
       "A: branch coverage 50.0 %",
     );
