@@ -70,5 +70,4 @@ Status values: Proposed (depends on a spike or review), Accepted, Superseded.
 | 0054   | [MCP customizing tools: ribbon, labels and external values](0054-mcp-customizing-tools.md)                                                | Accepted           |
 | 0055   | [MCP tools for system views](0055-mcp-view-tools.md)                                                                                      | Accepted           |
 | 0058   | [Instructions for AI coding agents in the project template](0058-agent-instructions-in-the-project-template.md)                           | Accepted           |
-| Number | Title                                                                                                                                     | Status             |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------- | --------           |
+| 0059   | [Kubernetes handlers triggered from Dataverse](0059-kubernetes-handlers.md)                                                               | Proposed           |
