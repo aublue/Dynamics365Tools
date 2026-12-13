@@ -31,7 +31,8 @@ jobs:
       - name: Full check with full mutation run
         env:
           # Empty base means "no diff base": mutate everything instead of only changed files.
-          # The task runner may not honor this variable yet.
+          # check:full passes it on to mutate:changed, which then mutates every tracked source file
+          # in TypeScript and in every .NET project and reports the failures of all projects.
           MUTATE_BASE: ""
         run: npm run check:full
       - name: Packages and template smoke test (pack:all, project from the template built offline)
