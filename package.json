@@ -34,6 +34,7 @@
   },
   "devDependencies": {
     "@cyclonedx/cyclonedx-npm": "7.0.1",
+    "@devcontainers/cli": "0.92.0",
     "@eslint/js": "10.0.1",
     "@microsoft/eslint-plugin-power-apps": "0.6.0",
     "@stryker-mutator/core": "10.1.1",

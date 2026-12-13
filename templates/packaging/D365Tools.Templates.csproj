@@ -24,7 +24,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="$(TemplateStagingDir)**/*" Pack="true" PackagePath="content/dataverse-project/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Content Include="$(TemplateStagingDir)**/*" Pack="true" PackagePath="content/dataverse-project/" />
   </ItemGroup>
 
   <Target Name="RequireStagedTemplate" BeforeTargets="GenerateNuspec">

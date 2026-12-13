@@ -86,7 +86,7 @@ internal static class CompositionRoot
         services.AddSingleton<IConnectionProfileStore>(provider =>
             new JsonFileConnectionProfileStore(provider.GetRequiredService<ConfigurationPaths>().ProfileFile()));
         services.AddSingleton<ITokenCachePersistence>(provider => new KeyringTokenCachePersistence(
-            new TokenCacheOptions { CacheDirectory = provider.GetRequiredService<ConfigurationPaths>().CacheDirectory() },
+            TokenCacheOptions.FromEnvironment(provider.GetRequiredService<ConfigurationPaths>(), provider.GetRequiredService<IEnvironmentVariables>()),
             new MsalCacheStorageFactory(),
             provider.GetRequiredService<ILogger>()));
         services.AddSingleton<IIdentityClientFactory>(provider => new MsalIdentityClientFactory(

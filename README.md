@@ -14,6 +14,7 @@ A toolkit for professional development with **Dynamics 365 / Microsoft Dataverse
 - [Using the packages](#using-the-packages)
 - [AI agents in derived projects](#ai-agents-in-derived-projects)
 - [Prerequisites](#prerequisites)
+- [Dev Container](#dev-container)
 - [Repository layout](#repository-layout)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
@@ -270,6 +271,32 @@ adapters only point to `AGENTS.md`.
 
 Plug-ins target .NET Framework 4.6.2 and are built on Linux using reference assemblies. No Windows machine is required.
 
+## Dev Container
+
+`.devcontainer/` holds a [dev container](https://containers.dev) with the pinned toolchain: the .NET SDK of
+`global.json`, Node of `.nvmrc`, git, PowerShell and OpenTofu (checksum-verified). After creation it runs
+`dotnet tool restore && npm ci`. The NuGet packages and the npm cache live in named volumes, so rebuilds are fast.
+Projects created with `dotnet new dataverse-project` get the same container. Background: [ADR 0057](docs/adr/0057-dev-containers.md).
+
+- **VS Code:** "Dev Containers: Reopen in Container". **Codespaces:** create a codespace (8 GB RAM recommended).
+- **Podman (rootless, also on Fedora with SELinux):** set `"dev.containers.dockerPath": "podman"` in VS Code. The
+  extension adds `--userns=keep-id`; the configuration disables SELinux labelling for this container, so no `:Z`
+  relabel of the checkout is needed.
+- **Command line:** `npx devcontainer up --workspace-folder . --docker-path podman`, then
+  `npx devcontainer exec --workspace-folder . --docker-path podman npm run check:fast`.
+  To cap memory, run `podman update --memory 8g <container>`.
+
+**Secrets** are never part of the image. The container forwards these host variables when they are set:
+`D365T_LIVE_URL`, `D365T_LIVE_USER`, `D365T_LIVE_PASSWORD` (live tests), `DVT_CLIENT_SECRET`, `DVT_LOCK_OWNER` and
+`DVT_MCP_PROFILE`. Export them on the host before you open the container. In Codespaces, set them as Codespaces secrets.
+Connection profiles must reference secrets as `env:NAME`, because there is no keyring in the container (`keyring:NAME`
+does not work). Copy `~/.config/d365tools/profiles.json` into the container if you need it there; it holds no secrets.
+
+**Token cache:** user sign-ins (device code, browser) need a keyring for the token cache and fail in the container
+with `connection.tokenCache.keyringUnavailable`. Prefer client secret, certificate or (on-premises) Windows
+authentication there. If you need a user sign-in, `export DVT_TOKEN_CACHE_UNENCRYPTED=1` for that shell. The cache
+is then stored unencrypted in `~/.cache/d365tools` inside the container and is gone when the container is removed.
+
 ## Repository layout
 
 ```
@@ -281,7 +308,8 @@ templates/     Project template for new Dataverse projects      (MIT)
 tests/         Tests, shared validation vectors, integration tests
 infra/         Infrastructure as code
 docs/adr/      Architecture decision records
-container/     Development container
+container/     Container image of the hosted MCP server
+.devcontainer/ Dev container (VS Code, Codespaces, Podman)
 ```
 
 ## Roadmap

@@ -36,7 +36,7 @@ public static class DefaultServices
         var paths = new ConfigurationPaths(environment);
         var secrets = new SecretResolver([new EnvironmentSecretSource(environment), new KeyringSecretSource(new ProcessRunner())]);
         var cache = new KeyringTokenCachePersistence(
-            new TokenCacheOptions { CacheDirectory = paths.CacheDirectory() }, new MsalCacheStorageFactory(), logger);
+            TokenCacheOptions.FromEnvironment(paths, environment), new MsalCacheStorageFactory(), logger);
         var clients = new MsalIdentityClientFactory(new MsalOptions(), cache, logger);
         var tokens = new TokenProviderFactory(AuthenticationProviders.CreateAll(
             clients, secrets, new CertificateLoader(secrets), environment, new TextWriterDeviceCodePresenter(error), logger));

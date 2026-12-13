@@ -49,10 +49,18 @@ afterEach(async () => {
   await rm(temp, { recursive: true, force: true });
 });
 
+const DEVCONTAINER = JSON.stringify({
+  build: { dockerfile: "Containerfile" },
+  remoteUser: "dev",
+  postCreateCommand: "dotnet tool restore && npm install",
+});
+
 const PROJECT_FILES = {
   "package.json": JSON.stringify({ name: "p", devDependencies: { vitest: "5.1.2" } }),
   "frontend/package.json": JSON.stringify({ dependencies: { "@d365tools/pkg": "1.2.3" } }),
   "pcf/package.json": JSON.stringify({ devDependencies: { "@d365tools/fake": "1.2.3" } }),
+  ".devcontainer/Containerfile": "FROM x\n",
+  ".devcontainer/devcontainer.json": DEVCONTAINER,
 };
 
 describe("layout and configuration", () => {
@@ -136,6 +144,7 @@ describe("smokeSteps", () => {
       "smoke template install",
       "smoke template create",
       "smoke local feeds",
+      "smoke dev container",
       "smoke npm install",
       "smoke tool restore",
       "smoke gen:check",
@@ -218,6 +227,60 @@ describe("smokeSteps", () => {
         },
       }),
     );
+  });
+});
+
+describe("checkProjectDevcontainer", () => {
+  it("accepts the dev container of the created project", async () => {
+    await writeFiles(temp, PROJECT_FILES);
+
+    expect(await smoke.checkProjectDevcontainer(temp)).toBe("");
+  });
+
+  it("fails when the Containerfile or the configuration is missing", async () => {
+    await writeFiles(temp, { ".devcontainer/devcontainer.json": DEVCONTAINER });
+    await expect(smoke.checkProjectDevcontainer(temp)).rejects.toThrow(/Containerfile/);
+    await rm(join(temp, ".devcontainer"), { recursive: true });
+    await writeFiles(temp, { ".devcontainer/Containerfile": "FROM x\n" });
+    await expect(smoke.checkProjectDevcontainer(temp)).rejects.toThrow(/devcontainer\.json/);
+  });
+
+  it("fails when the Containerfile was packed as a folder", async () => {
+    await writeFiles(temp, {
+      ".devcontainer/Containerfile/.devcontainer/Containerfile": "FROM x\n",
+      ".devcontainer/devcontainer.json": DEVCONTAINER,
+    });
+
+    await expect(smoke.checkProjectDevcontainer(temp)).rejects.toThrow(
+      new Error(".devcontainer/Containerfile is not a file"),
+    );
+  });
+
+  it("reports every problem of the configuration", async () => {
+    await writeFiles(temp, {
+      ".devcontainer/Containerfile": "FROM x\n",
+      ".devcontainer/devcontainer.json": JSON.stringify({ remoteUser: "root" }),
+    });
+
+    const error = await smoke.checkProjectDevcontainer(temp).catch((e: unknown) => e);
+
+    expect(error instanceof Error ? error.message : error).toBe(
+      [
+        ".devcontainer/devcontainer.json: build.dockerfile must be Containerfile",
+        ".devcontainer/devcontainer.json: remoteUser must be a non-root user",
+        ".devcontainer/devcontainer.json: postCreateCommand must restore the .NET tools and the npm packages",
+      ].join("\n"),
+    );
+  });
+
+  it("runs as a smoke step on the created project", async () => {
+    const layout = smoke.smokeLayout(temp);
+    const steps = await smoke.smokeSteps({ root, version: "1.2.3" }, layout, {});
+    const step = steps.find((s) => s.name === "smoke dev container");
+
+    await expect(step?.run()).rejects.toThrow(/Containerfile/);
+    await writeFiles(layout.project, PROJECT_FILES);
+    expect(await step?.run()).toBe("");
   });
 });
 

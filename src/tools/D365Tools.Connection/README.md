@@ -79,7 +79,10 @@ concurrent requests share one sign-in.
 User tokens are cached with `Microsoft.Identity.Client.Extensions.Msal`, encrypted in the Linux keyring
 (libsecret, schema `dev.d365tools.tokencache`). The lock file lives in `$XDG_CACHE_HOME/d365tools`. Without a
 keyring the sign-in fails with `connection.tokenCache.keyringUnavailable`. An unencrypted cache file is used
-only when `TokenCacheOptions.AllowUnencryptedFallback` is set explicitly, and then a warning is logged.
+only when `TokenCacheOptions.AllowUnencryptedFallback` is set explicitly, and then a warning is logged. The CLI and
+the stdio MCP server set it only when `DVT_TOKEN_CACHE_UNENCRYPTED` is `1` or `true`
+(`TokenCacheOptions.FromEnvironment`), meant for keyring-less environments such as dev containers. Prefer
+non-interactive kinds with `env:NAME` secret references there (docs/adr/0057).
 
 ## Environment guard
 

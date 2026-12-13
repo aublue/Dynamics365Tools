@@ -1,0 +1,63 @@
+{
+  "name": "Dynamics365Tools",
+  "build": {
+    "dockerfile": "Containerfile",
+    "context": "."
+  },
+  "containerUser": "dev",
+  "remoteUser": "dev",
+  "updateRemoteUserUID": true,
+  "runArgs": ["--security-opt", "label=disable"],
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "8gb",
+    "storage": "32gb"
+  },
+  "mounts": [
+    "source=d365tools-nuget-packages,target=/home/dev/.nuget/packages,type=volume",
+    "source=d365tools-npm-cache,target=/home/dev/.npm,type=volume"
+  ],
+  "containerEnv": {
+    "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+    "DOTNET_NOLOGO": "1",
+    "NODE_OPTIONS": "--max-old-space-size=4096"
+  },
+  "remoteEnv": {
+    "D365T_LIVE_URL": "${localEnv:D365T_LIVE_URL}",
+    "D365T_LIVE_USER": "${localEnv:D365T_LIVE_USER}",
+    "D365T_LIVE_PASSWORD": "${localEnv:D365T_LIVE_PASSWORD}",
+    "DVT_CLIENT_SECRET": "${localEnv:DVT_CLIENT_SECRET}",
+    "DVT_LOCK_OWNER": "${localEnv:DVT_LOCK_OWNER}",
+    "DVT_MCP_PROFILE": "${localEnv:DVT_MCP_PROFILE}"
+  },
+  "postCreateCommand": "dotnet tool restore && npm ci",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csharp",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "editorconfig.editorconfig",
+        "vitest.explorer",
+        "opentofu.vscode-opentofu"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.codeActionsOnSave": {
+          "source.fixAll.eslint": "explicit"
+        },
+        "[csharp]": {
+          "editor.defaultFormatter": "ms-dotnettools.csharp"
+        },
+        "[terraform]": {
+          "editor.defaultFormatter": "opentofu.vscode-opentofu"
+        },
+        "prettier.requireConfig": true,
+        "eslint.useFlatConfig": true,
+        "typescript.tsdk": "node_modules/typescript/lib",
+        "dotnet.defaultSolution": "Dynamics365Tools.slnx"
+      }
+    }
+  }
+}

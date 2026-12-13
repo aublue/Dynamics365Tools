@@ -1,0 +1,49 @@
+{
+  "name": "Dataverse project",
+  "build": {
+    "dockerfile": "Containerfile",
+    "context": "."
+  },
+  "containerUser": "dev",
+  "remoteUser": "dev",
+  "updateRemoteUserUID": true,
+  "runArgs": ["--security-opt", "label=disable"],
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb",
+    "storage": "32gb"
+  },
+  "mounts": [
+    "source=d365tools-nuget-packages,target=/home/dev/.nuget/packages,type=volume",
+    "source=d365tools-npm-cache,target=/home/dev/.npm,type=volume"
+  ],
+  "containerEnv": {
+    "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+    "DOTNET_NOLOGO": "1"
+  },
+  "remoteEnv": {
+    "DVT_CLIENT_SECRET": "${localEnv:DVT_CLIENT_SECRET}",
+    "DVT_LOCK_OWNER": "${localEnv:DVT_LOCK_OWNER}"
+  },
+  "postCreateCommand": "dotnet tool restore && if [ -f package-lock.json ]; then npm ci; else npm install; fi",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csharp",
+        "editorconfig.editorconfig",
+        "vitest.explorer",
+        "opentofu.vscode-opentofu"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "[csharp]": {
+          "editor.defaultFormatter": "ms-dotnettools.csharp"
+        },
+        "[terraform]": {
+          "editor.defaultFormatter": "opentofu.vscode-opentofu"
+        },
+        "typescript.tsdk": "node_modules/typescript/lib"
+      }
+    }
+  }
+}

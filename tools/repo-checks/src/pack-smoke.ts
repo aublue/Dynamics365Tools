@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
+import { configProblems } from "./devcontainer.ts";
 import {
   findNpmPackages,
   packSteps,
@@ -97,6 +98,22 @@ export async function useLocalTarballs(project: string, tarballs: Dependencies):
   }
 }
 
+/** Checks that the created project has the template's dev container and that its configuration passes the check. */
+export async function checkProjectDevcontainer(project: string): Promise<string> {
+  const folder = join(project, ".devcontainer");
+  // A file without extension can end up as a folder in a NuGet package; only a file counts.
+  if (!(await stat(join(folder, "Containerfile"))).isFile()) {
+    throw new Error(".devcontainer/Containerfile is not a file");
+  }
+  // Stryker disable next-line StringLiteral: equivalent, JSON.parse also reads the Buffer an empty encoding returns.
+  const config = await readFile(join(folder, "devcontainer.json"), "utf8");
+  const findings = configProblems(".devcontainer/devcontainer.json", config);
+  if (findings.length > 0) {
+    throw new Error(findings.join("\n"));
+  }
+  return "";
+}
+
 const PLUGIN_ASSEMBLY = join("backend", "Plugins", "bin", "Release", "net462", "Acme.Plugins.dll");
 
 /** Creates a project from the packed template and builds and tests it against the local packages only. */
@@ -146,6 +163,7 @@ export async function smokeSteps(
         return "";
       },
     },
+    { name: "smoke dev container", run: () => checkProjectDevcontainer(layout.project) },
     run("npm install", "npm", ["install", "--prefer-offline", "--no-audit", "--no-fund"]),
     run("tool restore", "dotnet", ["tool", "restore"]),
     run("gen:check", "npm", ["run", "--silent", "gen:check"]),

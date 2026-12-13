@@ -32,7 +32,7 @@
       "sourceUnsupported": "The secret reference {reference} uses an unsupported source; use env:NAME or keyring:NAME."
     },
     "tokenCache": {
-      "keyringUnavailable": "The token cache cannot be stored in the system keyring (libsecret). Start a keyring service, or explicitly allow an unencrypted cache file."
+      "keyringUnavailable": "The token cache cannot be stored in the system keyring (libsecret). Start a keyring service, or explicitly allow an unencrypted cache file with DVT_TOKEN_CACHE_UNENCRYPTED=1 (for example in a dev container)."
     },
     "webApi": {
       "queryUnsupported": "The query uses {feature}, which the on-premises Web API client cannot translate to FetchXML.",

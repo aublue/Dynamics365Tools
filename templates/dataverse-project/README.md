@@ -6,6 +6,16 @@ See `backend/README.md` and `pcf/README.md` for the code areas. This file descri
 coding agents (Claude Code, GitHub Copilot, Cursor, Codex) are in `AGENTS.md`; the MCP server is configured in
 `.mcp.json`, `.vscode/mcp.json` and `.cursor/mcp.json` for the connection profile `dev`.
 
+## Dev container
+
+`.devcontainer/` gives VS Code, GitHub Codespaces and the `devcontainer` CLI the pinned toolchain: .NET SDK 11, Node,
+git, PowerShell and OpenTofu. After creation it runs `dotnet tool restore` (`dvt`, `pac`) and installs the npm
+packages (`npm ci` once `package-lock.json` is committed). With Podman, set `"dev.containers.dockerPath": "podman"`;
+the configuration works rootless and on SELinux hosts. No secrets are part of the image: `DVT_CLIENT_SECRET` and
+`DVT_LOCK_OWNER` are forwarded from the host, and connection profiles reference secrets as `env:NAME` because there
+is no keyring in the container. User sign-ins need `DVT_TOKEN_CACHE_UNENCRYPTED=1` there; the token cache is then
+stored unencrypted inside the container only.
+
 ## Pipelines
 
 Two GitHub Actions workflows live in `.github/workflows/`. All actions are pinned by commit SHA, no workflow uses
