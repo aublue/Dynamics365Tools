@@ -19,10 +19,10 @@
     "@d365tools/logging": "*"
   },
   "peerDependencies": {
-    "@types/xrm": "9.0.97"
+    "@types/xrm": "9.0.99"
   },
   "devDependencies": {
     "@d365tools/xrm-fake": "*",
-    "@types/xrm": "9.0.97"
+    "@types/xrm": "9.0.99"
   }
 }

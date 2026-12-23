@@ -13,14 +13,14 @@
   },
   "dependencies": {
     "terser-webpack-plugin": "5.6.1",
-    "ts-loader": "9.6.2",
-    "webpack": "5.113.0"
+    "ts-loader": "10.0.0",
+    "webpack": "5.114.1"
   },
   "peerDependencies": {
     "typescript": "6.0.3"
   },
   "devDependencies": {
     "@d365tools/xrm-fake": "*",
-    "@types/xrm": "9.0.97"
+    "@types/xrm": "9.0.99"
   }
 }

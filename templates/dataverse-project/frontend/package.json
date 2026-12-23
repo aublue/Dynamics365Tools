@@ -22,8 +22,8 @@
   "devDependencies": {
     "@d365tools/webresource-build": "*",
     "@d365tools/xrm-fake": "*",
-    "@types/xrm": "9.0.97",
-    "webpack": "5.113.0",
+    "@types/xrm": "9.0.99",
+    "webpack": "5.114.1",
     "webpack-cli": "7.3.3"
   }
 }

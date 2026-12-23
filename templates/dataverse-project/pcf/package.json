@@ -20,9 +20,9 @@
     "@d365tools/pcf-fake": "*",
     "@d365tools/webresource-build": "*",
     "@types/powerapps-component-framework": "1.3.18",
-    "@types/xrm": "9.0.97",
+    "@types/xrm": "9.0.99",
     "happy-dom": "21.0.4",
-    "webpack": "5.113.0",
+    "webpack": "5.114.1",
     "webpack-cli": "7.3.3"
   }
 }
