@@ -12,9 +12,9 @@
     "test": "vitest run --coverage"
   },
   "peerDependencies": {
-    "@types/xrm": "9.0.97"
+    "@types/xrm": "9.0.99"
   },
   "devDependencies": {
-    "@types/xrm": "9.0.97"
+    "@types/xrm": "9.0.99"
   }
 }
